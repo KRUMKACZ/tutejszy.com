@@ -1,0 +1,55 @@
+<?php
+declare(strict_types=1);
+require __DIR__ . '/../app/bootstrap.php';
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+header('X-Frame-Options: DENY');
+header('Content-Type: text/html; charset=UTF-8');
+$raw=parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+if (is_string($raw) && preg_match('~^/media/([a-f0-9]{32}\\.webp)$~D',$raw,$imageMatch) && in_array($_SERVER['REQUEST_METHOD'] ?? 'GET',['GET','HEAD'],true)) {
+    $dir=env('TUTEJSZY_STORAGE') ?: ROOT.'/storage/runtime';
+    $file=$dir.'/images/'.$imageMatch[1];
+    if (is_file($file)) {
+        header('Content-Type: image/webp');
+        header('Content-Length: '.filesize($file));
+        header('Cache-Control: public, max-age=86400');
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET')!=='HEAD') readfile($file);
+        exit;
+    }
+}
+$path='/' . trim(is_string($raw)?$raw:'/', '/');
+if ($path!=='/') $path.='/';
+$method=$_SERVER['REQUEST_METHOD'] ?? 'GET';
+if (!in_array($method,['GET','HEAD','POST'],true) || ($method==='POST' && !str_starts_with($path,'/konfigurator/') && $path!=='/admin/')) { header('Allow: GET, HEAD'); render('message','Niedozwolona metoda',['message'=>'Niedozwolona metoda.'],405,true); exit; }
+try {
+    if ($path==='/') render('home','Ręcznie wykonane wyroby skórzane');
+    elseif ($path==='/katalog/' || preg_match('~^/katalog/([a-z-]+)/$~D',$path,$match)) {
+        $category=$match[1]??'';
+        if ($category!=='' && !isset(categories()[$category])) render('message','Nie znaleziono strony',['message'=>'Nie znaleziono kategorii.'],404,true);
+        else { $products=array_filter(catalog(),fn($p)=>$category===''||$p['category']===$category); render('catalog','Katalog',compact('products','category'),200,true); }
+    } elseif (preg_match('~^/(produkt|konfigurator)/([a-z0-9-]+)/$~D',$path,$match) && ($product=product($match[2]))) {
+        if ($match[1]==='produkt') render('product',$product['name'],compact('product'),200,true);
+        else {
+            session(); $error=''; $summary=null; $submitted=false;
+            if ($method==='POST') {
+                try {
+                    if (!checkCsrf()) throw new InvalidArgumentException('Sesja wygasła. Odśwież stronę.');
+                    $summary=configuration($product,$_POST);
+                    if (input('action')==='send') {
+                        if (!enabled()) throw new InvalidArgumentException('Formularz zapytań nie jest jeszcze aktywny.');
+                        $id=submitOrder($product,$summary); $_SESSION['confirmation']=$id; redirect('/potwierdzenie/');
+                    }
+                } catch (InvalidArgumentException $exception) { $error=$exception->getMessage(); }
+            }
+            render('configurator','Konfigurator — '.$product['name'],compact('product','error','summary'),$error!==''?422:200,true);
+        }
+    } elseif ($path==='/potwierdzenie/') {
+        session(); $id=$_SESSION['confirmation']??''; unset($_SESSION['confirmation']);
+        render('message','Potwierdzenie',['message'=>$id!==''?'Dziękujemy. Numer zapytania: '.$id.'. Skontaktujemy się po uzgodnieniu szczegółów.':'Brak nowego zapytania.'],200,true);
+    } elseif ($path==='/admin/') { session(); if (isset($_SESSION['admin_time']) && time()-(int)$_SESSION['admin_time']>1800) { unset($_SESSION['admin'],$_SESSION['admin_time']); } admin(); }
+    elseif ($path==='/prywatnosc/') render('privacy','Prywatność',[],200,true);
+    elseif (isset(['/zamowienia/'=>1,'/o-pracowni/'=>1,'/kontakt/'=>1,'/dziennik/'=>1][$path])) {
+        $pages=['/zamowienia/'=>['Zamówienia','Wybierz model i skonfiguruj szczegóły. Cena i termin zostaną ustalone indywidualnie. Aktualny orientacyjny czas realizacji: 4–6 tygodni.','/katalog/','Zobacz katalog'], '/o-pracowni/'=>['O pracowni','Niewielka pracownia rzemieślnicza z Iławy, w której tradycja spotyka się z pasją do ręcznego tworzenia wyjątkowych wyrobów skórzanych.','/kontakt/','Kontakt'], '/kontakt/'=>['Kontakt','Iława, 14-200, Polska. Napisz do nas: tutejszy.md@gmail.com.','mailto:tutejszy.md@gmail.com','Napisz do pracowni'], '/dziennik/'=>['Dziennik','Wkrótce: materiały, techniki rzemieślnicze i pielęgnacja skóry.','/o-pracowni/','O pracowni']];
+        [$heading,$copy,$link,$label]=$pages[$path]; render('text',$heading,compact('heading','copy','link','label'),200,$path==='/dziennik/');
+    } else render('message','Nie znaleziono strony',['message'=>'Nie znaleziono strony.'],404,true);
+} catch (Throwable $exception) { error_log('Tutejszy request failed: '.get_class($exception)); render('message','Błąd serwera',['message'=>'Nie udało się wykonać operacji. Spróbuj później.'],500,true); }
