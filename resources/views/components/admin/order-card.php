@@ -1,0 +1,18 @@
+<?php
+$statusLabel=statuses()[$order['status']]??$order['status'];
+$configuration=json_decode($order['configuration'],true);
+?>
+<details class="order-card" data-filter-item data-category="<?= e($order['status']) ?>" data-search-text="<?= e($order['id'].' '.$order['product'].' '.$order['name'].' '.$order['email']) ?>">
+    <summary class="order-summary">
+        <span class="order-identity"><strong><?= e($order['name']) ?></strong><small><?= e($order['product']) ?> · #<?= e($order['id']) ?></small></span>
+        <span class="order-date"><?= e(substr($order['created_at'],0,10)) ?></span>
+        <span class="status-badge status-<?= e($order['status']) ?>"><?= e($statusLabel) ?></span>
+        <span class="edit-label">Szczegóły <span class="chevron" aria-hidden="true">⌄</span></span>
+    </summary>
+    <div class="order-body">
+        <div class="order-info"><div><h3>Kontakt</h3><p><?= e($order['name']) ?><br /><a href="mailto:<?= e(rawurlencode($order['email'])) ?>"><?= e($order['email']) ?></a></p><p class="admin-muted">Otrzymano: <?= e($order['created_at']) ?></p></div><div><h3>Konfiguracja</h3><dl class="config-details"><?php if (is_array($configuration)): foreach($configuration as $key=>$value): if(is_scalar($value)): ?><dt><?= e((string)$key) ?></dt><dd><?= e((string)$value) ?></dd><?php endif; endforeach; endif; ?></dl></div></div>
+        <?php if ($order['notes']!==''): ?><h3>Uwagi klienta</h3><p class="order-notes"><?= e($order['notes']) ?></p><?php endif; ?>
+        <form method="post" action="/admin/" class="order-status-form admin-form"><input type="hidden" name="csrf" value="<?= e(csrf()) ?>" /><input type="hidden" name="id" value="<?= e($order['id']) ?>" /><label for="status-<?= e($order['id']) ?>">Zmień status</label><div class="status-controls"><select id="status-<?= e($order['id']) ?>" name="status"><?php foreach(statuses() as $key=>$label): ?><option value="<?= e($key) ?>"<?= $key===$order['status']?' selected':'' ?>><?= e($label) ?></option><?php endforeach; ?></select><button class="admin-button primary" name="action" value="status">Zapisz</button></div></form>
+        <details class="danger-details"><summary>Usuwanie danych</summary><p>Usunięcie zapytania jest nieodwracalne.</p><form method="post" action="/admin/"><input type="hidden" name="csrf" value="<?= e(csrf()) ?>" /><input type="hidden" name="id" value="<?= e($order['id']) ?>" /><button class="admin-button danger" name="action" value="delete">Usuń zapytanie bezpowrotnie</button></form></details>
+    </div>
+</details>
