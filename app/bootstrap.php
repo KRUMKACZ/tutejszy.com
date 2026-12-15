@@ -27,7 +27,7 @@ function render(string $page, string $title, array $data = [], int $status = 200
     $title .= ' | Tutejszy';
     $view = ROOT . '/resources/views/pages/' . $page . '.php';
     extract($data, EXTR_SKIP);
-    require ROOT . '/resources/views/layouts/main.php';
+    require ROOT . '/resources/views/layouts/' . ($page === 'admin' ? 'admin' : 'main') . '.php';
 }
 function redirect(string $url): never { header('Location: ' . $url, true, 303); exit; }
 function categories(): array { return ['torby'=>'Torby', 'paski'=>'Paski', 'portfele'=>'Portfele', 'akcesoria'=>'Akcesoria']; }
