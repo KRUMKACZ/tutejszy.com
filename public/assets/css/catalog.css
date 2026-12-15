@@ -36,3 +36,6 @@
 .navigation-fixed-top { z-index:10; }
 @media(max-width:991px) { .archive-grid,.product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:575px) { .product-detail,.product-grid { grid-template-columns:1fr; } .archive-grid { gap:10px; } .page-shell { padding-top:100px; } }
+
+.summary-panel > summary { cursor:pointer; font-weight:600; }
+.summary-panel form { margin-top:14px; }

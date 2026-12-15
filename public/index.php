@@ -6,6 +6,17 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
 header('X-Frame-Options: DENY');
 header('Content-Type: text/html; charset=UTF-8');
 $raw=parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+if (is_string($raw) && preg_match('~^/media/([a-f0-9]{32}\\.webp)$~D',$raw,$imageMatch) && in_array($_SERVER['REQUEST_METHOD'] ?? 'GET',['GET','HEAD'],true)) {
+    $dir=env('TUTEJSZY_STORAGE') ?: ROOT.'/storage/runtime';
+    $file=$dir.'/images/'.$imageMatch[1];
+    if (is_file($file)) {
+        header('Content-Type: image/webp');
+        header('Content-Length: '.filesize($file));
+        header('Cache-Control: public, max-age=86400');
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET')!=='HEAD') readfile($file);
+        exit;
+    }
+}
 $path='/' . trim(is_string($raw)?$raw:'/', '/');
 if ($path!=='/') $path.='/';
 $method=$_SERVER['REQUEST_METHOD'] ?? 'GET';

@@ -10,4 +10,6 @@ verify(configuration($p,$values)['Personalizacja']==='AB','configuration');
 try { configuration($p,array_replace($values,['size'=>'invalid'])); throw new RuntimeException('invalid value accepted'); } catch (InvalidArgumentException) {}
 verify(isset(options(product('denim-001'))['size']['values']['100']),'belt size');
 verify(e('<script>')==='&lt;script&gt;','escaping');
+verify(modelPrice(['price'=>null])==='Wycena indywidualna','quote');
+verify(str_contains(modelPrice(['price'=>690]),'690'),'indicative price');
 echo "Smoke tests passed\n";

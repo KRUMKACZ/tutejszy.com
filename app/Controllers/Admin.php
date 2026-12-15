@@ -19,6 +19,13 @@ function admin(): void {
             $error='Nieprawidłowe dane lub zbyt wiele prób. Spróbuj później.';
         } elseif (!empty($_SESSION['admin'])) {
             if ($action==='logout') { $_SESSION=[]; session_destroy(); redirect('/admin/'); }
+            if ($action==='save-model') {
+                try { saveModel(); redirect('/admin/'); }
+                catch (InvalidArgumentException $exception) { $error=$exception->getMessage(); }
+            }
+            if ($action==='hide-model' && product(input('slug'))) {
+                db()->prepare("INSERT INTO catalog_overrides(slug,payload,hidden) VALUES (?,'{}',1) ON CONFLICT(slug) DO UPDATE SET hidden=1")->execute([input('slug')]); redirect('/admin/');
+            }
             if ($action==='status' && isset(statuses()[input('status')])) {
                 db()->prepare('UPDATE orders SET status=? WHERE id=?')->execute([input('status'),input('id')]); redirect('/admin/');
             }

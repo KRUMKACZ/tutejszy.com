@@ -19,7 +19,7 @@ function session(): void {
 }
 function csrf(): string { session(); return $_SESSION['csrf'] ??= bin2hex(random_bytes(32)); }
 function checkCsrf(): bool { session(); return isset($_SESSION['csrf']) && hash_equals($_SESSION['csrf'], input('csrf')); }
-function enabled(): bool { return env('TUTEJSZY_REQUESTS_ENABLED') === '1' && env('TUTEJSZY_CONTROLLER') !== '' && env('TUTEJSZY_RETENTION') !== ''; }
+function enabled(): bool { return env('TUTEJSZY_REQUESTS_ENABLED') === '1' && env('TUTEJSZY_CONTROLLER') !== '' && env('TUTEJSZY_RETENTION') !== '' && env('TUTEJSZY_ADMIN_PASSWORD_HASH') !== '' && in_array('sqlite', PDO::getAvailableDrivers(), true); }
 function render(string $page, string $title, array $data = [], int $status = 200, bool $noindex = false): void {
     global $path;
     http_response_code($status);
