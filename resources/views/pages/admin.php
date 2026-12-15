@@ -53,7 +53,6 @@
             <section id="overview" class="admin-section">
                 <p class="admin-eyebrow">TWOJA PRACOWNIA</p>
                 <div class="section-heading"><div><h1>Przegląd</h1><p class="admin-muted">Zarządzaj kolekcją i obsługą zapytań w jednym miejscu.</p></div><a class="admin-button primary" href="#new-model">+ Dodaj model</a></div>
-                <?php if ($flash!==''): ?><div class="notice notice-success" role="status"><?= e($flash) ?></div><?php endif; ?>
                 <?php if ($error!==''): ?><div class="notice notice-error" role="alert"><?= e($error) ?></div><?php endif; ?>
                 <div class="metric-grid">
                     <a class="metric-card" href="#catalog"><span>Widoczne modele</span><strong><?= count($models) ?></strong><small>Otwórz katalog →</small></a>
@@ -64,6 +63,7 @@
                 <div class="system-banner"><span class="status-dot <?= enabled()?'on':'off' ?>"></span><div><strong>Formularz zapytań: <?= enabled()?'aktywny':'wyłączony' ?></strong><p><?= enabled()?'Klienci mogą wysyłać zapytania online.':'Klienci mogą przygotować konfigurację i wysłać ją e-mailem.' ?></p></div><span class="status-badge neutral">Katalog demonstracyjny</span></div>
             </section>
             <section id="catalog" class="admin-section">
+                <?php if (str_starts_with($flash, "Model")): ?><div class="notice notice-success" role="status"><?= e($flash) ?></div><?php endif; ?>
                 <div class="section-heading"><div><p class="admin-eyebrow">PRODUKTY</p><h2>Katalog</h2><p class="admin-muted">Edytuj modele, ceny orientacyjne i zdjęcia. Zmiany dotyczą katalogu demonstracyjnego.</p></div><a href="#new-model" class="admin-button secondary">+ Dodaj model</a></div>
                 <div class="filter-bar" data-filter-bar hidden><label>Wyszukaj model<input type="search" data-search="catalog" placeholder="Nazwa lub identyfikator" /></label><label>Kategoria<select data-select="catalog"><option value="">Wszystkie kategorie</option><?php foreach(categories() as $key=>$label): ?><option value="<?= e($key) ?>"><?= e($label) ?></option><?php endforeach; ?></select></label></div>
                 <div class="catalog-list" data-list="catalog">
@@ -92,6 +92,7 @@
                 </details>
             </section>
             <section id="orders" class="admin-section">
+                <?php if ($flash!=="" && !str_starts_with($flash, "Model")): ?><div class="notice notice-success" role="status"><?= e($flash) ?></div><?php endif; ?>
                 <div class="section-heading"><div><p class="admin-eyebrow">OBSŁUGA KLIENTÓW</p><h2>Zapytania</h2><p class="admin-muted">Najnowsze <?= count($orders) ?> z <?= $total ?> zapytań (maksymalnie 200).</p></div></div>
                 <div class="filter-bar" data-filter-bar hidden><label>Wyszukaj zapytanie<input type="search" data-search="orders" placeholder="Numer, klient, e-mail lub model" /></label><label>Status<select data-select="orders"><option value="">Wszystkie statusy</option><?php foreach(statuses() as $key=>$label): ?><option value="<?= e($key) ?>"><?= e($label) ?></option><?php endforeach; ?></select></label></div>
                 <div class="orders-list" data-list="orders">

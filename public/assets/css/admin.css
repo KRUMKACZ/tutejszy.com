@@ -213,3 +213,6 @@ details[open] > summary .chevron { transform: rotate(180deg); }
     .status-controls button { width: 100%; }
 }
 @media(prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; transition: none !important; } }
+
+.admin-sidebar { overflow-y: auto; }
+@media (max-width: 800px) { .admin-sidebar { overflow-y: visible; } }
