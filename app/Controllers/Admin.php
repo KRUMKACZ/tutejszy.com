@@ -5,6 +5,8 @@ function admin(): void {
     $hash=env('TUTEJSZY_ADMIN_PASSWORD_HASH');
     if ($hash === '') { render('message','Nie znaleziono strony',['message'=>'Nie znaleziono strony.'],404,true); return; }
     $error='';
+    $flash = $_SESSION['admin_flash'] ?? '';
+    unset($_SESSION['admin_flash']);
     if ($_SERVER['REQUEST_METHOD']==='POST') {
         if (!checkCsrf()) { render('message','Błąd',['message'=>'Sesja wygasła. Odśwież stronę.'],403,true); return; }
         $action=input('action');
@@ -20,21 +22,31 @@ function admin(): void {
         } elseif (!empty($_SESSION['admin'])) {
             if ($action==='logout') { $_SESSION=[]; session_destroy(); redirect('/admin/'); }
             if ($action==='save-model') {
-                try { saveModel(); redirect('/admin/'); }
+                try { saveModel(); $_SESSION['admin_flash']='Model został zapisany.'; redirect('/admin/#catalog'); }
                 catch (InvalidArgumentException $exception) { $error=$exception->getMessage(); }
             }
             if ($action==='hide-model' && product(input('slug'))) {
-                db()->prepare("INSERT INTO catalog_overrides(slug,payload,hidden) VALUES (?,'{}',1) ON CONFLICT(slug) DO UPDATE SET hidden=1")->execute([input('slug')]); redirect('/admin/');
+                db()->prepare("INSERT INTO catalog_overrides(slug,payload,hidden) VALUES (?,'{}',1) ON CONFLICT(slug) DO UPDATE SET hidden=1")->execute([input('slug')]); $_SESSION['admin_flash']='Model został ukryty w katalogu.'; redirect('/admin/#catalog');
             }
             if ($action==='status' && isset(statuses()[input('status')])) {
-                db()->prepare('UPDATE orders SET status=? WHERE id=?')->execute([input('status'),input('id')]); redirect('/admin/');
+                db()->prepare('UPDATE orders SET status=? WHERE id=?')->execute([input('status'),input('id')]); $_SESSION['admin_flash']='Status zapytania został zapisany.'; redirect('/admin/#orders');
             }
             if ($action==='delete') {
-                db()->prepare('DELETE FROM orders WHERE id=?')->execute([input('id')]); redirect('/admin/');
+                db()->prepare('DELETE FROM orders WHERE id=?')->execute([input('id')]); $_SESSION['admin_flash']='Zapytanie zostało usunięte.'; redirect('/admin/#orders');
             }
         }
     }
     $authenticated=!empty($_SESSION['admin']);
     $orders=$authenticated ? db()->query('SELECT * FROM orders ORDER BY created_at DESC LIMIT 200')->fetchAll(PDO::FETCH_ASSOC) : [];
-    render('admin','Panel pracowni',compact('authenticated','orders','error'),200,true);
+    $models = $authenticated ? catalog() : [];
+    $counts = array_fill_keys(array_keys(statuses()), 0);
+    $total = 0;
+    if ($authenticated) {
+        foreach (db()->query('SELECT status, COUNT(*) AS quantity FROM orders GROUP BY status')->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $quantity = (int)$row['quantity'];
+            $total += $quantity;
+            if (isset($counts[$row['status']])) $counts[$row['status']] = $quantity;
+        }
+    }
+    render('admin','Panel pracowni',compact('authenticated','orders','error','flash','models','counts','total'),200,true);
 }

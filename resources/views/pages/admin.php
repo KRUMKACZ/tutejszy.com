@@ -1,18 +1,108 @@
-<main id="main-content" class="page-shell container"><h1>Panel pracowni</h1><?php if(!$authenticated): ?><form method="post" class="config-form login-form"><input type="hidden" name="csrf" value="<?= e(csrf()) ?>" /><input type="hidden" name="action" value="login" /><label for="password">Hasło</label><input id="password" name="password" type="password" autocomplete="current-password" required /><?php if($error!==''): ?><p role="alert"><?= e($error) ?></p><?php endif; ?><button class="order-link">Zaloguj</button></form><?php else: ?><form method="post"><input type="hidden" name="csrf" value="<?= e(csrf()) ?>" /><button class="order-link" name="action" value="logout">Wyloguj</button></form><?php if($error!==''): ?><p role="alert" class="form-error"><?= e($error) ?></p><?php endif; ?>
-<h2>Katalog demonstracyjny</h2><p>Edytuj modele, ceny orientacyjne i zdjęcia. Modele nadal mają oznaczenie demonstracyjne.</p>
-<?php $models=catalog(); $models[]=['slug'=>'','name'=>'','category'=>'torby','description'=>'','image'=>'/assets/images/gallery/1.webp','price'=>null]; foreach($models as $model): ?>
-<details class="summary-panel"><summary><?= e($model['name'] ?: 'Dodaj model') ?></summary>
-<form method="post" enctype="multipart/form-data" class="config-form">
-<input type="hidden" name="csrf" value="<?= e(csrf()) ?>" />
-<label>Identyfikator (slug)<input name="slug" required pattern="[a-z0-9][a-z0-9-]{0,59}" maxlength="60" value="<?= e($model['slug']) ?>" <?= $model['slug']!==''?'readonly':'' ?> /></label>
-<label>Nazwa<input name="model_name" required maxlength="80" value="<?= e($model['name']) ?>" /></label>
-<label>Kategoria<select name="category"><?php foreach(categories() as $key=>$label): ?><option value="<?= e($key) ?>" <?= $key===$model['category']?'selected':'' ?>><?= e($label) ?></option><?php endforeach; ?></select></label>
-<label>Opis<textarea name="description" rows="3" required maxlength="1000"><?= e($model['description']) ?></textarea></label>
-<label>Cena orientacyjna od (PLN, opcjonalnie)<input name="price" inputmode="decimal" value="<?= e((string)($model['price']??'')) ?>" /></label>
-<label>Zdjęcie<select name="image"><?php foreach(array_unique(array_merge([$model['image']],archiveImages())) as $img): ?><option value="<?= e($img) ?>" <?= $img===$model['image']?'selected':'' ?>><?= e(basename($img)) ?></option><?php endforeach; ?></select></label>
-<label>Lub wgraj własne zdjęcie (JPEG/PNG/WebP, 5 MB)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" /></label>
-<button class="order-link" name="action" value="save-model">Zapisz model</button>
-</form>
-<?php if($model['slug']!==''): ?><form method="post"><input type="hidden" name="csrf" value="<?= e(csrf()) ?>" /><input type="hidden" name="slug" value="<?= e($model['slug']) ?>" /><button class="order-link" name="action" value="hide-model">Ukryj model w katalogu</button></form><?php endif; ?>
-</details><?php endforeach; ?>
-<h2>Zapytania (ostatnie 200)</h2><?php foreach($orders as $order): ?><article class="summary-panel"><h3><?= e($order['id']) ?> · <?= e($order['product']) ?></h3><p><?= e($order['created_at']) ?> · <?= e($order['name']) ?> · <?= e($order['email']) ?></p><pre><?= e(json_encode(json_decode($order['configuration'],true),JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE)) ?></pre><p><?= e($order['notes']) ?></p><form method="post" class="admin-actions"><input type="hidden" name="csrf" value="<?= e(csrf()) ?>" /><input type="hidden" name="id" value="<?= e($order['id']) ?>" /><label for="status-<?= e($order['id']) ?>">Status</label><select id="status-<?= e($order['id']) ?>" name="status"><?php foreach(statuses() as $key=>$label): ?><option value="<?= e($key) ?>"<?= $key===$order['status']?' selected':'' ?>><?= e($label) ?></option><?php endforeach; ?></select><button class="order-link" name="action" value="status">Zapisz</button></form><details><summary>Usuwanie danych</summary><form method="post"><input type="hidden" name="csrf" value="<?= e(csrf()) ?>" /><input type="hidden" name="id" value="<?= e($order['id']) ?>" /><button class="order-link" name="action" value="delete">Usuń zapytanie bezpowrotnie</button></form></details></article><?php endforeach; ?><?php if(!$orders): ?><p>Brak zapytań.</p><?php endif; ?><?php endif; ?></main>
+<?php if (!$authenticated): ?>
+<main id="main-content" class="login-layout">
+    <aside class="login-cover" aria-label="Tutejszy — pracownia rzemieślnicza">
+        <a href="/" class="admin-brand"><img src="/assets/images/tutejszy-logo-v2.svg" alt="" width="34" height="34" /><span>TUTEJSZY<small>.COM</small></span></a>
+        <div class="login-cover-copy">
+            <p class="admin-eyebrow">PRACOWNIA RZEMIEŚLNICZA · IŁAWA</p>
+            <p class="login-motto">Ręcznie wykonane.<br />Z pasją. Na lata.</p>
+            <p>Przestrzeń do zarządzania Twoim rzemiosłem.</p>
+        </div>
+        <span class="login-cover-footer">TUTEJSZY / PANEL PRACOWNI</span>
+    </aside>
+    <section class="login-content">
+        <a class="back-link" href="/">← Wróć do strony</a>
+        <div class="login-card">
+            <span class="login-mark"><img src="/assets/images/tutejszy-logo-v2.svg" alt="" width="32" height="32" /></span>
+            <p class="admin-eyebrow">STREFA ADMINISTRATORA</p>
+            <h1>Witaj w pracowni.</h1>
+            <p class="admin-muted">Zaloguj się, aby zarządzać katalogiem i zapytaniami klientów.</p>
+            <form method="post" action="/admin/" class="admin-form login-form">
+                <input type="hidden" name="csrf" value="<?= e(csrf()) ?>" />
+                <input type="hidden" name="action" value="login" />
+                <label for="password">Hasło administratora</label>
+                <div class="password-field">
+                    <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Wprowadź hasło" <?= $error!==''?'aria-invalid="true" aria-describedby="login-error"':'' ?> />
+                    <button type="button" class="password-toggle" data-password-toggle aria-controls="password" aria-pressed="false" hidden>Pokaż</button>
+                </div>
+                <?php if ($error!==''): ?><p id="login-error" class="notice notice-error" role="alert"><?= e($error) ?></p><?php endif; ?>
+                <button class="admin-button primary login-submit" type="submit">Zaloguj <span aria-hidden="true">→</span></button>
+            </form>
+            <p class="login-note">Dostęp wyłącznie dla administratora pracowni.</p>
+        </div>
+        <p class="login-bottom">© TUTEJSZY <?= date('Y') ?> · Panel pracowni</p>
+    </section>
+</main>
+<?php else: ?>
+<div class="admin-shell">
+    <aside class="admin-sidebar">
+        <a href="/admin/" class="admin-brand"><img src="/assets/images/tutejszy-logo-v2.svg" alt="" width="32" height="32" /><span>TUTEJSZY<small>.COM</small><span class="brand-caption">PANEL PRACOWNI</span></span></a>
+        <nav class="admin-nav" aria-label="Panel pracowni">
+            <p class="nav-caption">ZARZĄDZANIE</p>
+            <a href="#overview" aria-current="location"><span class="nav-icon" aria-hidden="true">▦</span> Przegląd</a>
+            <a href="#catalog"><span class="nav-icon" aria-hidden="true">◇</span> Katalog <span class="nav-count"><?= count($models) ?></span></a>
+            <a href="#orders"><span class="nav-icon" aria-hidden="true">≡</span> Zapytania <span class="nav-count"><?= $counts['new'] ?></span></a>
+        </nav>
+        <div class="sidebar-bottom">
+            <a class="external-link" href="/">↗ Otwórz stronę</a>
+            <form method="post" action="/admin/"><input type="hidden" name="csrf" value="<?= e(csrf()) ?>" /><button class="logout-button" name="action" value="logout">Wyloguj <span aria-hidden="true">→</span></button></form>
+        </div>
+    </aside>
+    <main id="main-content" class="admin-main">
+        <header class="admin-topbar"><span>Pracownia / Zarządzanie</span><span class="admin-user"><span class="user-avatar" aria-hidden="true">T</span> Administrator</span></header>
+        <div class="admin-content">
+            <section id="overview" class="admin-section">
+                <p class="admin-eyebrow">TWOJA PRACOWNIA</p>
+                <div class="section-heading"><div><h1>Przegląd</h1><p class="admin-muted">Zarządzaj kolekcją i obsługą zapytań w jednym miejscu.</p></div><a class="admin-button primary" href="#new-model">+ Dodaj model</a></div>
+                <?php if ($error!==''): ?><div class="notice notice-error" role="alert"><?= e($error) ?></div><?php endif; ?>
+                <div class="metric-grid">
+                    <a class="metric-card" href="#catalog"><span>Widoczne modele</span><strong><?= count($models) ?></strong><small>Otwórz katalog →</small></a>
+                    <a class="metric-card" href="#orders"><span>Nowe zapytania</span><strong><?= $counts['new'] ?></strong><small>Do przejrzenia →</small></a>
+                    <a class="metric-card" href="#orders"><span>W realizacji</span><strong><?= $counts['production'] ?></strong><small>W trakcie produkcji</small></a>
+                    <a class="metric-card" href="#orders"><span>Wszystkie zapytania</span><strong><?= $total ?></strong><small>Łącznie w bazie</small></a>
+                </div>
+                <div class="system-banner"><span class="status-dot <?= enabled()?'on':'off' ?>"></span><div><strong>Formularz zapytań: <?= enabled()?'aktywny':'wyłączony' ?></strong><p><?= enabled()?'Klienci mogą wysyłać zapytania online.':'Klienci mogą przygotować konfigurację i wysłać ją e-mailem.' ?></p></div><span class="status-badge neutral">Katalog demonstracyjny</span></div>
+            </section>
+            <section id="catalog" class="admin-section">
+                <?php if (str_starts_with($flash, "Model")): ?><div class="notice notice-success" role="status"><?= e($flash) ?></div><?php endif; ?>
+                <div class="section-heading"><div><p class="admin-eyebrow">PRODUKTY</p><h2>Katalog</h2><p class="admin-muted">Edytuj modele, ceny orientacyjne i zdjęcia. Zmiany dotyczą katalogu demonstracyjnego.</p></div><a href="#new-model" class="admin-button secondary">+ Dodaj model</a></div>
+                <div class="filter-bar" data-filter-bar hidden><label>Wyszukaj model<input type="search" data-search="catalog" placeholder="Nazwa lub identyfikator" /></label><label>Kategoria<select data-select="catalog"><option value="">Wszystkie kategorie</option><?php foreach(categories() as $key=>$label): ?><option value="<?= e($key) ?>"><?= e($label) ?></option><?php endforeach; ?></select></label></div>
+                <div class="catalog-list" data-list="catalog">
+                    <?php foreach ($models as $model): ?>
+                        <details class="model-card" data-filter-item data-category="<?= e($model['category']) ?>" data-search-text="<?= e($model['name'].' '.$model['slug']) ?>" <?= $error!=='' && input('action')==='save-model' && input('slug')===$model['slug']?'open':'' ?>>
+                            <summary class="model-summary">
+                                <img src="<?= e($model['image']) ?>" alt="" width="76" height="76" loading="lazy" decoding="async" />
+                                <span class="model-name"><strong><?= e($model['name']) ?></strong><small><?= e($model['slug']) ?> · <?= e(categories()[$model['category']]) ?></small></span>
+                                <span class="model-price"><?= e(modelPrice($model)) ?></span>
+                                <span class="status-badge neutral">Demo</span>
+                                <span class="edit-label">Edytuj <span class="chevron" aria-hidden="true">⌄</span></span>
+                            </summary>
+                            <div class="model-body">
+                                <?php require ROOT.'/resources/views/components/admin/model-form.php'; ?>
+                                <div class="model-footer"><a href="/produkt/<?= e($model['slug']) ?>/">Zobacz stronę modelu ↗</a><details class="danger-details"><summary>Ukryj model</summary><p>Model przestanie być widoczny w katalogu.</p><form method="post" action="/admin/"><input type="hidden" name="csrf" value="<?= e(csrf()) ?>" /><input type="hidden" name="slug" value="<?= e($model['slug']) ?>" /><button class="admin-button danger" name="action" value="hide-model">Potwierdź ukrycie</button></form></details></div>
+                            </div>
+                        </details>
+                    <?php endforeach; ?>
+                    <?php if (!$models): ?><div class="empty-state"><h3>Brak widocznych modeli</h3><p>Dodaj pierwszy model do katalogu.</p></div><?php endif; ?>
+                    <p class="empty-state" data-empty="catalog" hidden>Nie znaleziono pasujących modeli.</p>
+                </div>
+                <?php $model=['slug'=>'','name'=>'','category'=>'torby','description'=>'','image'=>'/assets/images/gallery/1.webp','price'=>null]; ?>
+                <details id="new-model" class="new-model-card" <?= $error!=='' && input('action')==='save-model' && !in_array(input('slug'),array_column($models,'slug'),true)?'open':'' ?>>
+                    <summary><span class="add-icon" aria-hidden="true">+</span><span><strong>Dodaj model</strong><small>Utwórz nową pozycję w katalogu</small></span><span class="chevron" aria-hidden="true">⌄</span></summary>
+                    <div class="model-body"><?php require ROOT.'/resources/views/components/admin/model-form.php'; ?></div>
+                </details>
+            </section>
+            <section id="orders" class="admin-section">
+                <?php if ($flash!=="" && !str_starts_with($flash, "Model")): ?><div class="notice notice-success" role="status"><?= e($flash) ?></div><?php endif; ?>
+                <div class="section-heading"><div><p class="admin-eyebrow">OBSŁUGA KLIENTÓW</p><h2>Zapytania</h2><p class="admin-muted">Najnowsze <?= count($orders) ?> z <?= $total ?> zapytań (maksymalnie 200).</p></div></div>
+                <div class="filter-bar" data-filter-bar hidden><label>Wyszukaj zapytanie<input type="search" data-search="orders" placeholder="Numer, klient, e-mail lub model" /></label><label>Status<select data-select="orders"><option value="">Wszystkie statusy</option><?php foreach(statuses() as $key=>$label): ?><option value="<?= e($key) ?>"><?= e($label) ?></option><?php endforeach; ?></select></label></div>
+                <div class="orders-list" data-list="orders">
+                    <?php foreach ($orders as $order): require ROOT.'/resources/views/components/admin/order-card.php'; endforeach; ?>
+                    <?php if (!$orders): ?><div class="empty-state"><span class="empty-icon" aria-hidden="true">≡</span><h3>Brak zapytań.</h3><p>Nowe zapytania klientów pojawią się w tym miejscu po ich przesłaniu.</p><a href="/katalog/" class="admin-button secondary">Otwórz katalog</a></div><?php endif; ?>
+                    <p class="empty-state" data-empty="orders" hidden>Nie znaleziono pasujących zapytań.</p>
+                </div>
+            </section>
+            <footer class="admin-footer">TUTEJSZY · Panel pracowni <span>© <?= date('Y') ?></span></footer>
+        </div>
+    </main>
+</div>
+<?php endif; ?>
