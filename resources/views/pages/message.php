@@ -1,0 +1,1 @@
+<main id="main-content" class="page-shell container prose-page"><h1><?= e($title) ?></h1><p><?= e($message) ?></p><a class="order-link" href="/">Strona główna</a></main>

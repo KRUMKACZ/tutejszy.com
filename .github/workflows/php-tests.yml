@@ -1,0 +1,14 @@
+name: PHP checks
+on:
+  pull_request:
+    branches: [develop, master]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: php:8.4-cli
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh tests/run.sh

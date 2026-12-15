@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pl">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title><?= e($title) ?></title>
+        <meta name="description" content="<?= e($description) ?>" />
+        <?php if (!$noindex): ?><link rel="canonical" href="<?= e(SITE_URL . $path) ?>" /><?php else: ?><meta name="robots" content="noindex, nofollow" /><?php endif; ?>
+        <meta name="theme-color" content="#202320" />
+        <meta property="og:type" content="website" />
+        <meta property="og:locale" content="pl_PL" />
+        <meta property="og:site_name" content="Tutejszy" />
+        <meta property="og:title" content="<?= e($title) ?>" />
+        <meta property="og:description" content="<?= e($description) ?>" />
+        <meta property="og:url" content="<?= e(SITE_URL . $path) ?>" />
+        <meta property="og:image" content="https://tutejszy.com/assets/images/header.webp" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <?php if ($path === "/"): ?><link rel="preload" as="image" href="/assets/images/header.webp" /><?php endif; ?>
+        <script type="application/ld+json">
+        {"@context":"https://schema.org","@type":"Organization","name":"Tutejszy","url":"https://tutejszy.com/","email":"tutejszy.md@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Iława","postalCode":"14-200","addressCountry":"PL"}}
+        </script>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&amp;display=swap"
+            rel="stylesheet"
+        />
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha2/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+            integrity="sha384-aFq/bzH65dt+w6FI2ooMVUpc+21e0SRygnTpmBvdBgSdnuTN7QbdgL+OapgHtvPp"
+            crossorigin="anonymous"
+        />
+        <link href="/assets/css/variables.css?v=3" rel="stylesheet" />
+        <link href="/assets/css/index.css?v=3" rel="stylesheet" type="text/css" />
+        <link href="/assets/css/menu.css?v=3" rel="stylesheet" type="text/css" />
+        <link href="/assets/css/footer.css?v=3" rel="stylesheet" />
+        <link href="/assets/css/responsive.css?v=3" rel="stylesheet" />
+        <script src="/assets/js/index.js?v=3" defer></script>
+        <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
+        <link href="/assets/css/catalog.css?v=3" rel="stylesheet" />
+        <script src="/assets/js/configurator.js?v=3" defer></script>
+    </head>
+
+
+<body class="<?= $path === '/' ? 'home-page' : 'inner-page' ?>">
+<a class="skip-link" href="#main-content">Przejdź do treści</a>
+<?php require ROOT . '/resources/views/components/navigation.php'; ?>
+<?php require $view; ?>
+<?php require ROOT . '/resources/views/components/footer.php'; ?>
+</body>
+</html>
