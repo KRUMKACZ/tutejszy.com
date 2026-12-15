@@ -1,0 +1,1 @@
+<main id="main-content" class="page-shell container prose-page"><p class="section-kicker">TUTEJSZY</p><h1><?= e($heading) ?></h1><p><?= e($copy) ?></p><a class="order-link" href="<?= e($link) ?>"><?= e($label) ?></a></main>

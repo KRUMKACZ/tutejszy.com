@@ -1,0 +1,33 @@
+<?php
+declare(strict_types=1);
+const ROOT = __DIR__ . '/..';
+const SITE_URL = 'https://tutejszy.com';
+const NAV = ['/' => 'STRONA GŁÓWNA', '/katalog/' => 'KATALOG', '/zamowienia/' => 'ZAMÓWIENIA', '/o-pracowni/' => 'O PRACOWNI', '/dziennik/' => 'DZIENNIK', '/kontakt/' => 'KONTAKT'];
+require ROOT . '/app/Models/Catalog.php';
+require ROOT . '/app/Services/Orders.php';
+require ROOT . '/app/Controllers/Admin.php';
+function e(string|int $value): string { return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
+function env(string $key): string { $value = getenv($key); return $value === false ? '' : $value; }
+function input(string $key): string { return is_string($_POST[$key] ?? null) ? trim($_POST[$key]) : ''; }
+function session(): void {
+    if (session_status() === PHP_SESSION_ACTIVE) return;
+    ini_set('session.use_strict_mode', '1');
+    session_name('tutejszy_session');
+    session_set_cookie_params(['path'=>'/', 'httponly'=>true, 'samesite'=>'Lax', 'secure'=>(!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')]);
+    session_start();
+    header('Cache-Control: no-store');
+}
+function csrf(): string { session(); return $_SESSION['csrf'] ??= bin2hex(random_bytes(32)); }
+function checkCsrf(): bool { session(); return isset($_SESSION['csrf']) && hash_equals($_SESSION['csrf'], input('csrf')); }
+function enabled(): bool { return env('TUTEJSZY_REQUESTS_ENABLED') === '1' && env('TUTEJSZY_CONTROLLER') !== '' && env('TUTEJSZY_RETENTION') !== ''; }
+function render(string $page, string $title, array $data = [], int $status = 200, bool $noindex = false): void {
+    global $path;
+    http_response_code($status);
+    $description = 'Tutejszy — pracownia rzemieślnicza z Iławy, ręcznie wykonywane wyroby skórzane.';
+    $title .= ' | Tutejszy';
+    $view = ROOT . '/resources/views/pages/' . $page . '.php';
+    extract($data, EXTR_SKIP);
+    require ROOT . '/resources/views/layouts/main.php';
+}
+function redirect(string $url): never { header('Location: ' . $url, true, 303); exit; }
+function categories(): array { return ['torby'=>'Torby', 'paski'=>'Paski', 'portfele'=>'Portfele', 'akcesoria'=>'Akcesoria']; }

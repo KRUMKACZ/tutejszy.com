@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /konfigurator/
+Disallow: /potwierdzenie/
+Sitemap: https://tutejszy.com/sitemap.xml

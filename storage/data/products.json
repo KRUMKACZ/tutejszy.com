@@ -1,0 +1,18 @@
+[
+  {
+    "slug": "classic-001",
+    "name": "Classic 01",
+    "category": "torby",
+    "description": "Przykładowa torba skórzana. Wymiary, wykończenie i dostępność ustalamy indywidualnie.",
+    "image": "/assets/images/gallery/1.webp",
+    "demo": true
+  },
+  {
+    "slug": "denim-001",
+    "name": "Denim 01",
+    "category": "paski",
+    "description": "Przykładowy pasek skórzany. Długość, szerokość i klamrę uzgadniamy indywidualnie.",
+    "image": "/assets/images/gallery/7.webp",
+    "demo": true
+  }
+]
