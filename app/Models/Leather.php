@@ -15,7 +15,7 @@ function leatherColors(array $product): array {
 /** Empty selection restores the standard palette. Additional colors: name | #RRGGBB. */
 function parseLeatherColors(mixed $selected,string $custom): array {
     $defaults=defaultLeatherColors();
-    if (!is_array($selected) || count($selected)>count($defaults) || strlen($custom)>3000 || !mb_check_encoding($custom,'UTF-8')) throw new InvalidArgumentException('Sprawdź kolory skóry.');
+    if (!is_array($selected) || count($selected)>count($defaults) || strlen($custom)>3000 || preg_match('//u',$custom)!==1) throw new InvalidArgumentException('Sprawdź kolory skóry.');
     $colors=[];
     foreach ($selected as $key) {
         if (!is_string($key) || !isset($defaults[$key])) throw new InvalidArgumentException('Nieznany kolor standardowy.');
