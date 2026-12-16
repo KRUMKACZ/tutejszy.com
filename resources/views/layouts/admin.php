@@ -8,7 +8,7 @@
     <title><?= e($title) ?></title>
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="/assets/css/variables.css?v=3" />
-    <link rel="stylesheet" href="/assets/css/admin.css?v=2" />
+    <link rel="stylesheet" href="/assets/css/admin.css?v=3" />
     <script src="/assets/js/admin.js?v=1" defer></script>
 </head>
 <body class="admin-body <?= $authenticated ? 'admin-authenticated' : 'admin-guest' ?>">

@@ -10,20 +10,29 @@ function admin(): void {
     $flash = $_SESSION['admin_flash'] ?? '';
     unset($_SESSION['admin_flash']);
     if ($_SERVER['REQUEST_METHOD']==='POST') {
-        if (!checkCsrf()) { render('message','Błąd',['message'=>'Sesja wygasła. Odśwież stronę.'],403,true); return; }
         $action=input('action');
-        if ($action==='maintenance' && !$authenticated) { render('message','Brak dostępu',['message'=>'Zaloguj się do panelu.'],403,true); return; }
+        if (!checkCsrf()) {
+            if ($action==='login') logLogin('csrf');
+            render('message','Błąd',['message'=>'Sesja wygasła. Odśwież stronę.'],403,true); return;
+        }
+        if (in_array($action,['maintenance','request-settings'],true) && !$authenticated) { render('message','Brak dostępu',['message'=>'Zaloguj się do panelu.'],403,true); return; }
         if ($action==='login' && !$authenticated) {
             // Global fixed-window throttle prevents bypass by clearing cookies.
             $pdo=db(); $now=time();
             $pdo->prepare('INSERT INTO login_attempts VALUES (1,?,1) ON CONFLICT(id) DO UPDATE SET attempts=CASE WHEN window_start<? THEN 1 ELSE attempts+1 END,window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END')->execute([$now,$now-300,$now-300]);
             $attempts=(int)$pdo->query('SELECT attempts FROM login_attempts WHERE id=1')->fetchColumn();
             if ($attempts<=10 && strlen(input('password'))<=1024 && password_verify(input('password'),$hash)) {
+                logLogin('success');
                 session_regenerate_id(true); $_SESSION['admin']=true; $_SESSION['admin_time']=time(); unset($_SESSION['csrf']); $pdo->exec('DELETE FROM login_attempts'); redirect('/admin/');
             }
+            logLogin($attempts>10?'limited':'invalid');
             $error='Nieprawidłowe dane lub zbyt wiele prób. Spróbuj później.';
         } elseif ($authenticated) {
-            if ($action==='logout') { $_SESSION=[]; session_destroy(); redirect('/admin/'); }
+            if ($action==='logout') { logLogin('logout'); $_SESSION=[]; session_destroy(); redirect('/admin/'); }
+            if ($action==='request-settings') {
+                try { saveRequestSettings(); $_SESSION['admin_flash']='Formularz zapytań: ustawienia zapisane.'; redirect('/admin/#requests-settings'); }
+                catch (InvalidArgumentException $exception) { $error=$exception->getMessage(); }
+            }
             if ($action==='maintenance') {
                 $mode=input('mode');
                 if (!in_array($mode,['0','1'],true)) {
@@ -51,6 +60,8 @@ function admin(): void {
     }
     $authenticated=adminAuthenticated();
     $maintenance=$authenticated ? maintenanceEnabled() : false;
+    $requestSettings=$authenticated ? requestSettings() : [];
+    $loginHistory=$authenticated ? loginHistory() : [];
     $orders=$authenticated ? db()->query('SELECT * FROM orders ORDER BY created_at DESC LIMIT 200')->fetchAll(PDO::FETCH_ASSOC) : [];
     $models = $authenticated ? catalog() : [];
     $counts = array_fill_keys(array_keys(statuses()), 0);
@@ -62,5 +73,5 @@ function admin(): void {
             if (isset($counts[$row['status']])) $counts[$row['status']] = $quantity;
         }
     }
-    render('admin','Panel pracowni',compact('authenticated','orders','error','flash','models','counts','total','maintenance'),200,true);
+    render('admin','Panel pracowni',compact('authenticated','orders','error','flash','models','counts','total','maintenance','requestSettings','loginHistory'),200,true);
 }
