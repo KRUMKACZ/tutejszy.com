@@ -5,6 +5,7 @@ const SITE_URL = 'https://tutejszy.com';
 const NAV = ['/' => 'STRONA GŁÓWNA', '/katalog/' => 'KATALOG', '/zamowienia/' => 'ZAMÓWIENIA', '/o-pracowni/' => 'O PRACOWNI', '/dziennik/' => 'DZIENNIK', '/kontakt/' => 'KONTAKT'];
 require ROOT . '/app/Models/Catalog.php';
 require ROOT . '/app/Services/Orders.php';
+require ROOT . '/app/Services/Maintenance.php';
 require ROOT . '/app/Controllers/Admin.php';
 function e(string|int $value): string { return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function env(string $key): string { $value = getenv($key); return $value === false ? '' : $value; }

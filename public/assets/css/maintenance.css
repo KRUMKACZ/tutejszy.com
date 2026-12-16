@@ -1,0 +1,23 @@
+/* Standalone, locally hosted maintenance page and authenticated preview notice. */
+.maintenance-page { margin:0; color:var(--color-brand,#fff0e3); background:#202320; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.6; }
+.maintenance-page * { box-sizing:border-box; }
+.maintenance-shell { min-height:100vh; min-height:100svh; display:flex; flex-direction:column; justify-content:space-between; gap:48px; padding:clamp(24px,6vw,88px); background:linear-gradient(100deg,rgba(23,27,23,.94) 0%,rgba(23,27,23,.87) 48%,rgba(23,27,23,.55) 100%),url(../images/header.webp) center/cover no-repeat; }
+.maintenance-brand { display:flex; align-items:center; gap:14px; letter-spacing:.08em; font-size:1.25rem; font-weight:700; }
+.maintenance-brand small { font-size:inherit; font-weight:400; color:#b7c6a9; }
+.maintenance-copy { max-width:720px; margin:20px 0; }
+.maintenance-kicker { display:flex; align-items:center; gap:12px; letter-spacing:.18em; font-size:.75rem; font-weight:650; color:#e4d7c8; }
+.maintenance-kicker span { width:28px; height:1px; background:#b7c6a9; }
+.maintenance-copy h1 { font-family:Georgia,serif; font-size:clamp(2.6rem,6.6vw,5.8rem); font-weight:400; line-height:1.06; letter-spacing:-.04em; margin:24px 0; }
+.maintenance-lead { max-width:520px; font-size:clamp(1rem,1.8vw,1.2rem); color:#f0e5d9; margin:0 0 30px; }
+.maintenance-contact { display:grid; gap:3px; margin:25px 0; }
+.maintenance-contact span { color:#d5dccd; font-size:.85rem; }
+.maintenance-page a { color:inherit; overflow-wrap:anywhere; }
+.maintenance-page a:focus-visible { outline:3px solid #b7c6a9; outline-offset:5px; }
+.maintenance-retry { display:inline-flex; align-items:center; gap:24px; min-height:48px; padding:10px 20px; border:1px solid #d5dccd; border-radius:5px; text-decoration:none; font-weight:600; }
+.maintenance-retry:hover { background:#fff0e3; color:#202320; }
+.maintenance-footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:.82rem; color:#e4d7c8; border-top:1px solid #aeb4ac66; padding-top:20px; }
+.maintenance-preview-note { font-size:.85rem; color:#e4d7c8; }
+.maintenance-admin-bar { position:sticky; top:0; z-index:20; background:#ffedc5; color:#533b14; padding:8px 14px; text-align:center; font-size:.85rem; font-weight:600; }
+.maintenance-admin-bar a { color:inherit; margin-left:12px; }
+.maintenance-admin-view .navigation-fixed-top { position:sticky; }
+@media(max-width:600px) { .maintenance-shell { gap:28px; padding:24px; background-image:linear-gradient(rgba(23,27,23,.81),rgba(23,27,23,.93)),url(../images/header.webp); } .maintenance-copy { margin:12px 0; } .maintenance-footer { flex-direction:column; } }

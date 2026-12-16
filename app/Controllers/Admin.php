@@ -4,13 +4,16 @@ function admin(): void {
     session();
     $hash=env('TUTEJSZY_ADMIN_PASSWORD_HASH');
     if ($hash === '') { render('message','Nie znaleziono strony',['message'=>'Nie znaleziono strony.'],404,true); return; }
+    $authenticated = adminAuthenticated();
+    if ($authenticated && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && ($_GET['preview'] ?? '') === 'maintenance') maintenancePage(true);
     $error='';
     $flash = $_SESSION['admin_flash'] ?? '';
     unset($_SESSION['admin_flash']);
     if ($_SERVER['REQUEST_METHOD']==='POST') {
         if (!checkCsrf()) { render('message','Błąd',['message'=>'Sesja wygasła. Odśwież stronę.'],403,true); return; }
         $action=input('action');
-        if ($action==='login' && empty($_SESSION['admin'])) {
+        if ($action==='maintenance' && !$authenticated) { render('message','Brak dostępu',['message'=>'Zaloguj się do panelu.'],403,true); return; }
+        if ($action==='login' && !$authenticated) {
             // Global fixed-window throttle prevents bypass by clearing cookies.
             $pdo=db(); $now=time();
             $pdo->prepare('INSERT INTO login_attempts VALUES (1,?,1) ON CONFLICT(id) DO UPDATE SET attempts=CASE WHEN window_start<? THEN 1 ELSE attempts+1 END,window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END')->execute([$now,$now-300,$now-300]);
@@ -19,8 +22,18 @@ function admin(): void {
                 session_regenerate_id(true); $_SESSION['admin']=true; $_SESSION['admin_time']=time(); unset($_SESSION['csrf']); $pdo->exec('DELETE FROM login_attempts'); redirect('/admin/');
             }
             $error='Nieprawidłowe dane lub zbyt wiele prób. Spróbuj później.';
-        } elseif (!empty($_SESSION['admin'])) {
+        } elseif ($authenticated) {
             if ($action==='logout') { $_SESSION=[]; session_destroy(); redirect('/admin/'); }
+            if ($action==='maintenance') {
+                $mode=input('mode');
+                if (!in_array($mode,['0','1'],true)) {
+                    $error='Nieprawidłowy tryb strony.';
+                } else {
+                    setMaintenance($mode==='1');
+                    $_SESSION['admin_flash']=$mode==='1'?'Tryb serwisowy został włączony.':'Tryb serwisowy został wyłączony.';
+                    redirect('/admin/#maintenance');
+                }
+            }
             if ($action==='save-model') {
                 try { saveModel(); $_SESSION['admin_flash']='Model został zapisany.'; redirect('/admin/#catalog'); }
                 catch (InvalidArgumentException $exception) { $error=$exception->getMessage(); }
@@ -36,7 +49,8 @@ function admin(): void {
             }
         }
     }
-    $authenticated=!empty($_SESSION['admin']);
+    $authenticated=adminAuthenticated();
+    $maintenance=$authenticated ? maintenanceEnabled() : false;
     $orders=$authenticated ? db()->query('SELECT * FROM orders ORDER BY created_at DESC LIMIT 200')->fetchAll(PDO::FETCH_ASSOC) : [];
     $models = $authenticated ? catalog() : [];
     $counts = array_fill_keys(array_keys(statuses()), 0);
@@ -48,5 +62,5 @@ function admin(): void {
             if (isset($counts[$row['status']])) $counts[$row['status']] = $quantity;
         }
     }
-    render('admin','Panel pracowni',compact('authenticated','orders','error','flash','models','counts','total'),200,true);
+    render('admin','Panel pracowni',compact('authenticated','orders','error','flash','models','counts','total','maintenance'),200,true);
 }

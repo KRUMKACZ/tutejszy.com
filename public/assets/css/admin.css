@@ -216,3 +216,16 @@ details[open] > summary .chevron { transform: rotate(180deg); }
 
 .admin-sidebar { overflow-y: auto; }
 @media (max-width: 800px) { .admin-sidebar { overflow-y: visible; } }
+
+/* Site availability */
+.maintenance-setting { padding: 22px; background: var(--admin-paper); border: 1px solid var(--admin-line); border-radius: var(--admin-radius); }
+.maintenance-setting.maintenance-active { border-color: #d7bc83; background: #fffcf5; }
+.maintenance-setting-top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.maintenance-setting-top .status-badge { margin-left: auto; }
+.maintenance-setting > p { margin: 12px 0 20px; color: var(--admin-muted); }
+.maintenance-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; }
+.maintenance-confirm > summary { list-style: none; }
+.maintenance-confirm > summary::-webkit-details-marker { display:none; }
+.maintenance-confirm p { max-width: 340px; margin: 12px 0; font-size: .86rem; }
+.maintenance-top-label { color: #805509; font-weight: 650; }
+@media (max-width: 520px) { .maintenance-actions > *, .maintenance-actions .admin-button { width: 100%; } .maintenance-setting { padding: 16px; } .maintenance-setting-top .status-badge { margin-left: 0; } }
