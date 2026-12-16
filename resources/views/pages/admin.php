@@ -39,6 +39,8 @@
         <nav class="admin-nav" aria-label="Panel pracowni">
             <p class="nav-caption">ZARZĄDZANIE</p>
             <a href="#overview" aria-current="location"><span class="nav-icon" aria-hidden="true">▦</span> Przegląd</a>
+            <a href="#requests-settings"><span class="nav-icon" aria-hidden="true">✉</span> Formularz zapytań</a>
+            <a href="#login-history"><span class="nav-icon" aria-hidden="true">◷</span> Historia logowania</a>
             <a href="#maintenance"><span class="nav-icon" aria-hidden="true">⚙</span> Tryb serwisowy</a>
             <a href="#catalog"><span class="nav-icon" aria-hidden="true">◇</span> Katalog <span class="nav-count"><?= count($models) ?></span></a>
             <a href="#orders"><span class="nav-icon" aria-hidden="true">≡</span> Zapytania <span class="nav-count"><?= $counts['new'] ?></span></a>
@@ -61,8 +63,9 @@
                     <a class="metric-card" href="#orders"><span>W realizacji</span><strong><?= $counts['production'] ?></strong><small>W trakcie produkcji</small></a>
                     <a class="metric-card" href="#orders"><span>Wszystkie zapytania</span><strong><?= $total ?></strong><small>Łącznie w bazie</small></a>
                 </div>
-                <div class="system-banner"><span class="status-dot <?= enabled()?'on':'off' ?>"></span><div><strong>Formularz zapytań: <?= enabled()?'aktywny':'wyłączony' ?></strong><p><?= $maintenance?'Dostęp publiczny jest wstrzymany.':(enabled()?'Klienci mogą wysyłać zapytania online.':'Klienci mogą przygotować konfigurację i wysłać ją e-mailem.') ?></p></div><span class="status-badge neutral">Katalog demonstracyjny</span></div>
+                <div class="system-banner"><span class="status-dot <?= enabled()?'on':'off' ?>"></span><div><strong>Formularz zapytań: <?= enabled()?'aktywny':'wyłączony' ?></strong><p><?= $maintenance?'Dostęp publiczny jest wstrzymany.':(enabled()?'Klienci mogą wysyłać zapytania online.':'Klienci mogą przygotować konfigurację i wysłać ją e-mailem.') ?></p></div><a class="admin-button secondary" href="#requests-settings">Ustawienia</a></div>
             </section>
+            <?php require ROOT."/resources/views/components/admin/request-settings.php"; ?>
             <section id="maintenance" class="admin-section">
                 <?php if (str_starts_with($flash,'Tryb serwisowy')): ?><div class="notice notice-success" role="status"><?= e($flash) ?></div><?php endif; ?>
                 <div class="section-heading"><div><p class="admin-eyebrow">USTAWIENIA STRONY</p><h2>Tryb serwisowy</h2><p class="admin-muted">Zarządzaj dostępnością strony dla odwiedzających.</p></div></div>
@@ -110,7 +113,7 @@
                 </details>
             </section>
             <section id="orders" class="admin-section">
-                <?php if ($flash!=="" && !str_starts_with($flash, "Model") && !str_starts_with($flash, "Tryb serwisowy")): ?><div class="notice notice-success" role="status"><?= e($flash) ?></div><?php endif; ?>
+                <?php if ($flash!=="" && !str_starts_with($flash, "Model") && !str_starts_with($flash, "Tryb serwisowy") && !str_starts_with($flash, "Formularz zapytań:")): ?><div class="notice notice-success" role="status"><?= e($flash) ?></div><?php endif; ?>
                 <div class="section-heading"><div><p class="admin-eyebrow">OBSŁUGA KLIENTÓW</p><h2>Zapytania</h2><p class="admin-muted">Najnowsze <?= count($orders) ?> z <?= $total ?> zapytań (maksymalnie 200).</p></div></div>
                 <div class="filter-bar" data-filter-bar hidden><label>Wyszukaj zapytanie<input type="search" data-search="orders" placeholder="Numer, klient, e-mail lub model" /></label><label>Status<select data-select="orders"><option value="">Wszystkie statusy</option><?php foreach(statuses() as $key=>$label): ?><option value="<?= e($key) ?>"><?= e($label) ?></option><?php endforeach; ?></select></label></div>
                 <div class="orders-list" data-list="orders">
@@ -119,6 +122,7 @@
                     <p class="empty-state" data-empty="orders" hidden>Nie znaleziono pasujących zapytań.</p>
                 </div>
             </section>
+            <?php require ROOT."/resources/views/components/admin/login-history.php"; ?>
             <footer class="admin-footer">TUTEJSZY · Panel pracowni <span>© <?= date('Y') ?></span></footer>
         </div>
     </main>

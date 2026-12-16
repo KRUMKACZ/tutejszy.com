@@ -19,6 +19,8 @@ function db(): PDO {
     $db->exec("CREATE TABLE IF NOT EXISTS catalog_overrides (slug TEXT PRIMARY KEY, payload TEXT NOT NULL, hidden INTEGER NOT NULL DEFAULT 0)");
     $db->exec("CREATE TABLE IF NOT EXISTS request_limits (id INTEGER PRIMARY KEY CHECK(id=1), window_start INTEGER NOT NULL, attempts INTEGER NOT NULL)");
     $db->exec("CREATE TABLE IF NOT EXISTS site_settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)");
+    $db->exec("CREATE TABLE IF NOT EXISTS login_history (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at INTEGER NOT NULL, result TEXT NOT NULL, ip TEXT NOT NULL, user_agent TEXT NOT NULL, os TEXT NOT NULL, browser TEXT NOT NULL, device TEXT NOT NULL)");
+    $db->exec("CREATE INDEX IF NOT EXISTS login_history_created ON login_history(created_at)");
     return $db;
 }
 function statuses(): array { return ['new'=>'Nowe','review'=>'Uzgodnienia','accepted'=>'Potwierdzone','production'=>'W realizacji','ready'=>'Gotowe','closed'=>'Zakończone','cancelled'=>'Anulowane']; }
