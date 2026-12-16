@@ -233,3 +233,11 @@ details[open] > summary .chevron { transform: rotate(180deg); }
 .request-settings-form { display:grid; gap:16px; max-width:760px; }
 .login-user-agent { font-family:monospace; overflow-wrap:anywhere; background:var(--admin-bg); padding:12px; border-radius:6px; margin:10px 0; }
 @media(max-width:520px){ .system-banner .admin-button { width:100%; } .login-event .order-summary { grid-template-columns:minmax(0,1fr) auto; } }
+
+.leather-editor { min-width:0; border:1px solid var(--admin-line); border-radius:8px; padding:16px; margin:22px 0 0; }
+.leather-editor legend { font-weight:650; padding:0 6px; }
+.leather-choices { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0; }
+.admin-form .leather-choice { display:flex; align-items:center; gap:8px; border:1px solid var(--admin-line); padding:10px; border-radius:7px; cursor:pointer; }
+.admin-form .leather-choice input[type=checkbox] { width:18px; height:18px; min-height:0; margin:0; accent-color:var(--admin-green); }
+.leather-dot { flex:0 0 24px; width:24px; height:24px; border:1px solid #0003; border-radius:50%; display:inline-block; }
+@media(max-width:520px){ .leather-editor { padding:12px; } }
