@@ -12,4 +12,23 @@ verify(isset(options(product('denim-001'))['size']['values']['100']),'belt size'
 verify(e('<script>')==='&lt;script&gt;','escaping');
 verify(modelPrice(['price'=>null])==='Wycena indywidualna','quote');
 verify(str_contains(modelPrice(['price'=>690]),'690'),'indicative price');
+
+verify(leatherColors($p)===defaultLeatherColors(),'legacy palette');
+verify(leatherColors(['leather_colors'=>[]])===defaultLeatherColors(),'empty palette fallback');
+$palette=parseLeatherColors(['black'],"Bordowy | #702C3C\nZielony | #123456");
+verify(count($palette)===3 && isset($palette['black']) && !isset($palette['cognac']),'restricted palette');
+$custom=array_diff_key($palette,defaultLeatherColors());
+$key=array_key_first($custom);
+verify($palette[$key]===['label'=>'Bordowy','hex'=>'#702c3c'],'custom color');
+verify(parseLeatherColors([], '')===[],'reset palette');
+$restricted=array_replace($p,['leather_colors'=>$palette]);
+verify(configuration($restricted,array_replace($values,['leather'=>$key]))['Kolor skóry']==='Bordowy','custom configuration');
+try { configuration($restricted,$values); throw new RuntimeException('unavailable leather accepted'); } catch (InvalidArgumentException) {}
+foreach ([[['missing'],''],['black',''],[[], 'Bordowy | red'],[[], 'Bordowy | #123456 | extra'],[[], "\xff"]] as [$selection,$customText]) {
+    try { parseLeatherColors($selection,$customText); throw new RuntimeException('invalid palette accepted'); } catch (InvalidArgumentException) {}
+}
+$client=clientDescription('Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/130.0 Mobile Safari/537.36');
+verify($client['os']==='Android' && $client['browser']==='Chrome' && $client['device']==='Telefon (szac.)','login client detection');
+verify(clientDescription('')['os']==='Nieznany','unknown client');
+
 echo "Smoke tests passed\n";
