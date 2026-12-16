@@ -39,6 +39,7 @@
         <nav class="admin-nav" aria-label="Panel pracowni">
             <p class="nav-caption">ZARZĄDZANIE</p>
             <a href="#overview" aria-current="location"><span class="nav-icon" aria-hidden="true">▦</span> Przegląd</a>
+            <a href="#maintenance"><span class="nav-icon" aria-hidden="true">⚙</span> Tryb serwisowy</a>
             <a href="#catalog"><span class="nav-icon" aria-hidden="true">◇</span> Katalog <span class="nav-count"><?= count($models) ?></span></a>
             <a href="#orders"><span class="nav-icon" aria-hidden="true">≡</span> Zapytania <span class="nav-count"><?= $counts['new'] ?></span></a>
         </nav>
@@ -48,7 +49,7 @@
         </div>
     </aside>
     <main id="main-content" class="admin-main">
-        <header class="admin-topbar"><span>Pracownia / Zarządzanie</span><span class="admin-user"><span class="user-avatar" aria-hidden="true">T</span> Administrator</span></header>
+        <header class="admin-topbar"><span>Pracownia / Zarządzanie<?php if($maintenance): ?> · <a href="#maintenance" class="maintenance-top-label">Tryb serwisowy</a><?php endif; ?></span><span class="admin-user"><span class="user-avatar" aria-hidden="true">T</span> Administrator</span></header>
         <div class="admin-content">
             <section id="overview" class="admin-section">
                 <p class="admin-eyebrow">TWOJA PRACOWNIA</p>
@@ -60,7 +61,24 @@
                     <a class="metric-card" href="#orders"><span>W realizacji</span><strong><?= $counts['production'] ?></strong><small>W trakcie produkcji</small></a>
                     <a class="metric-card" href="#orders"><span>Wszystkie zapytania</span><strong><?= $total ?></strong><small>Łącznie w bazie</small></a>
                 </div>
-                <div class="system-banner"><span class="status-dot <?= enabled()?'on':'off' ?>"></span><div><strong>Formularz zapytań: <?= enabled()?'aktywny':'wyłączony' ?></strong><p><?= enabled()?'Klienci mogą wysyłać zapytania online.':'Klienci mogą przygotować konfigurację i wysłać ją e-mailem.' ?></p></div><span class="status-badge neutral">Katalog demonstracyjny</span></div>
+                <div class="system-banner"><span class="status-dot <?= enabled()?'on':'off' ?>"></span><div><strong>Formularz zapytań: <?= enabled()?'aktywny':'wyłączony' ?></strong><p><?= $maintenance?'Dostęp publiczny jest wstrzymany.':(enabled()?'Klienci mogą wysyłać zapytania online.':'Klienci mogą przygotować konfigurację i wysłać ją e-mailem.') ?></p></div><span class="status-badge neutral">Katalog demonstracyjny</span></div>
+            </section>
+            <section id="maintenance" class="admin-section">
+                <?php if (str_starts_with($flash,'Tryb serwisowy')): ?><div class="notice notice-success" role="status"><?= e($flash) ?></div><?php endif; ?>
+                <div class="section-heading"><div><p class="admin-eyebrow">USTAWIENIA STRONY</p><h2>Tryb serwisowy</h2><p class="admin-muted">Zarządzaj dostępnością strony dla odwiedzających.</p></div></div>
+                <div class="maintenance-setting <?= $maintenance?'maintenance-active':'' ?>">
+                    <div class="maintenance-setting-top"><span class="status-dot <?= $maintenance?'off':'on' ?>" aria-hidden="true"></span><strong><?= $maintenance?'Strona w trybie serwisowym':'Strona dostępna publicznie' ?></strong><span class="status-badge <?= $maintenance?'status-review':'status-ready' ?>"><?= $maintenance?'Włączony':'Wyłączony' ?></span></div>
+                    <p><?= $maintenance?'Odwiedzający widzą komunikat o pracach technicznych. Jako zalogowany administrator nadal masz dostęp do całej strony.':'Odwiedzający mają dostęp do strony. Włącz tryb serwisowy na czas zmian i aktualizacji.' ?></p>
+                    <div class="maintenance-actions">
+                        <?php if($maintenance): ?>
+                        <form method="post" action="/admin/"><input type="hidden" name="csrf" value="<?= e(csrf()) ?>" /><input type="hidden" name="mode" value="0" /><button class="admin-button primary" name="action" value="maintenance">Wyłącz tryb serwisowy</button></form>
+                        <?php else: ?>
+                        <details class="maintenance-confirm"><summary class="admin-button secondary">Włącz tryb serwisowy</summary><p>Strona stanie się niedostępna dla odwiedzających. Panel pozostanie dostępny.</p><form method="post" action="/admin/"><input type="hidden" name="csrf" value="<?= e(csrf()) ?>" /><input type="hidden" name="mode" value="1" /><button class="admin-button primary" name="action" value="maintenance">Potwierdź włączenie</button></form></details>
+                        <?php endif; ?>
+                        <a class="admin-button secondary" href="/admin/?preview=maintenance" target="_blank" rel="noopener">Podgląd komunikatu ↗</a>
+                        <a class="admin-button secondary" href="/" target="_blank" rel="noopener">Otwórz stronę ↗</a>
+                    </div>
+                </div>
             </section>
             <section id="catalog" class="admin-section">
                 <?php if (str_starts_with($flash, "Model")): ?><div class="notice notice-success" role="status"><?= e($flash) ?></div><?php endif; ?>
@@ -92,7 +110,7 @@
                 </details>
             </section>
             <section id="orders" class="admin-section">
-                <?php if ($flash!=="" && !str_starts_with($flash, "Model")): ?><div class="notice notice-success" role="status"><?= e($flash) ?></div><?php endif; ?>
+                <?php if ($flash!=="" && !str_starts_with($flash, "Model") && !str_starts_with($flash, "Tryb serwisowy")): ?><div class="notice notice-success" role="status"><?= e($flash) ?></div><?php endif; ?>
                 <div class="section-heading"><div><p class="admin-eyebrow">OBSŁUGA KLIENTÓW</p><h2>Zapytania</h2><p class="admin-muted">Najnowsze <?= count($orders) ?> z <?= $total ?> zapytań (maksymalnie 200).</p></div></div>
                 <div class="filter-bar" data-filter-bar hidden><label>Wyszukaj zapytanie<input type="search" data-search="orders" placeholder="Numer, klient, e-mail lub model" /></label><label>Status<select data-select="orders"><option value="">Wszystkie statusy</option><?php foreach(statuses() as $key=>$label): ?><option value="<?= e($key) ?>"><?= e($label) ?></option><?php endforeach; ?></select></label></div>
                 <div class="orders-list" data-list="orders">

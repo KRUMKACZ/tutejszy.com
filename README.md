@@ -28,3 +28,6 @@ Generate admin hash interactively using PHP password_hash (avoid storing plainte
 - Disabled request form; with test settings and pdo_sqlite, submit fake data, check persistence, status and deletion, CSRF and duplicate submission.
 - Admin disabled without hash; login/logout, throttle, timeout, no access to private files.
 - Test mobile 320/390/768px and desktop; Apache rewrites, SEO metadata, sitemap, HTTPS; no deployment until review.
+
+## Maintenance mode
+In /admin/ → Tryb serwisowy, enable/disable public maintenance, preview the message or open the live site as an authenticated administrator. The setting is stored in the automatically created site_settings table of the existing private SQLite database (default off). Public dynamic routes return HTTP 503 and Retry-After: 3600 with no-store while maintenance is active. The admin login remains available; bypass requires a valid admin session and expires with it. Static assets remain accessible so the message and login work. If the setting cannot be read, public dynamic requests fail closed with the maintenance page; check PHP logs and private storage. This application-level switch does not replace server-level maintenance during Apache/PHP downtime.

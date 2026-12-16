@@ -40,11 +40,13 @@
         <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
         <link href="/assets/css/catalog.css?v=3" rel="stylesheet" />
         <script src="/assets/js/configurator.js?v=3" defer></script>
+    <?php if (!empty($GLOBALS['maintenancePreview'])): ?><link rel="stylesheet" href="/assets/css/maintenance.css?v=1" /><?php endif; ?>
     </head>
 
 
-<body class="<?= $path === '/' ? 'home-page' : 'inner-page' ?>">
+<body class="<?= $path === '/' ? 'home-page' : 'inner-page' ?><?= !empty($GLOBALS['maintenancePreview']) ? ' maintenance-admin-view' : '' ?>">
 <a class="skip-link" href="#main-content">Przejdź do treści</a>
+<?php if (!empty($GLOBALS['maintenancePreview'])): ?><aside class="maintenance-admin-bar">Tryb serwisowy · widok administratora <a href="/admin/#maintenance">Wróć do panelu</a></aside><?php endif; ?>
 <?php require ROOT . '/resources/views/components/navigation.php'; ?>
 <?php require $view; ?>
 <?php require ROOT . '/resources/views/components/footer.php'; ?>
