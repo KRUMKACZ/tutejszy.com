@@ -3,6 +3,11 @@ $isNew=$model['slug']==='';
 $failed=$error!=='' && input('action')==='save-model' && ($isNew ? !in_array(input('slug'),array_column($models,'slug'),true) : input('slug')===$model['slug']);
 $field=static fn(string $name,string $fallback): string=>$failed?input($name):$fallback;
 $photoOptions=array_unique(array_merge([$model['image']],archiveImages()));
+$storedColors=$model['leather_colors']??[];
+$standardSelection=$failed?(is_array($_POST['leather_standard']??null)?$_POST['leather_standard']:[]):array_keys(array_intersect_key($storedColors,defaultLeatherColors()));
+$customLines=[];
+foreach(array_diff_key($storedColors,defaultLeatherColors()) as $color) $customLines[]=$color['label'].' | '.$color['hex'];
+$customText=$failed?input('leather_custom'):implode("\n",$customLines);
 ?>
 <form method="post" action="/admin/" enctype="multipart/form-data" class="admin-form model-form">
     <input type="hidden" name="csrf" value="<?= e(csrf()) ?>" />
@@ -13,6 +18,13 @@ $photoOptions=array_unique(array_merge([$model['image']],archiveImages()));
         <label>Cena orientacyjna od (PLN)<input name="price" inputmode="decimal" value="<?= e($field('price',(string)($model['price']??''))) ?>" placeholder="Wycena indywidualna" /><small>Opcjonalna. Puste pole = wycena indywidualna.</small></label>
         <label class="full-field">Opis<textarea name="description" rows="4" required maxlength="1000" placeholder="Materiały, wykonanie, charakter modelu"><?= e($field('description',$model['description'])) ?></textarea></label>
     </div>
+    <fieldset class="leather-editor">
+        <legend>Dostępne kolory skóry</legend>
+        <input type="hidden" name="leather_palette" value="1" />
+        <p class="admin-muted">Zaznacz tylko skóry odpowiednie dla tego modelu. Jeśli nie wybierzesz żadnego koloru i nie dodasz własnych, model korzysta z całej standardowej palety.</p>
+        <div class="leather-choices"><?php foreach(defaultLeatherColors() as $key=>$color): ?><label class="leather-choice"><input type="checkbox" name="leather_standard[]" value="<?= e($key) ?>" <?= in_array($key,$standardSelection,true)?'checked':'' ?> /><span class="leather-dot" style="background-color:<?= e($color['hex']) ?>" aria-hidden="true"></span><?= e($color['label']) ?></label><?php endforeach; ?></div>
+        <label>Własne kolory (opcjonalnie)<textarea name="leather_custom" rows="3" maxlength="3000" placeholder="Bordowy | #702C3C"><?= e($customText) ?></textarea><small>Jeden kolor na wiersz: nazwa | #RRGGBB. Wybór własnych kolorów bez standardowych ogranicza paletę tylko do własnych. Maks. 20 kolorów.</small></label>
+    </fieldset>
     <div class="photo-editor">
         <img class="photo-preview" src="<?= e($model['image']) ?>" alt="Podgląd zdjęcia modelu" width="120" height="150" data-photo-preview />
         <div class="photo-fields">

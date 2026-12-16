@@ -3,9 +3,12 @@ declare(strict_types=1);
 const ROOT = __DIR__ . '/..';
 const SITE_URL = 'https://tutejszy.com';
 const NAV = ['/' => 'STRONA GŁÓWNA', '/katalog/' => 'KATALOG', '/zamowienia/' => 'ZAMÓWIENIA', '/o-pracowni/' => 'O PRACOWNI', '/dziennik/' => 'DZIENNIK', '/kontakt/' => 'KONTAKT'];
+require ROOT . '/app/Models/Leather.php';
 require ROOT . '/app/Models/Catalog.php';
 require ROOT . '/app/Services/Orders.php';
 require ROOT . '/app/Services/Maintenance.php';
+require ROOT . '/app/Services/SiteSettings.php';
+require ROOT . '/app/Services/LoginHistory.php';
 require ROOT . '/app/Controllers/Admin.php';
 function e(string|int $value): string { return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function env(string $key): string { $value = getenv($key); return $value === false ? '' : $value; }
@@ -20,7 +23,7 @@ function session(): void {
 }
 function csrf(): string { session(); return $_SESSION['csrf'] ??= bin2hex(random_bytes(32)); }
 function checkCsrf(): bool { session(); return isset($_SESSION['csrf']) && hash_equals($_SESSION['csrf'], input('csrf')); }
-function enabled(): bool { return env('TUTEJSZY_REQUESTS_ENABLED') === '1' && env('TUTEJSZY_CONTROLLER') !== '' && env('TUTEJSZY_RETENTION') !== '' && env('TUTEJSZY_ADMIN_PASSWORD_HASH') !== '' && in_array('sqlite', PDO::getAvailableDrivers(), true); }
+function enabled(): bool { $settings=requestSettings(); return $settings['mode'] && requestSettingsReady($settings); }
 function render(string $page, string $title, array $data = [], int $status = 200, bool $noindex = false): void {
     global $path;
     http_response_code($status);

@@ -1,0 +1,1 @@
+<div class="product-leather"><span class="leather-title">Dostępne kolory skóry</span><ul class="leather-swatches"><?php foreach(leatherColors($product) as $color): ?><li><span class="leather-dot" style="background-color:<?= e($color['hex']) ?>" aria-hidden="true"></span><?= e($color['label']) ?></li><?php endforeach; ?></ul></div>

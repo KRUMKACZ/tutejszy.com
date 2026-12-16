@@ -17,7 +17,7 @@ function product(string $slug): ?array {
 }
 function options(array $product): array {
     $common = [
-        'leather'=>['label'=>'Kolor skóry','values'=>['cognac'=>'Koniakowy','brown'=>'Brązowy','black'=>'Czarny','natural'=>'Naturalny','olive'=>'Oliwkowy']],
+        'leather'=>['label'=>'Kolor skóry','values'=>array_map(static fn(array $color): string=>$color['label'],leatherColors($product))],
         'thread'=>['label'=>'Kolor nici','values'=>['beige'=>'Beżowy','brown'=>'Brązowy','black'=>'Czarny','matching'=>'W kolorze skóry']],
         'hardware'=>['label'=>'Okucia','values'=>['brass'=>'Mosiądz','nickel'=>'Nikiel','black'=>'Czarne']]
     ];
@@ -69,11 +69,12 @@ function saveModel(): void {
     $allowed=archiveImages();
     if ($existing) $allowed[]=$existing['image'];
     if (!in_array($image,$allowed,true)) throw new InvalidArgumentException('Wybierz zdjęcie.');
-    $uploaded=uploadImage();
-    if ($uploaded) $image=$uploaded;
     $price=input('price');
     if ($price!=='' && (!preg_match('/^[0-9]{1,6}(?:[.,][0-9]{1,2})?$/D',$price) || (float)str_replace(',','.',$price)<=0)) throw new InvalidArgumentException('Nieprawidłowa cena.');
-    $payload=['slug'=>$slug,'name'=>$name,'category'=>$category,'description'=>$description,'image'=>$image,'demo'=>true,'price'=>$price===''?null:(float)str_replace(',','.',$price)];
+    $leather=isset($_POST['leather_palette']) ? parseLeatherColors($_POST['leather_standard']??[],input('leather_custom')) : ($existing['leather_colors']??[]);
+    $uploaded=uploadImage();
+    if ($uploaded) $image=$uploaded;
+    $payload=['leather_colors'=>$leather,'slug'=>$slug,'name'=>$name,'category'=>$category,'description'=>$description,'image'=>$image,'demo'=>true,'price'=>$price===''?null:(float)str_replace(',','.',$price)];
     db()->prepare('INSERT INTO catalog_overrides(slug,payload,hidden) VALUES (?,?,0) ON CONFLICT(slug) DO UPDATE SET payload=excluded.payload,hidden=0')->execute([$slug,json_encode($payload,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)]);
 }
 function modelPrice(array $product): string {
