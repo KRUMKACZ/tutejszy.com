@@ -50,17 +50,33 @@
         input.addEventListener("change", update);
     });
 
+    // Keep belt-only inputs visible without JS; hide them for other categories when JS is available.
+    document.querySelectorAll(".model-form").forEach(form => {
+        const fields=form.querySelector("[data-belt-fields]");
+        const category=form.elements.category;
+        const update=()=>{ fields.hidden=category.value!=="paski"; };
+        category.addEventListener("change",update); update();
+    });
+    const dirty=new Set();
+    document.querySelectorAll(".model-form, #site-settings form, .internal-note").forEach(form=>{
+        form.addEventListener("change",()=>dirty.add(form));
+        form.addEventListener("input",()=>dirty.add(form));
+        form.addEventListener("submit",()=>dirty.delete(form));
+    });
+    window.addEventListener("beforeunload",event=>{
+        if (dirty.size) { event.preventDefault(); event.returnValue=""; }
+    });
     const navigation = document.querySelector(".admin-nav");
     if (navigation) {
         const sync = () => {
-            const hash = location.hash === "#new-model" ? "#catalog" : location.hash || "#overview";
+            const hash = location.hash === "#new-model" || location.hash.startsWith("#model-") ? "#catalog" : location.hash.startsWith("#order-") ? "#orders" : location.hash || "#overview";
             navigation.querySelectorAll("a").forEach((link) => {
                 if (link.getAttribute("href") === hash) link.setAttribute("aria-current", "location");
                 else link.removeAttribute("aria-current");
             });
-            if (location.hash === "#new-model") {
-                const model = document.getElementById("new-model");
-                model.open = true;
+            if (location.hash === "#new-model" || location.hash.startsWith("#model-") || location.hash.startsWith("#order-")) {
+                const item = document.getElementById(location.hash.slice(1));
+                if (item) item.open = true;
             }
         };
         window.addEventListener("hashchange", sync);

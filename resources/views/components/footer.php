@@ -42,10 +42,10 @@
 
                         <div class="contact-item">
                             <span class="contact-label">E-MAIL</span>
-                            <p><a href="mailto:tutejszy.md@gmail.com">tutejszy.md@gmail.com</a></p>
+                            <p><a href="mailto:<?= e(workshopSettings()['email']) ?>"><?= e(workshopSettings()['email']) ?></a></p>
                         </div>
 
-                        
+                        <?php if(workshopSettings()['phone']!==''): ?><div class="contact-item"><span class="contact-label">TELEFON</span><p><a href="tel:<?= e(preg_replace('/[^+0-9]/','',workshopSettings()['phone'])) ?>"><?= e(workshopSettings()['phone']) ?></a></p></div><?php endif; ?>
                     </div>
                 </div>
 

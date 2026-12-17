@@ -26,3 +26,29 @@ function saveRequestSettings(): void {
         $pdo->commit();
     } catch (Throwable $e) { $pdo->rollBack(); throw $e; }
 }
+
+function workshopSettings(): array {
+    static $settings;
+    if (isset($settings)) return $settings;
+    $defaults=['email'=>'tutejszy.md@gmail.com','lead_time'=>'4–6 tygodni','phone'=>'','message'=>''];
+    $dir=env('TUTEJSZY_STORAGE') ?: ROOT.'/storage/runtime';
+    if (!is_file($dir.'/orders.sqlite')) return $settings=$defaults;
+    try {
+        $rows=db()->query("SELECT name,value FROM site_settings WHERE name IN ('workshop_email','workshop_lead_time','workshop_phone','workshop_message')")->fetchAll(PDO::FETCH_KEY_PAIR);
+        foreach ($defaults as $key=>$value) if (isset($rows['workshop_'.$key])) $defaults[$key]=$rows['workshop_'.$key];
+    } catch (Throwable $e) { error_log('Workshop settings unavailable'); }
+    return $settings=$defaults;
+}
+function saveWorkshopSettings(): void {
+    $values=['email'=>input('email'),'lead_time'=>input('lead_time'),'phone'=>input('phone'),'message'=>input('message')];
+    if (!filter_var($values['email'],FILTER_VALIDATE_EMAIL) || strlen($values['email'])>254 ||
+        $values['lead_time']==='' || strlen($values['lead_time'])>120 ||
+        ($values['phone']!=='' && !preg_match('/^\+?[0-9 ()-]{5,35}$/D',$values['phone'])) || strlen($values['message'])>1500) throw new InvalidArgumentException('Sprawdź e-mail, telefon, czas realizacji i komunikat.');
+    foreach ($values as $value) if (preg_match('//u',$value)!==1) throw new InvalidArgumentException('Nieprawidłowy tekst.');
+    $pdo=db(); $pdo->beginTransaction();
+    try {
+        $stmt=$pdo->prepare('INSERT INTO site_settings (name,value) VALUES (?,?) ON CONFLICT(name) DO UPDATE SET value=excluded.value');
+        foreach($values as $key=>$value) $stmt->execute(['workshop_'.$key,$value]);
+        $pdo->commit();
+    } catch(Throwable $e) { $pdo->rollBack(); throw $e; }
+}

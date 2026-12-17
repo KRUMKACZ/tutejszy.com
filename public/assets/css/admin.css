@@ -241,3 +241,17 @@ details[open] > summary .chevron { transform: rotate(180deg); }
 .admin-form .leather-choice input[type=checkbox] { width:18px; height:18px; min-height:0; margin:0; accent-color:var(--admin-green); }
 .leather-dot { flex:0 0 24px; width:24px; height:24px; border:1px solid #0003; border-radius:50%; display:inline-block; }
 @media(max-width:520px){ .leather-editor { padding:12px; } }
+
+.admin-form .inline-check { display:flex; flex-direction:row; align-items:center; gap:10px; }
+.admin-form .inline-check input { width:18px; height:18px; min-height:0; accent-color:var(--admin-green); }
+.belt-fields { padding:12px; border:1px solid var(--admin-line); border-radius:8px; }
+.gallery-editor { margin-top:18px; padding:14px; border:1px solid var(--admin-line); border-radius:8px; }
+.gallery-editor summary { cursor:pointer; font-weight:600; }
+.gallery-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; margin:12px 0; }
+.gallery-row input { max-width:100%; min-width:0; }
+.model-meta { display:block; font-size:.75rem; font-weight:400; }
+.model-footer { flex-wrap:wrap; gap:10px; }
+.internal-note { margin:18px 0; }
+.diagnostic-list { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; margin:0; }
+.diagnostic-list dd { margin:0; overflow-wrap:anywhere; }
+@media(max-width:600px){ .gallery-row { grid-template-columns:1fr; } }
