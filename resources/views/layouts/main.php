@@ -19,7 +19,7 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <?php if ($path === "/"): ?><link rel="preload" as="image" href="/assets/images/header.webp" /><?php endif; ?>
         <script type="application/ld+json">
-        {"@context":"https://schema.org","@type":"Organization","name":"Tutejszy","url":"https://tutejszy.com/","email":"tutejszy.md@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Iława","postalCode":"14-200","addressCountry":"PL"}}
+        {"@context":"https://schema.org","@type":"Organization","name":"Tutejszy","url":"https://tutejszy.com/","email":<?= json_encode(workshopSettings()['email'],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR) ?>,"address":{"@type":"PostalAddress","addressLocality":"Iława","postalCode":"14-200","addressCountry":"PL"}}
         </script>
         <link
             href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&amp;display=swap"
@@ -38,7 +38,7 @@
         <link href="/assets/css/responsive.css?v=3" rel="stylesheet" />
         <script src="/assets/js/index.js?v=3" defer></script>
         <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
-        <link href="/assets/css/catalog.css?v=4" rel="stylesheet" />
+        <link href="/assets/css/catalog.css?v=5" rel="stylesheet" />
         <script src="/assets/js/configurator.js?v=4" defer></script>
     <?php if (!empty($GLOBALS['maintenancePreview'])): ?><link rel="stylesheet" href="/assets/css/maintenance.css?v=1" /><?php endif; ?>
     </head>

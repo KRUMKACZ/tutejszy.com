@@ -31,4 +31,16 @@ $client=clientDescription('Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Ch
 verify($client['os']==='Android' && $client['browser']==='Chrome' && $client['device']==='Telefon (szac.)','login client detection');
 verify(clientDescription('')['os']==='Nieznany','unknown client');
 
+verify(parseBeltLengths('95, 85; 95 105')===[85,95,105],'length parsing');
+verify(beltLengthOptions(['belt_lengths'=>[85,95]])===[85=>'85 cm',95=>'95 cm'],'explicit lengths');
+foreach(['29','251','100.5','abc'] as $invalid) {
+    try { parseBeltLengths($invalid); throw new RuntimeException('invalid length accepted'); } catch (InvalidArgumentException) {}
+}
+if (in_array('sqlite', PDO::getAvailableDrivers(), true)) {
+    db()->prepare("INSERT INTO catalog_overrides (slug,payload,hidden) VALUES (?,?,1)")->execute(['classic-001','{}']);
+    verify(product('classic-001')===null && product('classic-001',true)['name']===$p['name'],'legacy hidden seed');
+    changeModelVisibility('classic-001',false);
+    verify(product('classic-001')['name']===$p['name'],'restore seed model');
+    db()->exec("DELETE FROM catalog_overrides");
+}
 echo "Smoke tests passed\n";

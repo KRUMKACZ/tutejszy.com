@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 const ROOT = __DIR__ . '/..';
+const APP_VERSION = '2026.12.17';
 const SITE_URL = 'https://tutejszy.com';
 const NAV = ['/' => 'STRONA GŁÓWNA', '/katalog/' => 'KATALOG', '/zamowienia/' => 'ZAMÓWIENIA', '/o-pracowni/' => 'O PRACOWNI', '/dziennik/' => 'DZIENNIK', '/kontakt/' => 'KONTAKT'];
 require ROOT . '/app/Models/Leather.php';

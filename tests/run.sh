@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")/.."
 export TUTEJSZY_STORAGE="$(mktemp -d)"
 trap 'if [ -n "${server_pid:-}" ]; then kill "$server_pid" 2>/dev/null || true; fi; rm -rf "$TUTEJSZY_STORAGE"' EXIT
-find app public resources tests -name '*.php' -exec php -l {} \;
+find app public resources tests scripts -name '*.php' -exec php -l {} \;
 php tests/smoke.php
 php -r 'if (!in_array("sqlite", PDO::getAvailableDrivers(), true)) exit(1);'
 export TUTEJSZY_REQUESTS_ENABLED=1
@@ -15,3 +15,6 @@ php -S 127.0.0.1:8080 -t public public/router.php > "$TUTEJSZY_STORAGE/server.lo
 server_pid=$!
 sleep 1
 if ! php tests/http.php; then cat "$TUTEJSZY_STORAGE/server.log"; exit 1; fi
+
+php scripts/backup.php
+php -r '$files=glob(getenv("TUTEJSZY_STORAGE")."/backups/db-*.sqlite"); if (count($files)!==1) exit(1); $pdo=new PDO("sqlite:".$files[0]); if ($pdo->query("PRAGMA integrity_check")->fetchColumn()!=="ok" || $pdo->query("SELECT COUNT(*) FROM site_settings")->fetchColumn()<4 || $pdo->query("SELECT COUNT(*) FROM orders")->fetchColumn()<1) exit(1); echo "Backup test passed\n";'

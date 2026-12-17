@@ -16,7 +16,7 @@
             <p class="maintenance-kicker"><span aria-hidden="true"></span> PRZERWA TECHNICZNA</p>
             <h1 id="maintenance-heading">Dopracowujemy<br />każdy szczegół.</h1>
             <p class="maintenance-lead">Strona jest chwilowo niedostępna z powodu prac technicznych. Dziękujemy za cierpliwość i zapraszamy ponownie.</p>
-            <div class="maintenance-contact"><span>Masz pytanie?</span><a href="mailto:tutejszy.md@gmail.com">tutejszy.md@gmail.com</a></div>
+            <div class="maintenance-contact"><span>Masz pytanie?</span><a href="mailto:<?= e(workshopSettings()['email']) ?>"><?= e(workshopSettings()['email']) ?></a></div>
             <a class="maintenance-retry" href="/">Sprawdź ponownie <span aria-hidden="true">↗</span></a>
             <?php if ($preview): ?><p class="maintenance-preview-note">Podgląd administratora · <a href="/admin/#maintenance">Wróć do panelu</a></p><?php endif; ?>
         </section>
