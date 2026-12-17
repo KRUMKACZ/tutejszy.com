@@ -14,7 +14,9 @@ function db(): PDO {
     $dir = storageDir();
     $db = new PDO('sqlite:' . $dir . '/orders.sqlite', null, null, [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
     $db->exec('PRAGMA busy_timeout=5000');
+    $db->exec('PRAGMA foreign_keys=ON');
     $db->exec("CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, created_at TEXT NOT NULL, product TEXT NOT NULL, configuration TEXT NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL, notes TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new')");
+    $db->exec("CREATE TABLE IF NOT EXISTS order_internal_notes (order_id TEXT PRIMARY KEY REFERENCES orders(id) ON DELETE CASCADE, note TEXT NOT NULL)");
     $db->exec("CREATE TABLE IF NOT EXISTS login_attempts (id INTEGER PRIMARY KEY CHECK(id=1), window_start INTEGER NOT NULL, attempts INTEGER NOT NULL)");
     $db->exec("CREATE TABLE IF NOT EXISTS catalog_overrides (slug TEXT PRIMARY KEY, payload TEXT NOT NULL, hidden INTEGER NOT NULL DEFAULT 0)");
     $db->exec("CREATE TABLE IF NOT EXISTS request_limits (id INTEGER PRIMARY KEY CHECK(id=1), window_start INTEGER NOT NULL, attempts INTEGER NOT NULL)");
@@ -25,6 +27,7 @@ function db(): PDO {
 }
 function statuses(): array { return ['new'=>'Nowe','review'=>'Uzgodnienia','accepted'=>'Potwierdzone','production'=>'W realizacji','ready'=>'Gotowe','closed'=>'Zakończone','cancelled'=>'Anulowane']; }
 function submitOrder(array $product, array $configuration): string {
+    if (!modelOrderable($product)) throw new InvalidArgumentException('Model jest chwilowo niedostępny.');
     $name=input('name'); $email=input('email'); $notes=input('notes');
     if ($name === '' || strlen($name)>160 || !filter_var($email,FILTER_VALIDATE_EMAIL) || strlen($email)>254 || strlen($notes)>3000 || input('privacy') !== '1') throw new InvalidArgumentException('Sprawdź dane kontaktowe, długość uwag i potwierdzenie informacji o prywatności.');
     if (input('website') !== '') throw new InvalidArgumentException('Nie udało się wysłać zapytania.');
@@ -39,8 +42,15 @@ function submitOrder(array $product, array $configuration): string {
     $_SESSION['last_request']=time();
     // Optional notification: no customer data or configuration in email.
     if (env('TUTEJSZY_NOTIFY_EMAIL') === '1') {
-        try { if (!mail('tutejszy.md@gmail.com','Tutejszy: nowe zapytanie','Numer zapytania: '.$id)) error_log('Order notification failed: '.$id); }
+        try { if (!mail(workshopSettings()['email'],'Tutejszy: nowe zapytanie','Numer zapytania: '.$id)) error_log('Order notification failed: '.$id); }
         catch (Throwable $exception) { error_log('Order notification failed: '.$id); }
     }
     return $id;
+}
+
+function saveInternalNote(string $id,string $note): void {
+    if (!preg_match('/^[a-f0-9]{16}$/D',$id) || strlen($note)>6000 || preg_match('//u',$note)!==1) throw new InvalidArgumentException('Nieprawidłowa notatka.');
+    $stmt=db()->prepare('SELECT 1 FROM orders WHERE id=?'); $stmt->execute([$id]);
+    if (!$stmt->fetchColumn()) throw new InvalidArgumentException('Nie znaleziono zapytania.');
+    db()->prepare('INSERT INTO order_internal_notes (order_id,note) VALUES (?,?) ON CONFLICT(order_id) DO UPDATE SET note=excluded.note')->execute([$id,$note]);
 }

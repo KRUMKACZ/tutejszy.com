@@ -41,8 +41,10 @@
             <a href="#overview" aria-current="location"><span class="nav-icon" aria-hidden="true">▦</span> Przegląd</a>
             <a href="#requests-settings"><span class="nav-icon" aria-hidden="true">✉</span> Formularz zapytań</a>
             <a href="#login-history"><span class="nav-icon" aria-hidden="true">◷</span> Historia logowania</a>
+            <a href="#site-settings"><span class="nav-icon" aria-hidden="true">⚙</span> Ustawienia strony</a>
+            <a href="#diagnostics"><span class="nav-icon" aria-hidden="true">▤</span> Diagnostyka</a>
             <a href="#maintenance"><span class="nav-icon" aria-hidden="true">⚙</span> Tryb serwisowy</a>
-            <a href="#catalog"><span class="nav-icon" aria-hidden="true">◇</span> Katalog <span class="nav-count"><?= count($models) ?></span></a>
+            <a href="#catalog"><span class="nav-icon" aria-hidden="true">◇</span> Katalog <span class="nav-count"><?= count(array_filter($models,static fn($m)=>empty($m['hidden']))) ?></span></a>
             <a href="#orders"><span class="nav-icon" aria-hidden="true">≡</span> Zapytania <span class="nav-count"><?= $counts['new'] ?></span></a>
         </nav>
         <div class="sidebar-bottom">
@@ -58,7 +60,7 @@
                 <div class="section-heading"><div><h1>Przegląd</h1><p class="admin-muted">Zarządzaj kolekcją i obsługą zapytań w jednym miejscu.</p></div><a class="admin-button primary" href="#new-model">+ Dodaj model</a></div>
                 <?php if ($error!==''): ?><div class="notice notice-error" role="alert"><?= e($error) ?></div><?php endif; ?>
                 <div class="metric-grid">
-                    <a class="metric-card" href="#catalog"><span>Widoczne modele</span><strong><?= count($models) ?></strong><small>Otwórz katalog →</small></a>
+                    <a class="metric-card" href="#catalog"><span>Widoczne modele</span><strong><?= count(array_filter($models,static fn($m)=>empty($m['hidden']))) ?></strong><small>Otwórz katalog →</small></a>
                     <a class="metric-card" href="#orders"><span>Nowe zapytania</span><strong><?= $counts['new'] ?></strong><small>Do przejrzenia →</small></a>
                     <a class="metric-card" href="#orders"><span>W realizacji</span><strong><?= $counts['production'] ?></strong><small>W trakcie produkcji</small></a>
                     <a class="metric-card" href="#orders"><span>Wszystkie zapytania</span><strong><?= $total ?></strong><small>Łącznie w bazie</small></a>
@@ -83,23 +85,29 @@
                     </div>
                 </div>
             </section>
+            <?php require ROOT."/resources/views/components/admin/site-settings.php"; ?>
             <section id="catalog" class="admin-section">
                 <?php if (str_starts_with($flash, "Model")): ?><div class="notice notice-success" role="status"><?= e($flash) ?></div><?php endif; ?>
-                <div class="section-heading"><div><p class="admin-eyebrow">PRODUKTY</p><h2>Katalog</h2><p class="admin-muted">Edytuj modele, ceny orientacyjne i zdjęcia. Zmiany dotyczą katalogu demonstracyjnego.</p></div><a href="#new-model" class="admin-button secondary">+ Dodaj model</a></div>
+                <div class="section-heading"><div><p class="admin-eyebrow">PRODUKTY</p><h2>Katalog</h2><p class="admin-muted">Edytuj modele, dostępność, kolejność i zdjęcia. Ukryte modele pozostają w panelu.</p></div><a href="#new-model" class="admin-button secondary">+ Dodaj model</a></div>
                 <div class="filter-bar" data-filter-bar hidden><label>Wyszukaj model<input type="search" data-search="catalog" placeholder="Nazwa lub identyfikator" /></label><label>Kategoria<select data-select="catalog"><option value="">Wszystkie kategorie</option><?php foreach(categories() as $key=>$label): ?><option value="<?= e($key) ?>"><?= e($label) ?></option><?php endforeach; ?></select></label></div>
                 <div class="catalog-list" data-list="catalog">
                     <?php foreach ($models as $model): ?>
-                        <details class="model-card" data-filter-item data-category="<?= e($model['category']) ?>" data-search-text="<?= e($model['name'].' '.$model['slug']) ?>" <?= $error!=='' && input('action')==='save-model' && input('slug')===$model['slug']?'open':'' ?>>
+                        <details id="model-<?= e($model['slug']) ?>" class="model-card" data-filter-item data-category="<?= e($model['category']) ?>" data-search-text="<?= e($model['name'].' '.$model['slug']) ?>" <?= $error!=='' && input('action')==='save-model' && input('new_model')!=='1' && input('slug')===$model['slug']?'open':'' ?>>
                             <summary class="model-summary">
                                 <img src="<?= e($model['image']) ?>" alt="" width="76" height="76" loading="lazy" decoding="async" />
                                 <span class="model-name"><strong><?= e($model['name']) ?></strong><small><?= e($model['slug']) ?> · <?= e(categories()[$model['category']]) ?></small></span>
-                                <span class="model-price"><?= e(modelPrice($model)) ?></span>
-                                <span class="status-badge neutral">Demo</span>
+                                <span class="model-price"><?= e(modelPrice($model)) ?><small class="model-meta">Kolejność: <?= e((int)($model['sort_order']??100)) ?><?= !empty($model['updated_at'])?' · Zmieniono: '.e(substr($model['updated_at'],0,10)):'' ?></small></span>
+                                <span class="status-badge <?= !empty($model['hidden'])?'neutral':'status-ready' ?>"><?= !empty($model['hidden'])?'Ukryty':e(modelAvailability($model)) ?></span>
                                 <span class="edit-label">Edytuj <span class="chevron" aria-hidden="true">⌄</span></span>
                             </summary>
                             <div class="model-body">
                                 <?php require ROOT.'/resources/views/components/admin/model-form.php'; ?>
-                                <div class="model-footer"><a href="/produkt/<?= e($model['slug']) ?>/">Zobacz stronę modelu ↗</a><details class="danger-details"><summary>Ukryj model</summary><p>Model przestanie być widoczny w katalogu.</p><form method="post" action="/admin/"><input type="hidden" name="csrf" value="<?= e(csrf()) ?>" /><input type="hidden" name="slug" value="<?= e($model['slug']) ?>" /><button class="admin-button danger" name="action" value="hide-model">Potwierdź ukrycie</button></form></details></div>
+                                <div class="model-footer">
+                                    <a href="/admin/?preview=model&amp;slug=<?= e($model['slug']) ?>" target="_blank" rel="noopener">Podgląd modelu ↗</a>
+                                    <?php if(empty($model['hidden'])): ?><a href="/produkt/<?= e($model['slug']) ?>/">Strona publiczna ↗</a><?php endif; ?>
+                                    <form method="post" action="/admin/"><input type="hidden" name="csrf" value="<?= e(csrf()) ?>" /><input type="hidden" name="slug" value="<?= e($model['slug']) ?>" /><button class="admin-button secondary" name="action" value="duplicate-model">Kopiuj jako ukryty</button></form>
+                                    <form method="post" action="/admin/"><input type="hidden" name="csrf" value="<?= e(csrf()) ?>" /><input type="hidden" name="slug" value="<?= e($model['slug']) ?>" /><button class="admin-button secondary" name="action" value="<?= !empty($model['hidden'])?'restore-model':'hide-model' ?>"><?= !empty($model['hidden'])?'Przywróć model':'Ukryj model' ?></button></form>
+                                </div>
                             </div>
                         </details>
                     <?php endforeach; ?>
@@ -107,13 +115,13 @@
                     <p class="empty-state" data-empty="catalog" hidden>Nie znaleziono pasujących modeli.</p>
                 </div>
                 <?php $model=['slug'=>'','name'=>'','category'=>'torby','description'=>'','image'=>'/assets/images/gallery/1.webp','price'=>null]; ?>
-                <details id="new-model" class="new-model-card" <?= $error!=='' && input('action')==='save-model' && !in_array(input('slug'),array_column($models,'slug'),true)?'open':'' ?>>
+                <details id="new-model" class="new-model-card" <?= $error!=='' && input('action')==='save-model' && (input('new_model')==='1' || !in_array(input('slug'),array_column($models,'slug'),true))?'open':'' ?>>
                     <summary><span class="add-icon" aria-hidden="true">+</span><span><strong>Dodaj model</strong><small>Utwórz nową pozycję w katalogu</small></span><span class="chevron" aria-hidden="true">⌄</span></summary>
                     <div class="model-body"><?php require ROOT.'/resources/views/components/admin/model-form.php'; ?></div>
                 </details>
             </section>
             <section id="orders" class="admin-section">
-                <?php if ($flash!=="" && !str_starts_with($flash, "Model") && !str_starts_with($flash, "Tryb serwisowy") && !str_starts_with($flash, "Formularz zapytań:")): ?><div class="notice notice-success" role="status"><?= e($flash) ?></div><?php endif; ?>
+                <?php if ($flash!=="" && !str_starts_with($flash, "Model") && !str_starts_with($flash, "Tryb serwisowy") && !str_starts_with($flash, "Formularz zapytań:") && !str_starts_with($flash,'Ustawienia strony')): ?><div class="notice notice-success" role="status"><?= e($flash) ?></div><?php endif; ?>
                 <div class="section-heading"><div><p class="admin-eyebrow">OBSŁUGA KLIENTÓW</p><h2>Zapytania</h2><p class="admin-muted">Najnowsze <?= count($orders) ?> z <?= $total ?> zapytań (maksymalnie 200).</p></div></div>
                 <div class="filter-bar" data-filter-bar hidden><label>Wyszukaj zapytanie<input type="search" data-search="orders" placeholder="Numer, klient, e-mail lub model" /></label><label>Status<select data-select="orders"><option value="">Wszystkie statusy</option><?php foreach(statuses() as $key=>$label): ?><option value="<?= e($key) ?>"><?= e($label) ?></option><?php endforeach; ?></select></label></div>
                 <div class="orders-list" data-list="orders">
@@ -123,7 +131,7 @@
                 </div>
             </section>
             <?php require ROOT."/resources/views/components/admin/login-history.php"; ?>
-            <footer class="admin-footer">TUTEJSZY · Panel pracowni <span>© <?= date('Y') ?></span></footer>
+            <footer class="admin-footer">TUTEJSZY · Panel pracowni · <?= e(APP_VERSION) ?> <span>© <?= date('Y') ?></span></footer>
         </div>
     </main>
 </div>

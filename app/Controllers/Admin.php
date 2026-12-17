@@ -6,6 +6,13 @@ function admin(): void {
     if ($hash === '') { render('message','Nie znaleziono strony',['message'=>'Nie znaleziono strony.'],404,true); return; }
     $authenticated = adminAuthenticated();
     if ($authenticated && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && ($_GET['preview'] ?? '') === 'maintenance') maintenancePage(true);
+    if (($_SERVER['REQUEST_METHOD']??'GET')==='GET' && ($_GET['preview']??'')==='model') {
+        if (!$authenticated) { render('message','Brak dostępu',['message'=>'Zaloguj się do panelu.'],403,true); return; }
+        $product=is_string($_GET['slug']??null)?product($_GET['slug'],true):null;
+        if (!$product) { render('message','Nie znaleziono modelu',['message'=>'Nie znaleziono modelu.'],404,true); return; }
+        header('Cache-Control: no-store');
+        render('product',$product['name'],['product'=>$product,'modelPreview'=>true],200,true); return;
+    }
     $error='';
     $flash = $_SESSION['admin_flash'] ?? '';
     unset($_SESSION['admin_flash']);
@@ -15,7 +22,7 @@ function admin(): void {
             if ($action==='login') logLogin('csrf');
             render('message','Błąd',['message'=>'Sesja wygasła. Odśwież stronę.'],403,true); return;
         }
-        if (in_array($action,['maintenance','request-settings'],true) && !$authenticated) { render('message','Brak dostępu',['message'=>'Zaloguj się do panelu.'],403,true); return; }
+        if ($action!=='login' && !$authenticated) { render('message','Brak dostępu',['message'=>'Zaloguj się do panelu.'],403,true); return; }
         if ($action==='login' && !$authenticated) {
             // Global fixed-window throttle prevents bypass by clearing cookies.
             $pdo=db(); $now=time();
@@ -47,8 +54,22 @@ function admin(): void {
                 try { saveModel(); $_SESSION['admin_flash']='Model został zapisany.'; redirect('/admin/#catalog'); }
                 catch (InvalidArgumentException $exception) { $error=$exception->getMessage(); }
             }
-            if ($action==='hide-model' && product(input('slug'))) {
-                db()->prepare("INSERT INTO catalog_overrides(slug,payload,hidden) VALUES (?,'{}',1) ON CONFLICT(slug) DO UPDATE SET hidden=1")->execute([input('slug')]); $_SESSION['admin_flash']='Model został ukryty w katalogu.'; redirect('/admin/#catalog');
+            if (in_array($action,['hide-model','restore-model','duplicate-model'],true)) {
+                try {
+                    if ($action==='duplicate-model') {
+                        $target=duplicateModel(input('slug')); $_SESSION['admin_flash']='Model został skopiowany jako ukryty.'; redirect('/admin/#model-'.$target);
+                    }
+                    changeModelVisibility(input('slug'),$action==='hide-model');
+                    $_SESSION['admin_flash']=$action==='hide-model'?'Model został ukryty w katalogu.':'Model został przywrócony.'; redirect('/admin/#catalog');
+                } catch (InvalidArgumentException $exception) { $error=$exception->getMessage(); }
+            }
+            if ($action==='site-settings') {
+                try { saveWorkshopSettings(); $_SESSION['admin_flash']='Ustawienia strony zapisane.'; redirect('/admin/#site-settings'); }
+                catch (InvalidArgumentException $exception) { $error=$exception->getMessage(); }
+            }
+            if ($action==='order-note') {
+                try { saveInternalNote(input('id'),input('internal_note')); $_SESSION['admin_flash']='Notatka wewnętrzna zapisana.'; redirect('/admin/#order-'.input('id')); }
+                catch (InvalidArgumentException $exception) { $error=$exception->getMessage(); }
             }
             if ($action==='status' && isset(statuses()[input('status')])) {
                 db()->prepare('UPDATE orders SET status=? WHERE id=?')->execute([input('status'),input('id')]); $_SESSION['admin_flash']='Status zapytania został zapisany.'; redirect('/admin/#orders');
@@ -62,8 +83,8 @@ function admin(): void {
     $maintenance=$authenticated ? maintenanceEnabled() : false;
     $requestSettings=$authenticated ? requestSettings() : [];
     $loginHistory=$authenticated ? loginHistory() : [];
-    $orders=$authenticated ? db()->query('SELECT * FROM orders ORDER BY created_at DESC LIMIT 200')->fetchAll(PDO::FETCH_ASSOC) : [];
-    $models = $authenticated ? catalog() : [];
+    $orders=$authenticated ? db()->query("SELECT orders.*, COALESCE(order_internal_notes.note,'') AS internal_note FROM orders LEFT JOIN order_internal_notes ON orders.id=order_internal_notes.order_id ORDER BY created_at DESC LIMIT 200")->fetchAll(PDO::FETCH_ASSOC) : [];
+    $models = $authenticated ? catalog(true) : [];
     $counts = array_fill_keys(array_keys(statuses()), 0);
     $total = 0;
     if ($authenticated) {

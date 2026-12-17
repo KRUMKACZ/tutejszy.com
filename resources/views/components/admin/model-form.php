@@ -1,8 +1,9 @@
 <?php
 $isNew=$model['slug']==='';
-$failed=$error!=='' && input('action')==='save-model' && ($isNew ? !in_array(input('slug'),array_column($models,'slug'),true) : input('slug')===$model['slug']);
+$failed=$error!=='' && input('action')==='save-model' && ($isNew ? (input('new_model')==='1' || !in_array(input('slug'),array_column($models,'slug'),true)) : (input('new_model')!=='1' && input('slug')===$model['slug']));
 $field=static fn(string $name,string $fallback): string=>$failed?input($name):$fallback;
-$photoOptions=array_unique(array_merge([$model['image']],archiveImages()));
+$photoOptions=array_unique(array_merge(modelImages($model),archiveImages()));
+$extraImages=array_values(array_diff(modelImages($model),[$model['image']]));
 $storedColors=$model['leather_colors']??[];
 $standardSelection=$failed?(is_array($_POST['leather_standard']??null)?$_POST['leather_standard']:[]):array_keys(array_intersect_key($storedColors,defaultLeatherColors()));
 $customLines=[];
@@ -11,11 +12,23 @@ $customText=$failed?input('leather_custom'):implode("\n",$customLines);
 ?>
 <form method="post" action="/admin/" enctype="multipart/form-data" class="admin-form model-form">
     <input type="hidden" name="csrf" value="<?= e(csrf()) ?>" />
+    <input type="hidden" name="model_details" value="1" /><input type="hidden" name="new_model" value="<?= $isNew?'1':'0' ?>" />
     <div class="form-grid">
         <label>Nazwa modelu<input name="model_name" required maxlength="80" value="<?= e($field('model_name',$model['name'])) ?>" placeholder="np. Classic 01" /></label>
         <label>Identyfikator (slug)<input name="slug" required pattern="[a-z0-9][a-z0-9\-]{0,59}" maxlength="60" value="<?= e($field('slug',$model['slug'])) ?>" <?= !$isNew?'readonly':'' ?> placeholder="classic-001" /><small>Małe litery, cyfry i myślniki. Adres modelu.</small></label>
         <label>Kategoria<select name="category"><?php foreach(categories() as $key=>$label): ?><option value="<?= e($key) ?>" <?= $key===$field('category',$model['category'])?'selected':'' ?>><?= e($label) ?></option><?php endforeach; ?></select></label>
         <label>Cena orientacyjna od (PLN)<input name="price" inputmode="decimal" value="<?= e($field('price',(string)($model['price']??''))) ?>" placeholder="Wycena indywidualna" /><small>Opcjonalna. Puste pole = wycena indywidualna.</small></label>
+        <label>Dostępność<select name="availability"><?php foreach(availabilityLabels() as $key=>$label): ?><option value="<?= e($key) ?>" <?= $key===$field('availability',$model['availability']??'made_to_order')?'selected':'' ?>><?= e($label) ?></option><?php endforeach; ?></select></label>
+        <label>Widoczność<select name="visibility"><option value="visible" <?= $field('visibility',!empty($model['hidden'])?'hidden':'visible')==='visible'?'selected':'' ?>>Widoczny</option><option value="hidden" <?= $field('visibility',!empty($model['hidden'])?'hidden':'visible')==='hidden'?'selected':'' ?>>Ukryty</option></select></label>
+        <label>Kolejność<input type="number" min="0" max="9999" name="sort_order" required value="<?= e($field('sort_order',(string)($model['sort_order']??100))) ?>" /><small>Mniejsza liczba = wyżej w katalogu.</small></label>
+        <label>Rodzaj skóry (opcjonalnie)<input name="leather_type" maxlength="80" value="<?= e($field('leather_type',$model['leather_type']??'')) ?>" placeholder="np. gładka skóra bydlęca" /></label>
+        <label>Artykuł skóry (opcjonalnie)<input name="leather_article" maxlength="60" value="<?= e($field('leather_article',$model['leather_article']??'')) ?>" placeholder="Oznaczenie producenta, jeśli znane" /></label>
+        <label class="inline-check"><input type="checkbox" name="new_arrival" value="1" <?= $field('new_arrival',!empty($model['new_arrival'])?'1':'')==='1'?'checked':'' ?> /> Oznacz jako nowość</label>
+        <label class="inline-check"><input type="checkbox" name="demo" value="1" <?= $field('demo',!empty($model['demo']) || $isNew?'1':'')==='1'?'checked':'' ?> /> Model demonstracyjny</label>
+        <div class="form-grid full-field belt-fields" data-belt-fields>
+            <label>Grubość skóry (mm)<input name="belt_thickness" inputmode="decimal" value="<?= e($field('belt_thickness',(string)($model['belt_thickness']??''))) ?>" placeholder="np. 3,5" /></label>
+            <label>Dostępne długości paska (cm)<input name="belt_lengths" value="<?= e($field('belt_lengths',implode(', ',$model['belt_lengths']??[]))) ?>" placeholder="80, 90, 100" /><small>Podaj długości do środkowego otworu, od trzpienia klamry. Puste = standardowe opcje i długość do uzgodnienia.</small></label>
+        </div>
         <label class="full-field">Opis<textarea name="description" rows="4" required maxlength="1000" placeholder="Materiały, wykonanie, charakter modelu"><?= e($field('description',$model['description'])) ?></textarea></label>
     </div>
     <fieldset class="leather-editor">
@@ -28,9 +41,17 @@ $customText=$failed?input('leather_custom'):implode("\n",$customLines);
     <div class="photo-editor">
         <img class="photo-preview" src="<?= e($model['image']) ?>" alt="Podgląd zdjęcia modelu" width="120" height="150" data-photo-preview />
         <div class="photo-fields">
-            <label>Zdjęcie z galerii<select name="image" data-photo-select><?php foreach($photoOptions as $img): ?><option value="<?= e($img) ?>" <?= $img===$field('image',$model['image'])?'selected':'' ?>><?= e(basename($img)) ?></option><?php endforeach; ?></select></label>
+            <label>Zdjęcie główne<select name="image" data-photo-select><?php foreach($photoOptions as $img): ?><option value="<?= e($img) ?>" <?= $img===$field('image',$model['image'])?'selected':'' ?>><?= e(basename($img)) ?></option><?php endforeach; ?></select></label>
             <label>Lub wgraj własne zdjęcie<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" data-photo-input /><small>JPEG, PNG lub WebP · do 5 MB i 10 MP. Po błędzie wybierz plik ponownie.</small></label>
         </div>
     </div>
+    <details class="gallery-editor" <?= $extraImages?'open':'' ?>><summary>Zdjęcia dodatkowe (maks. 7)</summary>
+        <input type="hidden" name="gallery_editor" value="1" />
+        <p class="admin-muted">Kolejność pól określa kolejność zdjęć. Wybierz z galerii lub wgraj nowe. Puste pole usuwa zdjęcie z modelu.</p>
+        <?php for($i=1;$i<=7;$i++): $selected=$field('gallery_'.$i,$extraImages[$i-1]??''); ?>
+        <div class="gallery-row"><label>Zdjęcie <?= $i+1 ?><select name="gallery_<?= $i ?>"><option value="">Brak</option><?php foreach($photoOptions as $img): ?><option value="<?= e($img) ?>" <?= $selected===$img?'selected':'' ?>><?= e(basename($img)) ?></option><?php endforeach; ?></select></label>
+        <label>Wgraj zdjęcie <?= $i+1 ?><input type="file" name="gallery_photo_<?= $i ?>" accept="image/jpeg,image/png,image/webp" /></label></div>
+        <?php endfor; ?>
+    </details>
     <div class="form-actions"><button class="admin-button primary" name="action" value="save-model">Zapisz model</button></div>
 </form>

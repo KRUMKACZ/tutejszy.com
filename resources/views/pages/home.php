@@ -23,7 +23,8 @@
                 <div class="order-copy">
                     <p class="section-kicker">NA INDYWIDUALNE ZAMÓWIENIE</p>
                     <h2>Tworzymy z myślą o Tobie.</h2>
-                    <p>Aktualny czas realizacji nowych zamówień: 4–6 tygodni.</p>
+                    <p>Aktualny czas realizacji nowych zamówień: <?= e(workshopSettings()['lead_time']) ?>.</p>
+                    <?php if(workshopSettings()['message']!==''): ?><p><?= e(workshopSettings()['message']) ?></p><?php endif; ?>
                     <a class="order-link" href="/zamowienia/">Skontaktuj się z pracownią</a>
                 </div>
             </section>
