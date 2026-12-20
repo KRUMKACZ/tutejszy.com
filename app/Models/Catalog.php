@@ -14,11 +14,12 @@ function catalog(bool $includeHidden = false): array {
             $items[$row['slug']]=$item;
         }
     }
-    // Only migrate the original placeholder in demo overrides, never user uploads.
-    foreach(['classic-001'=>0,'denim-001'=>6] as $slug=>$i) {
-        $old='/assets/images/gallery/'.($i+1).'.webp';
-        if (!empty($items[$slug]['demo']) && $items[$slug]['image']===$old) {
-            $items[$slug]['image']=stock($i);
+    // Only upgrade known seed photos. Preserve custom images and hidden flags.
+    foreach(['classic-001'=>[0,1,'1575032617751-6ddec2089882'],'denim-001'=>[3,7,'1603636489554-1349abc8287c']] as $slug=>[$index,$archive,$photo]) {
+        if (empty($items[$slug]['demo'])) continue;
+        $old=$items[$slug]['image'];
+        if ($old==='/assets/images/gallery/'.$archive.'.webp' || str_starts_with($old,'https://images.unsplash.com/photo-'.$photo.'?')) {
+            $items[$slug]['image']=stock($index);
             $items[$slug]['images']=array_values(array_diff($items[$slug]['images']??[],[$old]));
         }
     }
@@ -61,6 +62,10 @@ function parseBeltLengths(string $text): array {
     }
     $lengths=array_values(array_unique($lengths)); sort($lengths);
     return $lengths;
+}
+function modelLeadTime(array $p): string {
+    $time=trim($p['lead_time']??'');
+    return $time!=='' ? $time : workshopSettings()['lead_time'];
 }
 function modelSpecifications(array $p): array {
     $specs=[];
@@ -134,6 +139,7 @@ function configuration(array $product, array $values): array {
     }
     $result['Personalizacja'] = trim($personal) !== '' ? trim($personal) : 'Brak';
     foreach(modelSpecifications($product) as $label=>$value) if ($label!=='Dostępne długości') $result[$label]=$value;
+    $result['Czas realizacji']=modelLeadTime($product);
     return $result;
 }
 
@@ -183,6 +189,13 @@ function saveModel(): void {
             $payload['belt_thickness']=$thickness===''?null:(float)$thickness;
             $payload['belt_lengths']=parseBeltLengths(input('belt_lengths'));
         } else { unset($payload['belt_thickness'],$payload['belt_lengths']); }
+    }
+    if (array_key_exists('model_lead_time',$_POST)) {
+        $time=input('model_lead_time');
+        if (!is_string($_POST['model_lead_time']) || !preg_match('/^[^\x00-\x1F\x7F]{0,80}$/uD',$time)) {
+            throw new InvalidArgumentException('Czas realizacji: maksymalnie 80 znaków w jednym wierszu.');
+        }
+        $payload['lead_time']=$time;
     }
     if (isset($_POST['studio'])) $payload=studioOptions($payload);
     $extra=[];

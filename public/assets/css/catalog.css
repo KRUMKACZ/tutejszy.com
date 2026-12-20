@@ -77,3 +77,8 @@
 .viewer-photo.zoom {touch-action:auto}
 .viewer-photo.zoom img {width:200%;height:200%;max-width:none}
 body:has(#viewer[open]) {overflow:hidden}
+
+.model-time { color:#354b38; font-size:.94rem; font-weight:500; }
+:is(.archive-grid,.studio-grid,.product-card,[data-gallery]) img[src^="/assets/images/demo/"] {
+    aspect-ratio:1; object-fit:contain; height:auto;
+}

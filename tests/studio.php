@@ -7,10 +7,12 @@ function expectStudio(bool $ok): void {
 $_POST=['label'=>'Mahoniowa','active'=>'1','hex'=>'#753101','thickness'=>'3 mm','note'=>'private'];
 studioAction('material');
 $id=array_key_first(materials());
-$_POST=['studio'=>'1','slug'=>'studio-check','model_name'=>'Studio','description'=>'Studio','category'=>'paski','price'=>'300','image'=>stock(0),'pricing'=>'fixed','rank'=>'2','featured'=>'1','materials'=>[(string)$id],'spec_width'=>'35'];
+$_POST=['studio'=>'1','slug'=>'studio-check','model_name'=>'Studio','description'=>'Studio','category'=>'paski','price'=>'300','image'=>stock(0),'pricing'=>'fixed','rank'=>'2','featured'=>'1','materials'=>[(string)$id],'spec_width'=>'35','model_lead_time'=>'7 dni'];
 saveModel();
 $p=product('studio-check');
 expectStudio(modelPrice($p)==='300,00 zł' && $p['featured'] && in_array('35',modelSpecifications($p),true));
+$saved=configuration($p,['leather'=>'material-'.$id,'hardware'=>'brass','thread'=>'black','size'=>'100']);
+expectStudio($saved['Czas realizacji']==='7 dni');
 expectStudio(count(leatherColors($p))===1 && !str_contains(json_encode(leatherColors($p)),'private'));
 $_POST=['id'=>(string)$id,'label'=>'Mahoniowa','hex'=>'#753101'];
 studioAction('material');

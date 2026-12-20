@@ -15,7 +15,7 @@
             <?php if(!empty($product['extras'])): ?><p>Wybrane opcje mogą zmienić cenę. Dopłaty zobaczysz w podsumowaniu konfiguracji.</p><?php endif; ?>
             <?php require ROOT.'/resources/views/components/model-specifications.php'; ?>
             <?php require ROOT.'/resources/views/components/leather-colors.php'; ?>
-            <p>Czas realizacji: orientacyjnie <?= e(workshopSettings()['lead_time']) ?>.</p>
+            <p>Czas realizacji: orientacyjnie <?= e(modelLeadTime($product)) ?>.</p>
             <?php if(empty($modelPreview) && modelOrderable($product)): ?><a class="order-link" href="/konfigurator/<?= e($product['slug']) ?>/">Skonfiguruj zapytanie</a>
             <?php elseif(empty($modelPreview)): ?><p>Model jest chwilowo niedostępny.</p><?php endif; ?>
         </div>
