@@ -2,7 +2,18 @@
 declare(strict_types=1);
 require __DIR__.'/../app/bootstrap.php';
 function verify(bool $condition,string $message): void { if (!$condition) throw new RuntimeException($message); }
-verify(count(catalog())===2,'catalog');
+$seed=catalog();
+verify(count($seed)===12,'catalog');
+foreach(array_keys(categories()) as $category) {
+    verify(count(array_filter($seed,fn($item)=>$item['category']===$category))===3,'demo count '.$category);
+}
+verify(count(array_unique(array_column($seed,'image')))===12,'distinct images');
+foreach($seed as $item) {
+    verify(!empty($item['demo']) && !empty($item['lead_time']) && !empty($item['features']),'demo fields');
+    $info=getimagesize(ROOT.'/public'.$item['image']);
+    verify($info && $info[2]===IMAGETYPE_WEBP && $info[0]===$info[1],'demo WebP '.$item['slug']);
+}
+verify(coverUrl()==='/assets/images/header.webp','original cover');
 verify(product('unknown')===null,'unknown product');
 $p=product('classic-001');
 $values=['leather'=>'cognac','thread'=>'beige','hardware'=>'brass','size'=>'standard','personalization'=>'AB'];

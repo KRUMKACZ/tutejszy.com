@@ -3,7 +3,7 @@
 PHP 8.4 / Apache / SQLite. Development: develop; production: master.
 Public document root MUST be `public/` (never the repository root). Existing images and video moved without modification.
 
-[Historia zmian](CHANGELOG.md) · 2026.12.20
+[Historia zmian](CHANGELOG.md) · 2026.12.20.1
 
 ## Local review
 ```sh
@@ -14,7 +14,7 @@ sh tests/run.sh
 php -S 127.0.0.1:8080 -t public public/router.php
 ```
 Open http://127.0.0.1:8080/. SQLite (pdo_sqlite) required for requests/admin. PHP built-in server is for local review only.
-Catalog uses storage/data/products.json. Two example models, archived images and sample options; no confirmed prices. Wallets/accessories empty intentionally. Catalog demo routes noindex; sitemap is generated at request time. JSON is the versioned seed. Admin changes and hidden models are stored as SQLite overrides; uploaded images are re-encoded to WebP in private storage and served through a constrained image route. Seed models are demonstrations. Review before publishing.
+Catalog uses storage/data/products.json. Twelve illustrative demo models, three per category, with no confirmed prices. Catalog demo routes noindex; sitemap is generated at request time. JSON is the versioned seed. Admin changes and hidden models are stored as SQLite overrides; uploaded images are re-encoded to WebP in private storage and served through a constrained image route. Seed models are demonstrations. Review before publishing.
 
 ## Apache / aaPanel
 Set site root (DocumentRoot) to <repository>/public. Enable mod_rewrite and AllowOverride FileInfo Options Indexes (or equivalent virtual-host rules). Enable PHP 8.4 and pdo_sqlite. Ensure PHP worker has write access only to persistent private storage. Do not copy private storage into public or enable directory indexes. Keep database/backups outside public and outside deploy checkout using TUTEJSZY_STORAGE. Configure HTTPS and secure sessions. Check error documents, existing asset links and routes. Old index.html removed; no static fallback. Update deployment script before merge to master. Do not deploy on static GitHub Pages.
@@ -30,7 +30,7 @@ For each model, select available standard colors and optionally enter custom col
 
 ## Review checklist
 - Home, navigation, mobile menu, archive gallery and video.
-- Category filters, two products, invalid slug returns 404.
+- Category filters, all four categories, invalid slug returns 404.
 - Configuration summary with and without JS; invalid option rejected.
 - Disabled request form; with test settings and pdo_sqlite, submit fake data, check persistence, status and deletion, CSRF and duplicate submission.
 - Admin disabled without hash; login/logout, throttle, timeout, no access to private files.
@@ -55,7 +55,7 @@ The CLI-only script writes a consistent SQLite snapshot to private storage under
 
 Deploy the whole tree including public/.htaccess. Back up the private storage before updating. SQLite adds materials, revisions and deadlines automatically. Keep the existing PHP 8.4 / GD / PDO SQLite environment. Run sh tests/run.sh in a separate checkout with port 8080 free. Never run individual test scripts against live storage.
 
-- Strona główna edits the tagline, cover, title and introduction. Choose or upload a cover. Place an MP4 in public/assets/video and select its site path or hide the video. Mark visible models in Katalog and set their rank (lowest first). Without featured models the fallback gallery shows eight illustrative photos.
+- Strona główna edits the tagline, title and introduction. The fixed cover uses public/assets/images/header.webp. Place an MP4 in public/assets/video and select its site path or hide the video. Mark visible models in Katalog and set their rank (lowest first). Without featured models the fallback gallery links to the first eight visible models.
 - Katalog supports optional bag dimensions, lining, pockets, strap, fittings and closure. Belts include width, buckle, finish and hole count. Gallery slot order defines presentation. To swap the main photo, put the former cover in another slot. Click any product photo to zoom, swipe, navigate with arrows or close with Escape.
 - Choose fixed, starting or individual pricing. Clear the amount for individual quotes. Save palette changes before entering option surcharges. The server calculates the preview and inquiry summary from base price and selected leather, hardware and personalization fees. Calculator is local only, with markup on costs, no tax calculation or automatic publishing.
 - Materiały stores color, type, article, thickness with units, texture, availability and private note. Linked materials override product color choices. Unavailable entries cannot be submitted. With no available linked entries configuration stops. Unlink all to return to the product palette or standard colors. Shared materials are live references, not part of revision snapshots.
@@ -72,16 +72,8 @@ install -m 0644 -o root -g root scripts/tutejszy.cron /etc/cron.d/tutejszy
 ```
 Runs at 03:15 server time as www. Alternatively configure the same command in aaPanel. Verify the first completed pair in private storage and diagnostics.
 
-### Temporary photographs
-Illustrations from [Unsplash](https://unsplash.com/license), delivered by images.unsplash.com. Replace them with workshop photographs before publishing real offers. Existing custom uploads are preserved. Source pages in gallery order:
+### Model delivery estimates and demo assets · 2026.12.20.1
 
-1. https://unsplash.com/photos/pSVYyO-XlJk
-2. https://unsplash.com/photos/8KNiNbaQiug
-3. https://unsplash.com/photos/oXZEqXQ45wU
-4. https://unsplash.com/photos/O2uYs5rUgm0
-5. https://unsplash.com/photos/ZSXVSfmd9Yc
-6. https://unsplash.com/photos/M9zQom7KIRI
-7. https://unsplash.com/photos/5kDvafro51c
-8. https://unsplash.com/photos/X1UubnJ5fSw
+In Katalog → Prezentacja i cena set Czas realizacji (up to 80 characters), e.g. “3–5 dni roboczych” or “do 2 miesięcy”. Clear the field to inherit the current workshop default. Each new inquiry captures the estimate at submission. The private calendar deadline for an individual inquiry remains independent. No schema change is needed.
 
-The homepage cover, initial login and maintenance backgrounds use photo 4. To remove external photo requests entirely replace the stock list, seed paths and login/maintenance CSS URLs with local assets, review saved demo overrides and update the privacy text. Existing local archive files remain available as fallback.
+The twelve generated WebP illustrations in public/assets/images/demo are 356 × 356 previews, not photographs of actual workshop products. Replace them through the model editor, review the sample specifications, colors and estimates before removing Demo. The initial Classic and Denim URLs remain unchanged. SQLite overrides and uploaded photos take priority. Legacy demo placeholders for those two slugs are mapped to local files. Other previously saved remote images should be replaced manually. Keep header.webp in place. The former cover setting is ignored and its file retained.

@@ -3,16 +3,217 @@
     "slug": "classic-001",
     "name": "Classic 01",
     "category": "torby",
-    "description": "Przykładowa torba skórzana. Wymiary, wykończenie i dostępność ustalamy indywidualnie.",
-    "image": "https://images.unsplash.com/photo-1575032617751-6ddec2089882?auto=format&fit=max&w=960&q=82",
-    "demo": true
+    "description": "Torebka do ręki ze sztywnym dnem i zaokrąglonym uchwytem.",
+    "image": "/assets/images/demo/classic-001.webp",
+    "demo": true,
+    "lead_time": "4–6 tygodni",
+    "features": {
+      "dimensions": "29 × 21 × 12",
+      "lining": "Bawełna",
+      "pockets": "2",
+      "fittings": "Mosiądz"
+    },
+    "leather_type": "Skóra bydlęca licowa"
+  },
+  {
+    "slug": "listonoszka-002",
+    "name": "Listonoszka 02",
+    "category": "torby",
+    "description": "Torba na ramię z szeroką klapą i dwoma zapięciami. Mieści dokumenty A4.",
+    "image": "/assets/images/demo/listonoszka-002.webp",
+    "demo": true,
+    "lead_time": "do 2 miesięcy",
+    "features": {
+      "dimensions": "37 × 27 × 10",
+      "closure": "Dwie klamry",
+      "strap": "105–140",
+      "pockets": "3"
+    },
+    "leather_type": "Skóra bydlęca licowa"
+  },
+  {
+    "slug": "shopper-003",
+    "name": "Shopper 03",
+    "category": "torby",
+    "description": "Oliwkowa torba z długimi uchwytami i otwartą komorą główną.",
+    "image": "/assets/images/demo/shopper-003.webp",
+    "demo": true,
+    "lead_time": "3–5 tygodni",
+    "features": {
+      "dimensions": "38 × 34 × 13",
+      "lining": "Bez podszewki",
+      "pockets": "1",
+      "strap": "62"
+    },
+    "leather_type": "Skóra bydlęca licowa"
   },
   {
     "slug": "denim-001",
     "name": "Denim 01",
     "category": "paski",
-    "description": "Przykładowy pasek skórzany. Długość, szerokość i klamrę uzgadniamy indywidualnie.",
-    "image": "https://images.unsplash.com/photo-1603636489554-1349abc8287c?auto=format&fit=max&w=960&q=82",
-    "demo": true
+    "description": "Brązowy pasek do jeansów z przeszyciem wzdłuż krawędzi.",
+    "image": "/assets/images/demo/denim-001.webp",
+    "demo": true,
+    "lead_time": "3–5 dni roboczych",
+    "features": {
+      "width": "40",
+      "buckle": "Stal",
+      "finish": "Satyna",
+      "holes": "5"
+    },
+    "leather_type": "Skóra bydlęca licowa",
+    "belt_thickness": 3.5,
+    "belt_lengths": [
+      80,
+      85,
+      90,
+      95,
+      100,
+      105,
+      110
+    ]
+  },
+  {
+    "slug": "elegant-002",
+    "name": "Elegant 02",
+    "category": "paski",
+    "description": "Wąski czarny pasek z klamrą w kolorze złota.",
+    "image": "/assets/images/demo/elegant-002.webp",
+    "demo": true,
+    "lead_time": "4–6 dni roboczych",
+    "features": {
+      "width": "25",
+      "buckle": "Mosiądz",
+      "finish": "Polerowane",
+      "holes": "5"
+    },
+    "leather_type": "Skóra bydlęca licowa",
+    "belt_thickness": 3,
+    "belt_lengths": [
+      80,
+      85,
+      90,
+      95,
+      100,
+      105,
+      110
+    ]
+  },
+  {
+    "slug": "natural-003",
+    "name": "Natural 03",
+    "category": "paski",
+    "description": "Jasna skóra garbowana roślinnie z czasem nabiera cieplejszego odcienia.",
+    "image": "/assets/images/demo/natural-003.webp",
+    "demo": true,
+    "lead_time": "5–7 dni roboczych",
+    "features": {
+      "width": "38",
+      "buckle": "Mosiądz",
+      "finish": "Antyk",
+      "holes": "7"
+    },
+    "leather_type": "Skóra licowa garbowana roślinnie",
+    "belt_thickness": 4,
+    "belt_lengths": [
+      80,
+      85,
+      90,
+      95,
+      100,
+      105,
+      110
+    ]
+  },
+  {
+    "slug": "bifold-001",
+    "name": "Portfel Bifold 01",
+    "category": "portfele",
+    "description": "Składany portfel z miejscem na banknoty i sześć kart.",
+    "image": "/assets/images/demo/bifold-001.webp",
+    "demo": true,
+    "lead_time": "7–10 dni roboczych",
+    "features": {
+      "dimensions": "11 × 9 × 2",
+      "cards": "6",
+      "cash": "1"
+    },
+    "leather_type": "Skóra bydlęca licowa"
+  },
+  {
+    "slug": "karty-002",
+    "name": "Etui na karty 02",
+    "category": "portfele",
+    "description": "Płaskie etui z czterema przegródkami i środkową kieszenią.",
+    "image": "/assets/images/demo/karty-002.webp",
+    "demo": true,
+    "lead_time": "3–4 dni roboczych",
+    "features": {
+      "dimensions": "10 × 7 × 0,7",
+      "cards": "4",
+      "cash": "Na złożone banknoty"
+    },
+    "leather_type": "Skóra bydlęca licowa"
+  },
+  {
+    "slug": "zip-003",
+    "name": "Portfel Zip 03",
+    "category": "portfele",
+    "description": "Bordowy portfel z zamkiem na trzech bokach i wewnętrzną kieszenią na monety.",
+    "image": "/assets/images/demo/zip-003.webp",
+    "demo": true,
+    "lead_time": "2–3 tygodnie",
+    "features": {
+      "dimensions": "19 × 10 × 2",
+      "cards": "8",
+      "cash": "2",
+      "closure": "Zamek"
+    },
+    "leather_type": "Skóra bydlęca licowa"
+  },
+  {
+    "slug": "brelok-001",
+    "name": "Brelok 01",
+    "category": "akcesoria",
+    "description": "Pętla ze skóry w kolorze koniakowym z mosiężnym kółkiem na klucze.",
+    "image": "/assets/images/demo/brelok-001.webp",
+    "demo": true,
+    "lead_time": "2–3 dni robocze",
+    "features": {
+      "dimensions": "10 × 2",
+      "fittings": "Mosiądz",
+      "use": "Klucze"
+    },
+    "leather_type": "Skóra bydlęca licowa"
+  },
+  {
+    "slug": "okulary-002",
+    "name": "Etui na okulary 02",
+    "category": "akcesoria",
+    "description": "Zielone etui z wyprofilowaną klapką i zapięciem na napę.",
+    "image": "/assets/images/demo/okulary-002.webp",
+    "demo": true,
+    "lead_time": "5–7 dni roboczych",
+    "features": {
+      "dimensions": "17 × 7 × 4",
+      "closure": "Napa",
+      "use": "Okulary"
+    },
+    "leather_type": "Skóra bydlęca licowa"
+  },
+  {
+    "slug": "piornik-003",
+    "name": "Piórnik 03",
+    "category": "akcesoria",
+    "description": "Czekoladowy piórnik z metalowym zamkiem i skórzanym uchwytem.",
+    "image": "/assets/images/demo/piornik-003.webp",
+    "demo": true,
+    "lead_time": "7–9 dni roboczych",
+    "features": {
+      "dimensions": "20 × 5 × 5",
+      "closure": "Zamek",
+      "use": "Przybory do pisania"
+    },
+    "leather_type": "Skóra bydlęca licowa"
   }
 ]

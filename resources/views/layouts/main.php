@@ -44,10 +44,10 @@ if ($isProduct) $description=$product['description'];
         <link href="/assets/css/responsive.css?v=4" rel="stylesheet" />
         <script src="/assets/js/index.js?v=3" defer></script>
         <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
-        <link href="/assets/css/catalog.css?v=7" rel="stylesheet" />
+        <link href="/assets/css/catalog.css?v=8" rel="stylesheet" />
         <script src="/assets/js/configurator.js?v=4" defer></script>
-    <?php if (!empty($GLOBALS['maintenancePreview'])): ?><link rel="stylesheet" href="/assets/css/maintenance.css?v=2" /><?php endif; ?>
-    <script src="/assets/js/gallery.js?v=1" defer></script>
+    <?php if (!empty($GLOBALS['maintenancePreview'])): ?><link rel="stylesheet" href="/assets/css/maintenance.css?v=3" /><?php endif; ?>
+    <script src="/assets/js/gallery.js?v=2" defer></script>
     <?php if ($isProduct && !$noindex): ?>
     <script type="application/ld+json"><?= json_encode(['@context'=>'https://schema.org','@type'=>'Product','name'=>$product['name'],'description'=>$description,'image'=>$shareImage,'url'=>SITE_URL.$path],JSON_HEX_TAG|JSON_HEX_AMP|JSON_THROW_ON_ERROR) ?></script>
     <?php endif; ?>

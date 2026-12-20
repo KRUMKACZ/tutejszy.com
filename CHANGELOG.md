@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 2026.12.20.1
+- Przywrócono oryginalną fotografię header.webp na stronie głównej, ekranie logowania i stronie serwisowej.
+- 12 lokalnych ilustracji WebP i po trzy modele demonstracyjne w każdej kategorii. Dodano parametry portfeli i akcesoriów.
+- Indywidualny czas wykonania w katalogu, karcie, konfiguratorze i podsumowaniu zapytania. Puste pole przywraca domyślny termin pracowni.
+- Galeria bez wyróżnionych modeli prowadzi do widocznych produktów. Kwadratowe zdjęcia demonstracyjne są wyświetlane bez kadrowania.
+
 ## 2026.12.20
 - Wyśrodkowanie kolekcji, wspólne marginesy, menu mobilne, czytelniejsza stopka i karty (PR #29).
 - Wyróżnianie i sortowanie modeli, edycja hasła, okładki, podpisów i filmu. Osiem przykładowych fotografii Unsplash.

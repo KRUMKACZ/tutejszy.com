@@ -7,7 +7,7 @@
     <title>Przerwa techniczna | Tutejszy</title>
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="/assets/css/variables.css?v=3" />
-    <link rel="stylesheet" href="/assets/css/maintenance.css?v=2" />
+    <link rel="stylesheet" href="/assets/css/maintenance.css?v=3" />
 </head>
 <body class="maintenance-page">
     <main class="maintenance-shell">

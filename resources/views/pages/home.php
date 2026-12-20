@@ -1,5 +1,5 @@
 <main id="main-content" class="content">
-            <div id="home" class="banner-full" style="background-image:url('<?= e(coverUrl()) ?>'),url('/assets/images/header.webp')">
+            <div id="home" class="banner-full" style="background-image:url('<?= e(coverUrl()) ?>')">
                 <div class="welcome">
                     <div class="hero-copy">
                         <img class="hero-mark" src="/assets/images/tutejszy-logo-v2-40.png" alt="" width="40" height="40" />
@@ -23,7 +23,7 @@
                 <div class="order-copy">
                     <p class="section-kicker">NA INDYWIDUALNE ZAMÓWIENIE</p>
                     <h2>Tworzymy z myślą o Tobie.</h2>
-                    <p>Aktualny czas realizacji nowych zamówień: <?= e(workshopSettings()['lead_time']) ?>.</p>
+                    <p>Czas wykonania zależy od modelu. Sprawdź termin przy wybranym wyrobie.</p>
                     <?php if(workshopSettings()['message']!==''): ?><p><?= e(workshopSettings()['message']) ?></p><?php endif; ?>
                     <a class="order-link" href="/zamowienia/">Skontaktuj się z pracownią</a>
                 </div>
@@ -45,10 +45,9 @@ usort($chosen,static fn($a,$b)=>($a['rank']??100)<=>($b['rank']??100));
 <strong><?= e($item['name']) ?></strong><span><?= e(modelPrice($item)) ?><?= !empty($item['demo'])?' · Demo':'' ?></span></a>
 <?php endforeach; ?></div>
 <?php else: ?>
-<p class="muted-copy">Zdjęcia poglądowe · inspiracje</p>
 <div class="archive-grid">
-<?php foreach(['Torba skórzana','Pasek skórzany','Portfel','Torba w użyciu','Skórzane etui','Portfel ze skóry','Pasek','Detal paska'] as $i=>$caption): ?>
-<a href="/katalog/"><img src="<?= e(stock($i,720)) ?>" alt="<?= e($caption) ?>" loading="lazy" decoding="async"></a>
+<?php foreach(array_slice(catalog(),0,8) as $item): ?>
+<a href="/produkt/<?= e($item['slug']) ?>/"><img src="<?= e($item['image']) ?>" alt="<?= e($item['name']) ?>" loading="lazy" decoding="async"></a>
 <?php endforeach; ?></div>
 <?php endif; ?>
 <a class="order-link" href="/katalog/">Przejdź do katalogu</a></section>
