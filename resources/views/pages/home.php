@@ -1,11 +1,11 @@
 <main id="main-content" class="content">
-            <div id="home" class="banner-full">
+            <div id="home" class="banner-full" style="background-image:url('<?= e(coverUrl()) ?>'),url('/assets/images/header.webp')">
                 <div class="welcome">
                     <div class="hero-copy">
                         <img class="hero-mark" src="/assets/images/tutejszy-logo-v2-40.png" alt="" width="40" height="40" />
                         <p class="hero-eyebrow">PRACOWNIA RZEMIEŚLNICZA · IŁAWA</p>
                         <h1>TUTEJSZY<span>.COM</span></h1>
-                        <p class="hero-tagline">Ręcznie wykonane. Z pasją. Na lata.</p>
+                        <p class="hero-tagline"><?= e(siteSetting('headline','Ręcznie wykonane. Z pasją. Na lata.')) ?></p>
                         <a class="hero-link" href="/katalog/">Zobacz kolekcję</a>
                     </div>
                 </div>
@@ -31,15 +31,34 @@
 
 
 <section id="featured-collection" class="featured-collection container">
-<p class="section-kicker">RĘCZNE RZEMIOSŁO</p><h2>Wybrana kolekcja</h2>
-<p class="muted-copy">Zdjęcia archiwalne — inspiracje przed aktualizacją katalogu.</p>
-<div class="archive-grid"><?php for ($i=1;$i<=8;$i++): ?><a href="/katalog/" aria-label="Przejdź do katalogu"><img src="/assets/images/gallery/<?= $i ?>.webp" alt="Archiwalne zdjęcie wyrobu skórzanego <?= $i ?>" loading="lazy" decoding="async" /></a><?php endfor; ?></div>
+<?php
+$chosen=array_filter(catalog(),static fn($p)=>!empty($p['featured']));
+usort($chosen,static fn($a,$b)=>($a['rank']??100)<=>($b['rank']??100));
+?>
+<p class="section-kicker">RĘCZNE RZEMIOSŁO</p>
+<h2><?= e(siteSetting('collection_title','Wybrana kolekcja')) ?></h2>
+<?php if ($intro=siteSetting('intro')): ?><p><?= e($intro) ?></p><?php endif; ?>
+<?php if ($chosen): ?>
+<div class="studio-grid">
+<?php foreach($chosen as $item): ?>
+<a href="/produkt/<?= e($item['slug']) ?>/"><img src="<?= e($item['image']) ?>" alt="" loading="lazy" decoding="async">
+<strong><?= e($item['name']) ?></strong><span><?= e(modelPrice($item)) ?><?= !empty($item['demo'])?' · Demo':'' ?></span></a>
+<?php endforeach; ?></div>
+<?php else: ?>
+<p class="muted-copy">Zdjęcia poglądowe · inspiracje</p>
+<div class="archive-grid">
+<?php foreach(['Torba skórzana','Pasek skórzany','Portfel','Torba w użyciu','Skórzane etui','Portfel ze skóry','Pasek','Detal paska'] as $i=>$caption): ?>
+<a href="/katalog/"><img src="<?= e(stock($i,720)) ?>" alt="<?= e($caption) ?>" loading="lazy" decoding="async"></a>
+<?php endforeach; ?></div>
+<?php endif; ?>
 <a class="order-link" href="/katalog/">Przejdź do katalogu</a></section>
-            <section class="video">
+<?php if(siteSetting('video','1')==='1'): ?>
+<section class="video">
                 <h2 class="visually-hidden">Wideo</h2>
                 <div class="video-conteiner">
-                    <video data-src="/assets/video/demo.mp4" muted loop playsinline preload="none" controls></video>
+                    <video data-src="<?= e(siteSetting('movie','/assets/video/demo.mp4')) ?>" muted loop playsinline preload="none" controls></video>
                 </div>
             </section>
 
+<?php endif; ?>
 </main>

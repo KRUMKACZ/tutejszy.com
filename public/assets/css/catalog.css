@@ -61,3 +61,19 @@
 .model-specifications dd { margin:0; overflow-wrap:anywhere; }
 .model-specifications dt { font-weight:600; }
 .availability { font-weight:600; color:inherit; }
+
+.studio-grid {display:flex;flex-wrap:wrap;justify-content:center;gap:20px;width:100%;margin-block:30px}
+.studio-grid a {width:min(100%,310px);color:inherit;text-decoration:none;overflow-wrap:anywhere}
+.studio-grid img {width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:4px;margin-bottom:12px}
+.studio-grid span {display:block;color:#59645a}
+.leather-swatches img.texture {width:42px;height:42px;border-radius:50%;object-fit:cover}
+[data-gallery] a {cursor:zoom-in}
+#viewer {width:min(96vw,1200px);padding:0;border:0;background:#202320;color:#fff0e3;max-height:96dvh}
+#viewer::backdrop {background:#151715eb}
+.viewer-tools {display:flex;justify-content:center;gap:8px;align-items:center;flex-wrap:wrap;padding:10px}
+.viewer-tools button {border:1px solid #fff5;color:inherit;background:transparent;min-height:44px;min-width:44px;padding:6px 10px}
+.viewer-photo {height:70vh;height:70dvh;overflow:auto;touch-action:pan-y pinch-zoom}
+.viewer-photo img {width:100%;height:100%;object-fit:contain}
+.viewer-photo.zoom {touch-action:auto}
+.viewer-photo.zoom img {width:200%;height:200%;max-width:none}
+body:has(#viewer[open]) {overflow:hidden}

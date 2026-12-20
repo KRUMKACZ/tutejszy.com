@@ -17,6 +17,10 @@ function db(): PDO {
     $db->exec('PRAGMA foreign_keys=ON');
     $db->exec("CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, created_at TEXT NOT NULL, product TEXT NOT NULL, configuration TEXT NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL, notes TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new')");
     $db->exec("CREATE TABLE IF NOT EXISTS order_internal_notes (order_id TEXT PRIMARY KEY REFERENCES orders(id) ON DELETE CASCADE, note TEXT NOT NULL)");
+    $db->exec("CREATE TABLE IF NOT EXISTS materials (id INTEGER PRIMARY KEY, payload TEXT NOT NULL)");
+    $db->exec("CREATE TABLE IF NOT EXISTS revisions (id INTEGER PRIMARY KEY, slug TEXT NOT NULL, stamp TEXT NOT NULL, payload TEXT NOT NULL)");
+    $db->exec("CREATE INDEX IF NOT EXISTS revisions_slug ON revisions(slug,id)");
+    $db->exec("CREATE TABLE IF NOT EXISTS deadlines (order_id TEXT PRIMARY KEY REFERENCES orders(id) ON DELETE CASCADE, due TEXT NOT NULL)");
     $db->exec("CREATE TABLE IF NOT EXISTS login_attempts (id INTEGER PRIMARY KEY CHECK(id=1), window_start INTEGER NOT NULL, attempts INTEGER NOT NULL)");
     $db->exec("CREATE TABLE IF NOT EXISTS catalog_overrides (slug TEXT PRIMARY KEY, payload TEXT NOT NULL, hidden INTEGER NOT NULL DEFAULT 0)");
     $db->exec("CREATE TABLE IF NOT EXISTS request_limits (id INTEGER PRIMARY KEY CHECK(id=1), window_start INTEGER NOT NULL, attempts INTEGER NOT NULL)");

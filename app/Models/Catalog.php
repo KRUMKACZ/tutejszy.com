@@ -14,6 +14,14 @@ function catalog(bool $includeHidden = false): array {
             $items[$row['slug']]=$item;
         }
     }
+    // Only migrate the original placeholder in demo overrides, never user uploads.
+    foreach(['classic-001'=>0,'denim-001'=>6] as $slug=>$i) {
+        $old='/assets/images/gallery/'.($i+1).'.webp';
+        if (!empty($items[$slug]['demo']) && $items[$slug]['image']===$old) {
+            $items[$slug]['image']=stock($i);
+            $items[$slug]['images']=array_values(array_diff($items[$slug]['images']??[],[$old]));
+        }
+    }
     $items=array_values(array_filter($items,static fn(array $p): bool=>$includeHidden || empty($p['hidden'])));
     // Equal priorities retain the original catalogue order.
     usort($items,static fn(array $a,array $b): int=>($a['sort_order']??100)<=>($b['sort_order']??100));
@@ -27,10 +35,11 @@ function availabilityLabels(): array {
     return ['made_to_order'=>'Na zamówienie','in_stock'=>'Dostępny','unavailable'=>'Chwilowo niedostępny'];
 }
 function modelAvailability(array $product): string {
+    if (!empty($product['materials']) && !leatherColors($product)) return 'Brak dostępnej skóry';
     return availabilityLabels()[$product['availability']??'made_to_order']??availabilityLabels()['made_to_order'];
 }
 function modelOrderable(array $product): bool {
-    return empty($product['hidden']) && ($product['availability']??'made_to_order')!=='unavailable';
+    return (empty($product['materials']) || leatherColors($product)) && empty($product['hidden']) && ($product['availability']??'made_to_order')!=='unavailable';
 }
 function modelImages(array $p): array {
     return array_values(array_unique(array_filter(array_merge([$p['image']],$p['images']??[]),static fn($image): bool=>is_string($image) && $image!=='')));
@@ -61,12 +70,23 @@ function modelSpecifications(array $p): array {
         if (isset($p['belt_thickness'])) $specs['Grubość skóry']=str_replace('.',',',(string)$p['belt_thickness']).' mm';
         if (!empty($p['belt_lengths'])) $specs['Dostępne długości']=implode(', ',$p['belt_lengths']).' cm';
     }
+    foreach(FEATURES[$p['category']]??[] as $key=>$label) if (isset($p['features'][$key])) $specs[$label]=$p['features'][$key];
     return $specs;
 }
 function persistModel(array $p,bool $hidden): void {
+    $previous=product($p['slug'],true);
+    $pdo=db();
+    $pdo->beginTransaction();
+    try {
+    if ($previous) {
+        $pdo->prepare('INSERT INTO revisions(slug,stamp,payload) VALUES(?,?,?)')->execute([$p['slug'],gmdate('c'),json_encode($previous,JSON_THROW_ON_ERROR)]);
+        $pdo->prepare('DELETE FROM revisions WHERE slug=? AND id NOT IN (SELECT id FROM revisions WHERE slug=? ORDER BY id DESC LIMIT 20)')->execute([$p['slug'],$p['slug']]);
+    }
     unset($p['hidden']);
     db()->prepare('INSERT INTO catalog_overrides(slug,payload,hidden) VALUES (?,?,?) ON CONFLICT(slug) DO UPDATE SET payload=excluded.payload,hidden=excluded.hidden')
         ->execute([$p['slug'],json_encode($p,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR),$hidden?1:0]);
+    $pdo->commit();
+    } catch(Throwable $e) { $pdo->rollBack(); throw $e; }
 }
 function changeModelVisibility(string $slug,bool $hidden): void {
     $p=product($slug,true);
@@ -81,7 +101,7 @@ function duplicateModel(string $slug): string {
     while(product($target,true)) $target=$base.'-'.$n++;
     $p['slug']=$target; $p['name']=preg_replace('/^(.{1,38}).*$/us','$1',$p['name']).' (kopia)';
     $p['updated_at']=gmdate('c');
-    $p['new_arrival']=false;
+    $p['new_arrival']=false; $p['featured']=false;
     persistModel($p,true);
     return $target;
 }
@@ -105,6 +125,13 @@ function configuration(array $product, array $values): array {
     }
     $personal = $values['personalization'] ?? '';
     if (!is_string($personal) || strlen($personal)>100 || preg_match('/[\x00-\x1F\x7F]/', $personal)) throw new InvalidArgumentException('Nieprawidłowa personalizacja (maks. 100 bajtów).');
+    $extra=0;
+    foreach(['hardware','leather'] as $group) $extra+=$product['extras'][$group][$values[$group]]??0;
+    if (trim($personal)!=='') $extra+=$product['extras']['personal']??0;
+    if ($extra>0) {
+        $result['Dopłaty']=number_format($extra,2,',',' ').' zł';
+        if (isset($product['price'])) $result['Razem']=modelPrice(array_replace($product,['price'=>$product['price']+$extra]));
+    }
     $result['Personalizacja'] = trim($personal) !== '' ? trim($personal) : 'Brak';
     foreach(modelSpecifications($product) as $label=>$value) if ($label!=='Dostępne długości') $result[$label]=$value;
     return $result;
@@ -113,7 +140,8 @@ function configuration(array $product, array $values): array {
 function archiveImages(): array {
     $images=[];
     for ($i=1;$i<=8;$i++) $images[]='/assets/images/gallery/'.$i.'.webp';
-    return $images;
+    foreach(array_keys(STOCK) as $i) $images[]=stock($i);
+    return array_merge($images,mediaLibrary());
 }
 function uploadImage(string $field='photo'): ?string {
     $file=$_FILES[$field] ?? null;
@@ -156,6 +184,7 @@ function saveModel(): void {
             $payload['belt_lengths']=parseBeltLengths(input('belt_lengths'));
         } else { unset($payload['belt_thickness'],$payload['belt_lengths']); }
     }
+    if (isset($_POST['studio'])) $payload=studioOptions($payload);
     $extra=[];
     if (isset($_POST['gallery_editor'])) {
         for ($i=1;$i<=7;$i++) {
@@ -185,5 +214,6 @@ function saveModel(): void {
     }
 }
 function modelPrice(array $product): string {
-    return isset($product['price']) ? 'Orientacyjnie od '.number_format((float)$product['price'],2,',',' ').' zł' : 'Wycena indywidualna';
+    if (($product['pricing']??'')==='quote') return 'Wycena indywidualna';
+    return isset($product['price']) ? (match($product['pricing']??'legacy'){'fixed'=>'','from'=>'Od ',default=>'Orientacyjnie od '}).number_format((float)$product['price'],2,',',' ').' zł' : 'Wycena indywidualna';
 }

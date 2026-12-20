@@ -4,7 +4,7 @@
     "name": "Classic 01",
     "category": "torby",
     "description": "Przykładowa torba skórzana. Wymiary, wykończenie i dostępność ustalamy indywidualnie.",
-    "image": "/assets/images/gallery/1.webp",
+    "image": "https://images.unsplash.com/photo-1575032617751-6ddec2089882?auto=format&fit=max&w=960&q=82",
     "demo": true
   },
   {
@@ -12,7 +12,7 @@
     "name": "Denim 01",
     "category": "paski",
     "description": "Przykładowy pasek skórzany. Długość, szerokość i klamrę uzgadniamy indywidualnie.",
-    "image": "/assets/images/gallery/7.webp",
+    "image": "https://images.unsplash.com/photo-1603636489554-1349abc8287c?auto=format&fit=max&w=960&q=82",
     "demo": true
   }
 ]
