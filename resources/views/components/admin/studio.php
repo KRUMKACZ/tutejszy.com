@@ -13,10 +13,10 @@ $picker=static function(string $key,string $current) use ($library): void { ?>
 <label><?= $label ?><input name="<?= $k ?>" value="<?= e(siteSetting($k,$default)) ?>"></label>
 <?php endforeach; ?>
 <label>Film MP4 w katalogu publicznym<input name="movie" value="<?= e(siteSetting('movie','/assets/video/demo.mp4')) ?>"></label>
-<?php $picker('cover',siteSetting('cover')); ?>
+
 <label class="inline-check"><input type="checkbox" name="video" value="1" <?= siteSetting('video','1')==='1'?'checked':'' ?>>Pokaż film</label>
 <button class="admin-button primary" name="action" value="homepage">Zapisz stronę główną</button>
-<small class="full-field">Wybierz modele i ich kolejność w katalogu. Bez wyróżnionych modeli wyświetlimy zdjęcia poglądowe.</small>
+<small class="full-field">Wybierz modele i ich kolejność w katalogu. Bez wyróżnionych modeli pokażemy do ośmiu widocznych produktów.</small>
 </form></section>
 <section class="admin-section" id="materials"><h2>Materiały</h2>
 <?php foreach([0=>['label'=>'','active'=>true,'hex'=>'#99603a']]+materials() as $mid=>$mat): ?>

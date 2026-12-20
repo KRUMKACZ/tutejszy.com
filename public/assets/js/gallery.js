@@ -1,13 +1,4 @@
 (() => {
-    const fallback = image => {
-        if (image.src.startsWith('https://images.unsplash.com/')) {
-            image.src='/assets/images/gallery/'+(image.src.includes('1603636489554')?'7':'1')+'.webp';
-        }
-    };
-    document.addEventListener('error',event=>{
-        if(event.target instanceof HTMLImageElement) fallback(event.target);
-    },true);
-    for(const image of document.images) if(image.complete && !image.naturalWidth) fallback(image);
     const dialog=document.querySelector('#viewer');
     if(!dialog?.showModal) return;
     const links=[...document.querySelectorAll('[data-gallery] a')];

@@ -2,22 +2,26 @@
 declare(strict_types=1);
 
 const STOCK = [
-    'https://images.unsplash.com/photo-1575032617751-6ddec2089882', // pSVYyO-XlJk
-    'https://images.unsplash.com/photo-1702374114952-22041fd8c880', // 8KNiNbaQiug
-    'https://images.unsplash.com/photo-1663387124950-82dd9c8a966f', // oXZEqXQ45wU
-    'https://images.unsplash.com/photo-1650542218150-5e59a58d4312', // O2uYs5rUgm0
-    'https://images.unsplash.com/photo-1772652013409-f4626b2a8b25', // ZSXVSfmd9Yc
-    'https://images.unsplash.com/photo-1657724865276-c5cdba9e180c', // M9zQom7KIRI
-    'https://images.unsplash.com/photo-1603636489554-1349abc8287c', // 5kDvafro51c
-    'https://images.unsplash.com/photo-1734383524180-3c6f9b21e8e3', // X1UubnJ5fSw
+    '/assets/images/demo/classic-001.webp',
+    '/assets/images/demo/listonoszka-002.webp',
+    '/assets/images/demo/shopper-003.webp',
+    '/assets/images/demo/denim-001.webp',
+    '/assets/images/demo/elegant-002.webp',
+    '/assets/images/demo/natural-003.webp',
+    '/assets/images/demo/bifold-001.webp',
+    '/assets/images/demo/karty-002.webp',
+    '/assets/images/demo/zip-003.webp',
+    '/assets/images/demo/brelok-001.webp',
+    '/assets/images/demo/okulary-002.webp',
+    '/assets/images/demo/piornik-003.webp',
 ];
 const FEATURES = [
+    'portfele'=>['dimensions'=>'Wymiary w cm','cards'=>'Miejsca na karty','cash'=>'Przegrody na banknoty','closure'=>'Zapięcie'],
+    'akcesoria'=>['dimensions'=>'Wymiary w cm','use'=>'Przeznaczenie','closure'=>'Zapięcie','fittings'=>'Okucia'],
     'torby'=>['dimensions'=>'Wymiary (szer. × wys. × gł.) w cm','lining'=>'Podszewka','closure'=>'Zapięcie','pockets'=>'Kieszenie','strap'=>'Długość paska w cm','fittings'=>'Okucia'],
     'paski'=>['width'=>'Szerokość w mm','buckle'=>'Materiał klamry','finish'=>'Kolor okuć','holes'=>'Liczba otworów']
 ];
-function stock(int $i,int $width=960): string {
-    return STOCK[$i].'?auto=format&fit=max&w='.$width.'&q=82';
-}
+function stock(int $i): string { return STOCK[$i]; }
 function mediaLibrary(): array {
     $out=[];
     foreach (glob(storageDir().'/images/*')?:[] as $file) {
@@ -120,7 +124,7 @@ function studioAction(string $action): string {
     if ($video!=='' && !preg_match('~^/assets/video/[a-zA-Z0-9_-]+\.mp4$~D',$video)) throw new InvalidArgumentException('Podaj ścieżkę /assets/video/nazwa.mp4.');
     if ($video!=='' && !is_file(ROOT.'/public'.$video)) throw new InvalidArgumentException('Nie znaleziono pliku MP4.');
     $data['movie']=$video?:'/assets/video/demo.mp4';
-    $data['cover']=libraryChoice('cover');
+
     $db->beginTransaction();
     try {
         $stmt=$db->prepare('INSERT OR REPLACE INTO site_settings VALUES (?,?)');
@@ -134,7 +138,7 @@ function libraryChoice(string $key): string {
     if ($v!=='' && !in_array($v,mediaLibrary(),true)) throw new InvalidArgumentException('Wybierz dostępne zdjęcie.');
     return uploadImage($key.'_upload')??$v;
 }
-function coverUrl(): string { return siteSetting('cover')?:stock(3,1920); }
+function coverUrl(): string { return '/assets/images/header.webp'; }
 function studioLock() {
     $lock=fopen(storageDir().'/.studio.lock','c');
     if (!$lock || !flock($lock,LOCK_EX)) throw new RuntimeException('Storage lock unavailable');
