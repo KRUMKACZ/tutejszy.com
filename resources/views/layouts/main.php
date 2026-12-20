@@ -31,14 +31,14 @@
             integrity="sha384-aFq/bzH65dt+w6FI2ooMVUpc+21e0SRygnTpmBvdBgSdnuTN7QbdgL+OapgHtvPp"
             crossorigin="anonymous"
         />
-        <link href="/assets/css/variables.css?v=3" rel="stylesheet" />
-        <link href="/assets/css/index.css?v=3" rel="stylesheet" type="text/css" />
-        <link href="/assets/css/menu.css?v=3" rel="stylesheet" type="text/css" />
-        <link href="/assets/css/footer.css?v=3" rel="stylesheet" />
-        <link href="/assets/css/responsive.css?v=3" rel="stylesheet" />
+        <link href="/assets/css/variables.css?v=4" rel="stylesheet" />
+        <link href="/assets/css/index.css?v=4" rel="stylesheet" type="text/css" />
+        <link href="/assets/css/menu.css?v=4" rel="stylesheet" type="text/css" />
+        <link href="/assets/css/footer.css?v=4" rel="stylesheet" />
+        <link href="/assets/css/responsive.css?v=4" rel="stylesheet" />
         <script src="/assets/js/index.js?v=3" defer></script>
         <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
-        <link href="/assets/css/catalog.css?v=5" rel="stylesheet" />
+        <link href="/assets/css/catalog.css?v=6" rel="stylesheet" />
         <script src="/assets/js/configurator.js?v=4" defer></script>
     <?php if (!empty($GLOBALS['maintenancePreview'])): ?><link rel="stylesheet" href="/assets/css/maintenance.css?v=1" /><?php endif; ?>
     </head>
