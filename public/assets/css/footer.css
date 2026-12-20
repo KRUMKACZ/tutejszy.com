@@ -26,8 +26,8 @@
 
 .footer-main {
     display: grid;
-    grid-template-columns: 1.5fr 1fr 1fr 1fr;
-    gap: 45px;
+    grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+    gap: clamp(24px, 3vw, 45px);
     padding-bottom: 65px;
 }
 
@@ -57,8 +57,8 @@
 .footer-description {
     max-width: 330px;
     color: var(--color-footer-text);
-    font-size: 13px;
-    line-height: 1.9;
+    font-size: 14px;
+    line-height: 1.8;
     font-weight: 400;
     margin-bottom: 0;
 }
@@ -98,10 +98,12 @@
 
 .footer-column li {
     color: var(--color-footer-text);
-    font-size: 12px;
-    line-height: 2.5;
+    font-size: 14px;
+    line-height: 1.6;
     font-weight: 400;
 }
+
+.footer-column li + li { margin-top: 9px; }
 
 .footer-column a {
     color: var(--color-footer-text);
@@ -134,7 +136,7 @@
 
 .contact-item p {
     color: var(--color-footer-text);
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.8;
     margin: 0;
 }
@@ -170,7 +172,7 @@
 .footer-copyright,
 .footer-bottom-text {
     color: var(--color-footer-muted);
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 0.3px;
     line-height: 1.7;
     margin: 0;
@@ -178,7 +180,7 @@
 
 .footer-top {
     color: var(--color-footer-accent);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 1px;
     text-decoration: none;

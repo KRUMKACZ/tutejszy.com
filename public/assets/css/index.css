@@ -7,7 +7,9 @@ body {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    font-weight: 300;
+    font-weight: 400;
+    line-height: 1.65;
+    color: var(--color-footer-bg);
 }
 
 html {
@@ -20,6 +22,8 @@ html {
     max-width: var(--container-max-width);
     width: 100%;
     margin: 0 auto;
+    padding-inline: var(--container-gutter);
+    box-sizing: border-box;
 }
 
 /* MAIN BLOCK*/
@@ -30,6 +34,8 @@ html {
     position: relative;
     min-height: 100vh;
     min-height: 100svh;
+    padding: calc(var(--nav-height) + 32px) 20px 104px;
+    box-sizing: border-box;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -55,10 +61,7 @@ html {
 
 .mouse-position {
     position: absolute;
-    min-height: 100vh;
-    display: flex;
-    align-items: flex-end;
-    padding-bottom: 35px;
+    bottom: 28px;
     pointer-events: none;
 }
 
@@ -122,7 +125,10 @@ html {
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin: 100px 0px 40px 0px;
+    text-align: center;
+    /* Preserve the centered .container; only the vertical rhythm changes. */
+    margin-block: clamp(48px, 7vw, 100px) clamp(36px, 5vw, 72px);
+    margin-inline: auto;
 }
 
 
@@ -200,9 +206,8 @@ html {
 
 /* video */
 .video-conteiner {
-    max-height: 600px;
+    background: var(--color-footer-bg);
     overflow: hidden;
-    margin-top: 10px;
 }
 
 /* video */
@@ -214,13 +219,13 @@ html {
 .gallery__item { cursor: pointer; }
 
 /* Editorial brand presentation */
-.hero-copy { padding: 24px; }
+.hero-copy { padding: 24px; max-width: 100%; }
 .hero-mark { margin-bottom: 24px; }
 .hero-eyebrow, .section-kicker { font-size: .75rem; font-weight: 600; letter-spacing: .16em; }
 .hero-copy h1 { font-size: clamp(2rem, 7vw, 5rem); font-weight: 500; letter-spacing: .06em; margin: 0; overflow-wrap: anywhere; }
 .hero-copy h1 span { font-weight: 300; }
 .hero-tagline { font-size: clamp(1rem, 2vw, 1.25rem); margin: 18px 0 30px; }
-.hero-link, .order-link { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 25px; text-decoration: none; font-weight: 500; transition: background .2s, color .2s; }
+.hero-link, .order-link { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; max-width: 100%; padding: 12px 25px; text-align: center; text-decoration: none; font-weight: 500; overflow-wrap: anywhere; transition: background .2s, color .2s; }
 .hero-link { border: 1px solid var(--color-brand); color: var(--color-brand); }
 .hero-link:hover { background: var(--color-brand); color: var(--color-footer-bg); }
 .order-copy { max-width: 720px; }
@@ -228,5 +233,5 @@ html {
 .order-copy h2, .featured-collection h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 500; }
 .order-link { background: var(--color-footer-bg); color: var(--color-white); }
 .order-link:hover { background: #394139; color: var(--color-white); }
-.video-conteiner video { display: block; width: 100%; max-height: 600px; object-fit: cover; background: var(--color-footer-bg); }
-a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.video-conteiner video { display: block; width: 100%; max-height: 600px; height: auto; aspect-ratio: 16/9; object-fit: contain; background: var(--color-footer-bg); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }

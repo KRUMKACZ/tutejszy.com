@@ -86,3 +86,22 @@
         sync();
     }
 })();
+
+document.querySelectorAll('.model-form').forEach(form=>{
+    const sync=()=>form.querySelectorAll('[data-spec]').forEach(row=>row.hidden=row.dataset.spec!==form.elements.category.value);
+    form.elements.category.addEventListener('change',sync);
+    sync();
+});
+const calc=document.querySelector('[data-calculator]');
+if(calc){
+    const money=new Intl.NumberFormat('pl-PL',{style:'currency',currency:'PLN'});
+    const update=()=>{
+        const fields=[...calc.querySelectorAll('input')];
+        const out=calc.querySelector('output');
+        if(fields.some(i=>!i.validity.valid)){out.value='Sprawdź kwoty.';return;}
+        const [skin,metal,other,hours,rate,markup]=fields.map(i=>Number(i.value));
+        const total=skin+metal+other+hours*rate;
+        out.value='Koszt: '+money.format(total)+' · Proponowana cena: '+money.format(total*(1+markup/100));
+    };
+    calc.addEventListener('input',update);update();
+}

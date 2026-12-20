@@ -12,6 +12,7 @@
             <p class="availability"><?= e(modelAvailability($product)) ?><?php if(!empty($product['new_arrival'])): ?> · Nowość<?php endif; ?></p>
             <p><?= e($product['description']) ?></p>
             <p><strong><?= e(modelPrice($product)) ?></strong></p>
+            <?php if(!empty($product['extras'])): ?><p>Wybrane opcje mogą zmienić cenę. Dopłaty zobaczysz w podsumowaniu konfiguracji.</p><?php endif; ?>
             <?php require ROOT.'/resources/views/components/model-specifications.php'; ?>
             <?php require ROOT.'/resources/views/components/leather-colors.php'; ?>
             <p>Czas realizacji: orientacyjnie <?= e(workshopSettings()['lead_time']) ?>.</p>

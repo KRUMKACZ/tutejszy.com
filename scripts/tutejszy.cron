@@ -1,0 +1,2 @@
+# /etc/cron.d/tutejszy — choose this OR aaPanel, not both
+15 3 * * * www TUTEJSZY_STORAGE=/www/tutejszy-data/production /www/server/php/84/bin/php /www/wwwroot/tutejszy.com/scripts/backup.php

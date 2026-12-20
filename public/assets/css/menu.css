@@ -28,6 +28,7 @@
     justify-content: flex-end;
     align-items: center;
     font-weight: 500;
+    gap: clamp(12px, 2.2vw, 30px);
 }
 
 ul.navbar {
@@ -38,7 +39,7 @@ ul.navbar {
 }
 
 ul.navbar li {
-    padding-right: 25px;
+    padding: 0;
     display: inline;
 }
 
@@ -55,8 +56,9 @@ ul.navbar li {
     color: var(--color-nav-scrolled);
 }
 
-.navbar a:hover {
+.navbar a:hover, .navbar a[aria-current="page"] {
     text-decoration: underline;
+    text-underline-offset: 5px;
 }
 
 /**/
