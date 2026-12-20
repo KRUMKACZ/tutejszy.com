@@ -54,7 +54,7 @@
 
                     <div class="footer-bottom-text">Wykonane z pasją i dbałością o każdy szczegół.</div>
 
-                    <a href="/#home" class="footer-top"> DO GÓRY ↑ </a>
+                    <a href="#main-content" class="footer-top"> DO GÓRY ↑ </a>
                 </div>
             </div>
         </footer>

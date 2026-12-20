@@ -41,6 +41,10 @@
             <a href="#overview" aria-current="location"><span class="nav-icon" aria-hidden="true">▦</span> Przegląd</a>
             <a href="#requests-settings"><span class="nav-icon" aria-hidden="true">✉</span> Formularz zapytań</a>
             <a href="#login-history"><span class="nav-icon" aria-hidden="true">◷</span> Historia logowania</a>
+            <a href="#homepage">Strona główna</a>
+            <a href="#materials">Materiały</a>
+            <a href="#media">Zdjęcia</a>
+            <a href="#costs">Kalkulator</a>
             <a href="#site-settings"><span class="nav-icon" aria-hidden="true">⚙</span> Ustawienia strony</a>
             <a href="#diagnostics"><span class="nav-icon" aria-hidden="true">▤</span> Diagnostyka</a>
             <a href="#maintenance"><span class="nav-icon" aria-hidden="true">⚙</span> Tryb serwisowy</a>
@@ -85,6 +89,7 @@
                     </div>
                 </div>
             </section>
+            <?php require ROOT."/resources/views/components/admin/studio.php"; ?>
             <?php require ROOT."/resources/views/components/admin/site-settings.php"; ?>
             <section id="catalog" class="admin-section">
                 <?php if (str_starts_with($flash, "Model")): ?><div class="notice notice-success" role="status"><?= e($flash) ?></div><?php endif; ?>
@@ -114,7 +119,7 @@
                     <?php if (!$models): ?><div class="empty-state"><h3>Brak widocznych modeli</h3><p>Dodaj pierwszy model do katalogu.</p></div><?php endif; ?>
                     <p class="empty-state" data-empty="catalog" hidden>Nie znaleziono pasujących modeli.</p>
                 </div>
-                <?php $model=['slug'=>'','name'=>'','category'=>'torby','description'=>'','image'=>'/assets/images/gallery/1.webp','price'=>null]; ?>
+                <?php $model=['slug'=>'','name'=>'','category'=>'torby','description'=>'','image'=>stock(0),'price'=>null]; ?>
                 <details id="new-model" class="new-model-card" <?= $error!=='' && input('action')==='save-model' && (input('new_model')==='1' || !in_array(input('slug'),array_column($models,'slug'),true))?'open':'' ?>>
                     <summary><span class="add-icon" aria-hidden="true">+</span><span><strong>Dodaj model</strong><small>Utwórz nową pozycję w katalogu</small></span><span class="chevron" aria-hidden="true">⌄</span></summary>
                     <div class="model-body"><?php require ROOT.'/resources/views/components/admin/model-form.php'; ?></div>

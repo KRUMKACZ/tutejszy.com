@@ -1,3 +1,9 @@
+<?php
+$isProduct=$page==='product' && isset($product);
+$shareImage=$isProduct?$product['image']:coverUrl();
+if (str_starts_with($shareImage,'/')) $shareImage=SITE_URL.$shareImage;
+if ($isProduct) $description=$product['description'];
+?>
 <!DOCTYPE html>
 <html lang="pl">
     <head>
@@ -13,11 +19,11 @@
         <meta property="og:title" content="<?= e($title) ?>" />
         <meta property="og:description" content="<?= e($description) ?>" />
         <meta property="og:url" content="<?= e(SITE_URL . $path) ?>" />
-        <meta property="og:image" content="https://tutejszy.com/assets/images/header.webp" />
+        <meta property="og:image" content="<?= e($shareImage) ?>" />
         <meta name="twitter:card" content="summary_large_image" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <?php if ($path === "/"): ?><link rel="preload" as="image" href="/assets/images/header.webp" /><?php endif; ?>
+        <?php if ($path === "/"): ?><link rel="preload" as="image" href="<?= e(coverUrl()) ?>" /><?php endif; ?>
         <script type="application/ld+json">
         {"@context":"https://schema.org","@type":"Organization","name":"Tutejszy","url":"https://tutejszy.com/","email":<?= json_encode(workshopSettings()['email'],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR) ?>,"address":{"@type":"PostalAddress","addressLocality":"Iława","postalCode":"14-200","addressCountry":"PL"}}
         </script>
@@ -31,16 +37,20 @@
             integrity="sha384-aFq/bzH65dt+w6FI2ooMVUpc+21e0SRygnTpmBvdBgSdnuTN7QbdgL+OapgHtvPp"
             crossorigin="anonymous"
         />
-        <link href="/assets/css/variables.css?v=3" rel="stylesheet" />
-        <link href="/assets/css/index.css?v=3" rel="stylesheet" type="text/css" />
-        <link href="/assets/css/menu.css?v=3" rel="stylesheet" type="text/css" />
-        <link href="/assets/css/footer.css?v=3" rel="stylesheet" />
-        <link href="/assets/css/responsive.css?v=3" rel="stylesheet" />
+        <link href="/assets/css/variables.css?v=4" rel="stylesheet" />
+        <link href="/assets/css/index.css?v=4" rel="stylesheet" type="text/css" />
+        <link href="/assets/css/menu.css?v=4" rel="stylesheet" type="text/css" />
+        <link href="/assets/css/footer.css?v=4" rel="stylesheet" />
+        <link href="/assets/css/responsive.css?v=4" rel="stylesheet" />
         <script src="/assets/js/index.js?v=3" defer></script>
         <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
-        <link href="/assets/css/catalog.css?v=5" rel="stylesheet" />
+        <link href="/assets/css/catalog.css?v=7" rel="stylesheet" />
         <script src="/assets/js/configurator.js?v=4" defer></script>
-    <?php if (!empty($GLOBALS['maintenancePreview'])): ?><link rel="stylesheet" href="/assets/css/maintenance.css?v=1" /><?php endif; ?>
+    <?php if (!empty($GLOBALS['maintenancePreview'])): ?><link rel="stylesheet" href="/assets/css/maintenance.css?v=2" /><?php endif; ?>
+    <script src="/assets/js/gallery.js?v=1" defer></script>
+    <?php if ($isProduct && !$noindex): ?>
+    <script type="application/ld+json"><?= json_encode(['@context'=>'https://schema.org','@type'=>'Product','name'=>$product['name'],'description'=>$description,'image'=>$shareImage,'url'=>SITE_URL.$path],JSON_HEX_TAG|JSON_HEX_AMP|JSON_THROW_ON_ERROR) ?></script>
+    <?php endif; ?>
     </head>
 
 

@@ -10,6 +10,16 @@ function defaultLeatherColors(): array {
     ];
 }
 function leatherColors(array $product): array {
+    if (!empty($product['materials'])) {
+        $colors=[];
+        $all=materials();
+        foreach($product['materials'] as $id) {
+            $m=$all[$id]??null;
+            if (empty($m['active'])) continue;
+            $colors['material-'.$id]=['label'=>implode(' · ',array_filter([$m['label'],$m['type'],$m['thickness'],$m['article']])),'hex'=>$m['hex'],'photo'=>$m['photo']];
+        }
+        return $colors;
+    }
     return !empty($product['leather_colors']) ? $product['leather_colors'] : defaultLeatherColors();
 }
 /** Empty selection restores the standard palette. Additional colors: name | #RRGGBB. */

@@ -38,13 +38,26 @@ if (is_string($raw) && preg_match('~^/media/([a-f0-9]{32}\\.webp)$~D',$raw,$imag
 if (!$maintenancePreview) header('Cache-Control: no-cache');
 if (!in_array($method,['GET','HEAD','POST'],true) || ($method==='POST' && !str_starts_with($path,'/konfigurator/') && $path!=='/admin/')) { header('Allow: GET, HEAD'); render('message','Niedozwolona metoda',['message'=>'Niedozwolona metoda.'],405,true); exit; }
 try {
+    if ($path==='/sitemap.xml/') {
+        header('Content-Type: application/xml; charset=utf-8');
+        $urls=['/','/zamowienia/','/o-pracowni/','/kontakt/'];
+        foreach(catalog() as $item) if(empty($item['demo'])) {
+            $urls[]='/katalog/';
+            $urls[]='/katalog/'.$item['category'].'/';
+            $urls[]='/produkt/'.$item['slug'].'/';
+        }
+        echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+        foreach(array_unique($urls) as $url) echo '<url><loc>'.e(SITE_URL.$url).'</loc></url>';
+        echo '</urlset>';
+        exit;
+    }
     if ($path==='/') render('home','Ręcznie wykonane wyroby skórzane');
     elseif ($path==='/katalog/' || preg_match('~^/katalog/([a-z-]+)/$~D',$path,$match)) {
         $category=$match[1]??'';
         if ($category!=='' && !isset(categories()[$category])) render('message','Nie znaleziono strony',['message'=>'Nie znaleziono kategorii.'],404,true);
-        else { $products=array_filter(catalog(),fn($p)=>$category===''||$p['category']===$category); render('catalog','Katalog',compact('products','category'),200,true); }
+        else { $products=array_filter(catalog(),fn($p)=>$category===''||$p['category']===$category); render('catalog','Katalog',compact('products','category'),200,$maintenancePreview || !array_filter($products,static fn($p)=>empty($p['demo']))); }
     } elseif (preg_match('~^/(produkt|konfigurator)/([a-z0-9-]+)/$~D',$path,$match) && ($product=product($match[2]))) {
-        if ($match[1]==='produkt') { $canEdit=adminAuthenticated(); render('product',$product['name'],compact('product','canEdit'),200,true); }
+        if ($match[1]==='produkt') { $canEdit=adminAuthenticated(); render('product',$product['name'],compact('product','canEdit'),200,!empty($product['demo']) || $maintenancePreview); }
         elseif (!modelOrderable($product)) render('message','Model niedostępny',['message'=>'Model jest chwilowo niedostępny.'],409,true);
         else {
             session(); $error=''; $summary=null; $submitted=false;

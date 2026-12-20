@@ -12,4 +12,5 @@
     --font-main: "Montserrat", sans-serif;
     --nav-height: 90px;
     --container-max-width: 1440px;
+    --container-gutter: clamp(16px, 3vw, 40px);
 }

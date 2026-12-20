@@ -36,6 +36,14 @@ function admin(): void {
             $error='Nieprawidłowe dane lub zbyt wiele prób. Spróbuj później.';
         } elseif ($authenticated) {
             if ($action==='logout') { logLogin('logout'); $_SESSION=[]; session_destroy(); redirect('/admin/'); }
+            $storageLock=studioLock();
+            if (in_array($action,['homepage','material','deadline','revision','retire'],true)) {
+                try {
+                    $anchor=studioAction($action);
+                    $_SESSION['admin_flash']='Zapisano zmiany.';
+                    redirect('/admin/#'.$anchor);
+                } catch(InvalidArgumentException $exception) { $error=$exception->getMessage(); }
+            }
             if ($action==='request-settings') {
                 try { saveRequestSettings(); $_SESSION['admin_flash']='Formularz zapytań: ustawienia zapisane.'; redirect('/admin/#requests-settings'); }
                 catch (InvalidArgumentException $exception) { $error=$exception->getMessage(); }
@@ -83,7 +91,7 @@ function admin(): void {
     $maintenance=$authenticated ? maintenanceEnabled() : false;
     $requestSettings=$authenticated ? requestSettings() : [];
     $loginHistory=$authenticated ? loginHistory() : [];
-    $orders=$authenticated ? db()->query("SELECT orders.*, COALESCE(order_internal_notes.note,'') AS internal_note FROM orders LEFT JOIN order_internal_notes ON orders.id=order_internal_notes.order_id ORDER BY created_at DESC LIMIT 200")->fetchAll(PDO::FETCH_ASSOC) : [];
+    $orders=$authenticated ? db()->query("SELECT orders.*, COALESCE(deadlines.due,'') AS due, COALESCE(order_internal_notes.note,'') AS internal_note FROM orders LEFT JOIN deadlines ON orders.id=deadlines.order_id LEFT JOIN order_internal_notes ON orders.id=order_internal_notes.order_id ORDER BY created_at DESC LIMIT 200")->fetchAll(PDO::FETCH_ASSOC) : [];
     $models = $authenticated ? catalog(true) : [];
     $counts = array_fill_keys(array_keys(statuses()), 0);
     $total = 0;
