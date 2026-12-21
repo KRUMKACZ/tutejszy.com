@@ -1,0 +1,107 @@
+<?php
+declare(strict_types=1);
+require __DIR__.'/../app/bootstrap.php';
+if (env('TUTEJSZY_STORAGE') === '' || is_file(storageDir().'/orders.sqlite')) {
+    throw new RuntimeException('Run with an empty test storage directory.');
+}
+putenv('TUTEJSZY_NOTIFY_EMAIL=0');
+function checkOrder(bool $ok, string $message): void {
+    if (!$ok) throw new RuntimeException($message);
+}
+
+$pdo = db();
+$insert = $pdo->prepare("INSERT INTO orders (id,created_at,product,configuration,name,email,notes)
+    VALUES (?,?,?,'{}','Test customer','test@example.invalid','Question <test>')");
+$insert->execute(['aaaaaaaaaaaaaaaa','2026-12-21T15:43:26+00:00','elegant-002']);
+$insert->execute(['bbbbbbbbbbbbbbbb','2026-06-01T22:15:00+00:00','denim-001']);
+$insert->execute(['cccccccccccccccc','2026-01-01T11:00:00+00:00','missing-model']);
+saveInternalNote('aaaaaaaaaaaaaaaa', 'Private');
+$pdo->exec("INSERT INTO deadlines VALUES ('aaaaaaaaaaaaaaaa','2027-01-01')");
+
+$_POST = ['name'=>'Test customer', 'email'=>'test@example.invalid', 'privacy'=>'1'];
+checkOrder(submitOrder(product('denim-001'), []) === 'PASK-0003', 'Number old inquiries before the first new one');
+$byId = array_column(adminOrders(), null, 'id');
+checkOrder($byId['bbbbbbbbbbbbbbbb']['number'] === 'PASK-0001', 'Number in chronological order');
+checkOrder($byId['cccccccccccccccc']['number'] === 'INNE-0001', 'Missing model fallback');
+$order = $byId['aaaaaaaaaaaaaaaa'];
+checkOrder($order['number'] === 'PASK-0002' && $order['internal_note'] === 'Private' && $order['due'] === '2027-01-01', 'Preserve linked data');
+
+$noticeTarget = $error = '';
+foreach (['aaaaaaaaaaaaaaaa'=>'21.12.2026, 16:43', 'bbbbbbbbbbbbbbbb'=>'02.06.2026, 00:15'] as $id=>$localTime) {
+    $order = $byId[$id];
+    ob_start();
+    require ROOT.'/resources/views/components/admin/order-card.php';
+    $html = ob_get_clean();
+    preg_match('~<summary[^>]*>(.*?)</summary>~s', $html, $summary);
+    $header = $summary[1] ?? '';
+    checkOrder(str_contains($header, $order['product']) && str_contains($header, '#'.$order['number']), 'Model and reference in header');
+    checkOrder(!str_contains($header, 'Test customer') && !str_contains($header, $id), 'Contact and old ID outside header');
+    checkOrder(str_contains($html, '#'.$id) && str_contains($html, 'Question &lt;test&gt;'), 'Old ID searchable and message escaped');
+    checkOrder(str_contains($html, $localTime) && !str_contains(strip_tags($html), '+00:00'), 'Polish local time');
+}
+
+$pdo->exec("DELETE FROM orders WHERE id = (SELECT order_id FROM order_numbers WHERE number = 'PASK-0003')");
+checkOrder(!(bool)$pdo->query("SELECT 1 FROM order_numbers WHERE number='PASK-0003'")->fetchColumn(), 'Delete reference with inquiry');
+foreach (['elegant-002'=>'PASK-0004', 'bifold-001'=>'PORTF-0001', 'brelok-001'=>'AKCES-0001', 'classic-001'=>'TORB-0001'] as $slug=>$expected) {
+    unset($_SESSION['last_request']);
+    checkOrder(submitOrder(product($slug), []) === $expected, 'Independent counters without reuse: '.$slug);
+}
+
+function expectOrderError(callable $action): void {
+    try { $action(); }
+    catch (InvalidArgumentException $e) { return; }
+    throw new RuntimeException('Expected an invalid order action');
+}
+
+$id = 'aaaaaaaaaaaaaaaa';
+$pdo->prepare('UPDATE orders SET configuration = ? WHERE id = ?')
+    ->execute([json_encode(['Kolor skóry'=>'Czarny', 'Czas realizacji'=>'2 dni']), $id]);
+$initial = followupOrder($id);
+checkOrder(!orderNotificationAvailable($initial) && $initial['phone'] === '', 'Legacy order defaults');
+expectOrderError(fn() => saveOrderReview($initial));
+$captured = [];
+$transport = static function ($to, $subject, $body, $headers) use (&$captured): bool {
+    $captured[] = [$to, $subject, base64_decode($body, true), $headers];
+    return true;
+};
+expectOrderError(fn() => sendOrderNotification($id, '0', $transport));
+changeOrderStatus($initial, 'review');
+$review = followupOrder($id, '1');
+$_POST = ['parameters'=>['Brązowy'], 'review_comment'=>'Nowa skóra'];
+expectOrderError(fn() => saveOrderReview($review));
+$_POST['parameters'][] = '7 dni';
+saveOrderReview($review);
+$proposal = followupOrder($id, '2');
+checkOrder(!orderNotificationSent($proposal) && orderConfiguration($proposal)['Kolor skóry'] === 'Brązowy', 'Review changes saved');
+checkOrder(json_decode($proposal['configuration'], true)['Kolor skóry'] === 'Czarny', 'Original preserved');
+expectOrderError(fn() => sendOrderNotification($id, '1', $transport));
+expectOrderError(fn() => sendOrderNotification($id, '2', static fn() => false));
+checkOrder(followupOrder($id)['sent_at'] === null, 'Failed transport must not set sent flag');
+$_POST = ['customer_message'=>'Dziękujemy!', 'email'=>'other@example.invalid'];
+sendOrderNotification($id, '2', $transport);
+$sent = followupOrder($id);
+checkOrder(orderNotificationSent($sent) && $sent['sent_at'] !== null && count($captured) === 1, 'Notice sent once');
+[$to, $subject, $body, $headers] = $captured[0];
+checkOrder($to === 'test@example.invalid' && $headers['Reply-To'] === workshopSettings()['email'], 'Use stored recipient and workshop reply address');
+foreach (['PASK-0002', 'Uzgodnienia', 'Brązowy', '7 dni', 'Nowa skóra', 'Dziękujemy!'] as $value) {
+    checkOrder(str_contains($body, $value), 'Missing public email field '.$value);
+}
+foreach (['Private', '2027-01-01', 'Question <test>', 'Czarny', $id] as $private) {
+    checkOrder(!str_contains($body, $private), 'Unexpected data in email');
+}
+expectOrderError(fn() => sendOrderNotification($id, '2', $transport));
+changeOrderStatus($sent, 'review');
+checkOrder(orderNotificationSent(followupOrder($id)), 'Resaving the same status keeps the notification');
+$_POST = ['parameters'=>['Brązowy','8 dni'], 'review_comment'=>'Zmiana terminu'];
+saveOrderReview(followupOrder($id));
+checkOrder(!orderNotificationSent(followupOrder($id, '3')), 'Updated proposal needs a new notice');
+changeOrderStatus(followupOrder($id), 'production');
+$production = followupOrder($id, '4');
+expectOrderError(fn() => saveOrderReview($production));
+checkOrder(!orderNotificationSent($production) && $production['sent_status'] === 'review', 'Next stage reminder');
+sendOrderNotification($id, '4', $transport);
+checkOrder(count($captured) === 2 && str_contains($captured[1][2], 'W realizacji')
+    && str_contains($captured[1][2], '8 dni') && !str_contains($captured[1][2], 'Zmiana terminu'), 'Use agreed configuration in later stages');
+$pdo->prepare('DELETE FROM orders WHERE id = ?')->execute([$id]);
+checkOrder(!$pdo->query("SELECT 1 FROM order_followup WHERE order_id='aaaaaaaaaaaaaaaa'")->fetchColumn(), 'Cascade follow-up data');
+echo "Order checks passed\n";

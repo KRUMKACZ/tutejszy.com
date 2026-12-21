@@ -8,6 +8,7 @@ require ROOT . '/app/Services/Studio.php';
 require ROOT . '/app/Models/Leather.php';
 require ROOT . '/app/Models/Catalog.php';
 require ROOT . '/app/Services/Orders.php';
+require ROOT . '/app/Services/OrderFollowup.php';
 require ROOT . '/app/Services/Maintenance.php';
 require ROOT . '/app/Services/SiteSettings.php';
 require ROOT . '/app/Services/LoginHistory.php';

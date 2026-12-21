@@ -7,6 +7,7 @@ find app public resources tests scripts -name '*.php' -exec php -l {} \;
 php tests/smoke.php
 php -r 'if (!in_array("sqlite", PDO::getAvailableDrivers(), true)) exit(1);'
 php tests/studio.php
+TUTEJSZY_STORAGE="$TUTEJSZY_STORAGE/order-tests" php tests/orders.php
 export TUTEJSZY_REQUESTS_ENABLED=1
 export TUTEJSZY_CONTROLLER='Test only'
 export TUTEJSZY_RETENTION='Test only'

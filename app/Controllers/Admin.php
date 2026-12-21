@@ -82,8 +82,27 @@ function admin(): void {
                 try { saveInternalNote(input('id'),input('internal_note')); adminSaved('order-'.input('id'), 'Notatka wewnętrzna zapisana.'); }
                 catch (InvalidArgumentException $exception) { $error=$exception->getMessage(); }
             }
-            if ($action==='status' && isset(statuses()[input('status')])) {
-                db()->prepare('UPDATE orders SET status=? WHERE id=?')->execute([input('status'),input('id')]); adminSaved('orders', 'Status zapytania został zapisany.');
+            if (in_array($action, ['status', 'order-phone', 'order-review', 'order-notify'], true)) {
+                $id = input('id');
+                try {
+                    if ($action === 'order-notify') {
+                        sendOrderNotification($id, input('revision'));
+                        adminSaved('order-'.$id, 'Wysłano powiadomienie o statusie. Serwer pocztowy przyjął wiadomość.');
+                    }
+                    if ($action === 'order-phone') {
+                        followupOrder($id);
+                        db()->prepare('INSERT INTO order_followup (order_id, phone) VALUES (?, ?)
+                            ON CONFLICT(order_id) DO UPDATE SET phone = excluded.phone')->execute([$id, orderPhone()]);
+                        adminSaved('order-'.$id, 'Zapisano numer telefonu.');
+                    }
+                    if ($action === 'order-review') {
+                        saveOrderReview(followupOrder($id, input('revision')));
+                        adminSaved('order-'.$id, 'Zapisano uzgodnienia. Sprawdź podgląd wiadomości przed wysłaniem.');
+                    }
+                    $order = followupOrder($id, isset($_POST['revision']) ? input('revision') : null);
+                    changeOrderStatus($order, input('status'));
+                    adminSaved('order-'.$id, 'Status zapytania został zapisany.');
+                } catch (InvalidArgumentException $exception) { $error = $exception->getMessage(); }
             }
             if ($action==='delete') {
                 db()->prepare('DELETE FROM orders WHERE id=?')->execute([input('id')]); adminSaved('orders', 'Zapytanie zostało usunięte.');
@@ -94,7 +113,7 @@ function admin(): void {
     $maintenance=$authenticated ? maintenanceEnabled() : false;
     $requestSettings=$authenticated ? requestSettings() : [];
     $loginHistory=$authenticated ? loginHistory() : [];
-    $orders=$authenticated ? db()->query("SELECT orders.*, COALESCE(deadlines.due,'') AS due, COALESCE(order_internal_notes.note,'') AS internal_note FROM orders LEFT JOIN deadlines ON orders.id=deadlines.order_id LEFT JOIN order_internal_notes ON orders.id=order_internal_notes.order_id ORDER BY created_at DESC LIMIT 200")->fetchAll(PDO::FETCH_ASSOC) : [];
+    $orders = $authenticated ? adminOrders() : [];
     $models = $authenticated ? catalog(true) : [];
     if ($error !== '' && $authenticated) {
         $noticeTarget = match (input('action')) {
@@ -105,7 +124,7 @@ function admin(): void {
             'save-model' => input('new_model') === '1' || !in_array(input('slug'), array_column($models, 'slug'), true)
                 ? 'new-model' : 'model-'.input('slug'),
             'hide-model', 'restore-model', 'duplicate-model', 'revision' => 'catalog',
-            'deadline', 'order-note' => in_array(input('id'), array_column($orders, 'id'), true)
+            'deadline', 'order-note', 'status', 'order-phone', 'order-review', 'order-notify' => in_array(input('id'), array_column($orders, 'id'), true)
                 ? 'order-'.input('id') : 'orders',
             default => 'overview',
         };

@@ -78,10 +78,38 @@
     });
 
     const dirty = new Set();
-    document.querySelectorAll(".model-form, .internal-note, #site-settings form, #homepage form, #materials form, #requests-settings form").forEach((form) => {
+    document.querySelectorAll(".model-form, .internal-note, [data-order-review], [data-order-notify], .inquiry-phone form, #site-settings form, #homepage form, #materials form, #requests-settings form").forEach((form) => {
         form.addEventListener("change", () => dirty.add(form));
         form.addEventListener("input", () => dirty.add(form));
         form.addEventListener("submit", () => dirty.delete(form));
+    });
+    document.querySelectorAll("[data-order-notify]").forEach((form) => {
+        const card = form.closest(".inquiry");
+        const status = card.querySelector("[data-saved-status]");
+        const review = card.querySelector("[data-order-review]");
+        const send = form.querySelector('button[value="order-notify"]');
+        const reminder = form.querySelector("[data-save-reminder]");
+        const message = form.elements.customer_message;
+        const preview = form.querySelector("[data-preview-message]");
+        const updateMessage = () => {
+            const text = message.value.trim();
+            preview.textContent = text ? "\n\n" + text : "";
+        };
+        message.addEventListener("input", updateMessage);
+        updateMessage();
+        const checkDraft = () => {
+            const edited = review && (review.hasAttribute("data-unsaved") ||
+                Array.from(review.querySelectorAll('input[name="parameters[]"], textarea'))
+                    .some((field) => field.value !== field.defaultValue));
+            const unsaved = status.value !== status.dataset.savedStatus || Boolean(edited);
+            send.disabled = unsaved;
+            reminder.hidden = !unsaved;
+            if (review && !edited) dirty.delete(review);
+        };
+        status.addEventListener("change", checkDraft);
+        review?.addEventListener("input", checkDraft);
+        review?.addEventListener("change", checkDraft);
+        checkDraft();
     });
     window.addEventListener("beforeunload", (event) => {
         if (dirty.size) {
