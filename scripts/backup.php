@@ -8,7 +8,7 @@ $temporary=null;
 try {
     $storage=storageDir();
     if (!is_file($storage.'/orders.sqlite')) throw new RuntimeException('No existing SQLite database.');
-    $dir=$storage.'/backups';
+    $dir=$storage.DIRECTORY_SEPARATOR.'backups';
     if (!is_dir($dir) && !mkdir($dir,0700) && !is_dir($dir)) throw new RuntimeException('Cannot create backup directory.');
     if (is_link($dir) || realpath($dir)!==$dir || !chmod($dir,0700)) throw new RuntimeException('Backup directory must be private.');
     $lock=fopen($dir.'/.backup.lock','c');
