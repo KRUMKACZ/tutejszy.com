@@ -20,17 +20,32 @@
         if (!items.length) return;
         bar.hidden = false;
         const empty = list.querySelector("[data-empty]");
+        const historyToggle = bar.parentElement.querySelector(".history-toggle");
+        const previewSize = 5;
+        let expanded = false;
         const normalize = (value) => value.toLocaleLowerCase("pl").trim();
         const filter = () => {
+            const query = normalize(search.value);
             let count = 0;
             items.forEach((item) => {
-                const matches = normalize(item.dataset.searchText).includes(normalize(search.value)) &&
+                const matches = normalize(item.dataset.searchText).includes(query) &&
                     (!select.value || item.dataset.category === select.value);
-                item.hidden = !matches;
                 if (matches) count++;
+                item.hidden = !matches || (historyToggle !== null && !expanded && count > previewSize);
             });
             empty.hidden = count !== 0;
+            if (historyToggle) {
+                historyToggle.hidden = count <= previewSize;
+                if (historyToggle.hidden) return;
+                historyToggle.setAttribute("aria-expanded", String(expanded));
+                historyToggle.textContent = expanded ? "Pokaż mniej" : "Pokaż pozostałe (" + (count - previewSize) + ")";
+            }
         };
+        historyToggle?.addEventListener("click", () => {
+            expanded = !expanded;
+            filter();
+            if (!expanded) historyToggle.scrollIntoView({ block: "nearest" });
+        });
         search.addEventListener("input", filter);
         select.addEventListener("change", filter);
         filter();
@@ -48,60 +63,117 @@
         };
         select.addEventListener("change", update);
         input.addEventListener("change", update);
+
+        // Submit only the selected category, keeping edits when switching back.
+        const category = form.elements.category;
+        const groups = form.querySelectorAll("[data-belt-fields], [data-spec]");
+        const syncFields = () => {
+            groups.forEach((group) => {
+                group.hidden = (group.dataset.spec ?? "paski") !== category.value;
+                group.querySelectorAll("input").forEach((field) => { field.disabled = group.hidden; });
+            });
+        };
+        category.addEventListener("change", syncFields);
+        syncFields();
     });
 
-    // Keep belt-only inputs visible without JS; hide them for other categories when JS is available.
-    document.querySelectorAll(".model-form").forEach(form => {
-        const fields=form.querySelector("[data-belt-fields]");
-        const category=form.elements.category;
-        const update=()=>{ fields.hidden=category.value!=="paski"; };
-        category.addEventListener("change",update); update();
+    const dirty = new Set();
+    document.querySelectorAll(".model-form, .internal-note, #site-settings form, #homepage form, #materials form, #requests-settings form").forEach((form) => {
+        form.addEventListener("change", () => dirty.add(form));
+        form.addEventListener("input", () => dirty.add(form));
+        form.addEventListener("submit", () => dirty.delete(form));
     });
-    const dirty=new Set();
-    document.querySelectorAll(".model-form, #site-settings form, .internal-note").forEach(form=>{
-        form.addEventListener("change",()=>dirty.add(form));
-        form.addEventListener("input",()=>dirty.add(form));
-        form.addEventListener("submit",()=>dirty.delete(form));
+    window.addEventListener("beforeunload", (event) => {
+        if (dirty.size) {
+            event.preventDefault();
+            event.returnValue = "";
+        }
     });
-    window.addEventListener("beforeunload",event=>{
-        if (dirty.size) { event.preventDefault(); event.returnValue=""; }
-    });
-    const navigation = document.querySelector(".admin-nav");
-    if (navigation) {
-        const sync = () => {
-            const hash = location.hash === "#new-model" || location.hash.startsWith("#model-") ? "#catalog" : location.hash.startsWith("#order-") ? "#orders" : location.hash || "#overview";
-            navigation.querySelectorAll("a").forEach((link) => {
-                if (link.getAttribute("href") === hash) link.setAttribute("aria-current", "location");
-                else link.removeAttribute("aria-current");
-            });
-            if (location.hash === "#new-model" || location.hash.startsWith("#model-") || location.hash.startsWith("#order-")) {
-                const item = document.getElementById(location.hash.slice(1));
-                if (item) item.open = true;
-            }
+
+    const sidebar = document.querySelector(".admin-sidebar");
+    if (sidebar) {
+        const toggle = sidebar.querySelector(".menu-toggle");
+        const menu = document.getElementById("admin-menu");
+        const narrow = window.matchMedia("(max-width: 800px)");
+        const links = Array.from(menu.querySelectorAll(".admin-nav a"));
+        const sections = links.map((link) => document.getElementById(link.hash.slice(1)));
+        let current = menu.querySelector("[aria-current]");
+
+        const revealLink = () => {
+            const rect = current.getBoundingClientRect();
+            const bounds = menu.getBoundingClientRect();
+            if (rect.top < bounds.top) menu.scrollTop += rect.top - bounds.top;
+            if (rect.bottom > bounds.bottom) menu.scrollTop += rect.bottom - bounds.bottom;
         };
-        window.addEventListener("hashchange", sync);
+        const setMenu = (open) => {
+            toggle.hidden = !narrow.matches;
+            toggle.setAttribute("aria-expanded", String(open));
+            menu.hidden = narrow.matches && !open;
+            if (!menu.hidden) revealLink();
+        };
+        sidebar.classList.add("has-toggle");
+        setMenu(false);
+        narrow.addEventListener("change", () => setMenu(false));
+        toggle.addEventListener("click", () => setMenu(menu.hidden));
+        menu.addEventListener("click", (event) => {
+            if (narrow.matches && event.target.closest("a")) setMenu(false);
+        });
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && narrow.matches && !menu.hidden) {
+                setMenu(false);
+                toggle.focus();
+            }
+        });
+        const closeOutside = (event) => {
+            if (narrow.matches && !menu.hidden && !sidebar.contains(event.target)) setMenu(false);
+        };
+        document.addEventListener("click", closeOutside);
+        document.addEventListener("focusin", closeOutside);
+
+        const syncSection = () => {
+            const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+            const threshold = narrow.matches ? sidebar.getBoundingClientRect().bottom + 32 : 48;
+            let index = 0;
+            for (let i = 1; i < sections.length; i++) {
+                if (!atEnd && sections[i].getBoundingClientRect().top > threshold) break;
+                index = i;
+            }
+            if (current === links[index]) return;
+            current.removeAttribute("aria-current");
+            current = links[index];
+            current.setAttribute("aria-current", "location");
+            if (!menu.hidden) revealLink();
+        };
+        const openTarget = () => {
+            const target = document.getElementById(location.hash.slice(1));
+            if (target?.matches(".model-card, .new-model-card, .order-card")) target.open = true;
+            syncSection();
+        };
         document.querySelectorAll('a[href="#new-model"]').forEach((link) => {
             link.addEventListener("click", () => { document.getElementById("new-model").open = true; });
         });
-        sync();
+        window.addEventListener("hashchange", openTarget);
+        window.addEventListener("scroll", syncSection, { passive: true });
+        window.addEventListener("resize", syncSection);
+        window.addEventListener("pageshow", syncSection);
+        openTarget();
+    }
+
+    const calc = document.querySelector("[data-calculator]");
+    if (calc) {
+        const money = new Intl.NumberFormat("pl-PL", { style: "currency", currency: "PLN" });
+        const fields = Array.from(calc.querySelectorAll("input"));
+        const out = calc.querySelector("output");
+        const update = () => {
+            if (fields.some((field) => !field.validity.valid)) {
+                out.value = "Sprawdź kwoty.";
+                return;
+            }
+            const [skin, metal, other, hours, rate, markup] = fields.map((field) => Number(field.value));
+            const total = skin + metal + other + hours * rate;
+            out.value = "Koszt: " + money.format(total) + " · Proponowana cena: " + money.format(total * (1 + markup / 100));
+        };
+        calc.addEventListener("input", update);
+        update();
     }
 })();
-
-document.querySelectorAll('.model-form').forEach(form=>{
-    const sync=()=>form.querySelectorAll('[data-spec]').forEach(row=>row.hidden=row.dataset.spec!==form.elements.category.value);
-    form.elements.category.addEventListener('change',sync);
-    sync();
-});
-const calc=document.querySelector('[data-calculator]');
-if(calc){
-    const money=new Intl.NumberFormat('pl-PL',{style:'currency',currency:'PLN'});
-    const update=()=>{
-        const fields=[...calc.querySelectorAll('input')];
-        const out=calc.querySelector('output');
-        if(fields.some(i=>!i.validity.valid)){out.value='Sprawdź kwoty.';return;}
-        const [skin,metal,other,hours,rate,markup]=fields.map(i=>Number(i.value));
-        const total=skin+metal+other+hours*rate;
-        out.value='Koszt: '+money.format(total)+' · Proponowana cena: '+money.format(total*(1+markup/100));
-    };
-    calc.addEventListener('input',update);update();
-}

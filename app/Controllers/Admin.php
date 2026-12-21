@@ -1,5 +1,10 @@
 <?php
 declare(strict_types=1);
+function adminSaved(string $target, string $message): never {
+    $_SESSION['admin_flash'] = ['target' => $target, 'message' => $message];
+    redirect('/admin/#'.$target);
+}
+
 function admin(): void {
     session();
     $hash=env('TUTEJSZY_ADMIN_PASSWORD_HASH');
@@ -14,7 +19,8 @@ function admin(): void {
         render('product',$product['name'],['product'=>$product,'modelPreview'=>true],200,true); return;
     }
     $error='';
-    $flash = $_SESSION['admin_flash'] ?? '';
+    $flash = $_SESSION['admin_flash'] ?? [];
+    $noticeTarget = $flash['target'] ?? '';
     unset($_SESSION['admin_flash']);
     if ($_SERVER['REQUEST_METHOD']==='POST') {
         $action=input('action');
@@ -39,13 +45,11 @@ function admin(): void {
             $storageLock=studioLock();
             if (in_array($action,['homepage','material','deadline','revision','retire'],true)) {
                 try {
-                    $anchor=studioAction($action);
-                    $_SESSION['admin_flash']='Zapisano zmiany.';
-                    redirect('/admin/#'.$anchor);
+                    adminSaved(studioAction($action), 'Zapisano zmiany.');
                 } catch(InvalidArgumentException $exception) { $error=$exception->getMessage(); }
             }
             if ($action==='request-settings') {
-                try { saveRequestSettings(); $_SESSION['admin_flash']='Formularz zapytań: ustawienia zapisane.'; redirect('/admin/#requests-settings'); }
+                try { saveRequestSettings(); adminSaved('requests-settings', 'Formularz zapytań: ustawienia zapisane.'); }
                 catch (InvalidArgumentException $exception) { $error=$exception->getMessage(); }
             }
             if ($action==='maintenance') {
@@ -54,36 +58,35 @@ function admin(): void {
                     $error='Nieprawidłowy tryb strony.';
                 } else {
                     setMaintenance($mode==='1');
-                    $_SESSION['admin_flash']=$mode==='1'?'Tryb serwisowy został włączony.':'Tryb serwisowy został wyłączony.';
-                    redirect('/admin/#maintenance');
+                    adminSaved('maintenance', $mode === '1' ? 'Tryb serwisowy został włączony.' : 'Tryb serwisowy został wyłączony.');
                 }
             }
             if ($action==='save-model') {
-                try { saveModel(); $_SESSION['admin_flash']='Model został zapisany.'; redirect('/admin/#catalog'); }
+                try { saveModel(); adminSaved('catalog', 'Model został zapisany.'); }
                 catch (InvalidArgumentException $exception) { $error=$exception->getMessage(); }
             }
             if (in_array($action,['hide-model','restore-model','duplicate-model'],true)) {
                 try {
                     if ($action==='duplicate-model') {
-                        $target=duplicateModel(input('slug')); $_SESSION['admin_flash']='Model został skopiowany jako ukryty.'; redirect('/admin/#model-'.$target);
+                        $target=duplicateModel(input('slug')); adminSaved('model-'.$target, 'Model został skopiowany jako ukryty.');
                     }
                     changeModelVisibility(input('slug'),$action==='hide-model');
-                    $_SESSION['admin_flash']=$action==='hide-model'?'Model został ukryty w katalogu.':'Model został przywrócony.'; redirect('/admin/#catalog');
+                    adminSaved('catalog', $action==='hide-model'?'Model został ukryty w katalogu.':'Model został przywrócony.');
                 } catch (InvalidArgumentException $exception) { $error=$exception->getMessage(); }
             }
             if ($action==='site-settings') {
-                try { saveWorkshopSettings(); $_SESSION['admin_flash']='Ustawienia strony zapisane.'; redirect('/admin/#site-settings'); }
+                try { saveWorkshopSettings(); adminSaved('site-settings', 'Ustawienia strony zapisane.'); }
                 catch (InvalidArgumentException $exception) { $error=$exception->getMessage(); }
             }
             if ($action==='order-note') {
-                try { saveInternalNote(input('id'),input('internal_note')); $_SESSION['admin_flash']='Notatka wewnętrzna zapisana.'; redirect('/admin/#order-'.input('id')); }
+                try { saveInternalNote(input('id'),input('internal_note')); adminSaved('order-'.input('id'), 'Notatka wewnętrzna zapisana.'); }
                 catch (InvalidArgumentException $exception) { $error=$exception->getMessage(); }
             }
             if ($action==='status' && isset(statuses()[input('status')])) {
-                db()->prepare('UPDATE orders SET status=? WHERE id=?')->execute([input('status'),input('id')]); $_SESSION['admin_flash']='Status zapytania został zapisany.'; redirect('/admin/#orders');
+                db()->prepare('UPDATE orders SET status=? WHERE id=?')->execute([input('status'),input('id')]); adminSaved('orders', 'Status zapytania został zapisany.');
             }
             if ($action==='delete') {
-                db()->prepare('DELETE FROM orders WHERE id=?')->execute([input('id')]); $_SESSION['admin_flash']='Zapytanie zostało usunięte.'; redirect('/admin/#orders');
+                db()->prepare('DELETE FROM orders WHERE id=?')->execute([input('id')]); adminSaved('orders', 'Zapytanie zostało usunięte.');
             }
         }
     }
@@ -93,6 +96,20 @@ function admin(): void {
     $loginHistory=$authenticated ? loginHistory() : [];
     $orders=$authenticated ? db()->query("SELECT orders.*, COALESCE(deadlines.due,'') AS due, COALESCE(order_internal_notes.note,'') AS internal_note FROM orders LEFT JOIN deadlines ON orders.id=deadlines.order_id LEFT JOIN order_internal_notes ON orders.id=order_internal_notes.order_id ORDER BY created_at DESC LIMIT 200")->fetchAll(PDO::FETCH_ASSOC) : [];
     $models = $authenticated ? catalog(true) : [];
+    if ($error !== '' && $authenticated) {
+        $noticeTarget = match (input('action')) {
+            'request-settings' => 'requests-settings',
+            'material' => 'materials',
+            'retire' => 'media',
+            'homepage', 'maintenance', 'site-settings' => input('action'),
+            'save-model' => input('new_model') === '1' || !in_array(input('slug'), array_column($models, 'slug'), true)
+                ? 'new-model' : 'model-'.input('slug'),
+            'hide-model', 'restore-model', 'duplicate-model', 'revision' => 'catalog',
+            'deadline', 'order-note' => in_array(input('id'), array_column($orders, 'id'), true)
+                ? 'order-'.input('id') : 'orders',
+            default => 'overview',
+        };
+    }
     $counts = array_fill_keys(array_keys(statuses()), 0);
     $total = 0;
     if ($authenticated) {
@@ -102,5 +119,5 @@ function admin(): void {
             if (isset($counts[$row['status']])) $counts[$row['status']] = $quantity;
         }
     }
-    render('admin','Panel pracowni',compact('authenticated','orders','error','flash','models','counts','total','maintenance','requestSettings','loginHistory'),200,true);
+    render('admin','Panel pracowni',compact('authenticated','orders','error','flash','noticeTarget','models','counts','total','maintenance','requestSettings','loginHistory'),200,true);
 }

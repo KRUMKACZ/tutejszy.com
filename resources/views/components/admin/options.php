@@ -12,8 +12,11 @@
 </div>
 <?php foreach(FEATURES as $group=>$specs): ?>
 <div data-spec="<?= $group ?>"><h3><?= e(categories()[$group]) ?></h3><div class="form-grid">
-<?php foreach($specs as $key=>$caption): ?>
-<label><?= e($caption) ?><input name="spec_<?= $key ?>" value="<?= e($field('spec_'.$key,$model['features'][$key]??'')) ?>"></label>
+<?php foreach ($specs as $key => $caption):
+    $name = 'spec_'.$group.'_'.$key;
+    $value = $model['category'] === $group ? ($model['features'][$key] ?? '') : '';
+?>
+    <label><?= e($caption) ?><input name="<?= e($name) ?>" value="<?= e($field($name, $value)) ?>"></label>
 <?php endforeach; ?></div></div>
 <?php endforeach; ?>
 <h3>Skóry z pracowni</h3>

@@ -22,4 +22,7 @@ $_POST=['slug'=>'studio-check','revision'=>(string)studioHistory('studio-check')
 studioAction('revision');
 expectStudio(product('studio-check')!==null);
 changeModelVisibility('studio-check',true);
+$_POST = ['pricing'=>'quote', 'rank'=>'0', 'spec_portfele_dimensions'=>'12 x 9', 'spec_torby_dimensions'=>'40 x 30'];
+$wallet = studioOptions(['category'=>'portfele']);
+expectStudio($wallet['features']['dimensions'] === '12 x 9');
 echo "Studio checks passed\n";

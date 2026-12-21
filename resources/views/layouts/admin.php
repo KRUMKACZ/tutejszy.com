@@ -8,8 +8,8 @@
     <title><?= e($title) ?></title>
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="/assets/css/variables.css?v=3" />
-    <link rel="stylesheet" href="/assets/css/admin.css?v=6" />
-    <script src="/assets/js/admin.js?v=3" defer></script>
+    <link rel="stylesheet" href="/assets/css/admin.css?v=7" />
+    <script src="/assets/js/admin.js?v=4" defer></script>
 </head>
 <body class="admin-body <?= $authenticated ? 'admin-authenticated' : 'admin-guest' ?>">
     <a class="admin-skip" href="#main-content">Przejdź do treści</a>

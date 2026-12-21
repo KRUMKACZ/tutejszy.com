@@ -50,6 +50,14 @@ has($page,'test@example.invalid');
 has($page,'Widoczne modele');
 has($page,'data-filter-item');
 has($page,'Historia logowania');
+$expectedSections = ['overview','requests-settings','login-history','homepage','materials','media','costs','site-settings','diagnostics','maintenance','catalog','orders'];
+preg_match('~<nav class="admin-nav".*?</nav>~s', $page, $nav);
+preg_match_all('~href="#([^"]+)"~', $nav[0] ?? '', $links);
+preg_match_all('~<section id="([^"]+)" class="admin-section"~', $page, $sections);
+if ($links[1] !== $expectedSections || $sections[1] !== $links[1]) {
+    throw new RuntimeException('Admin sections and menu must follow the same order');
+}
+foreach ($expectedSections as $section) has($page, 'id="'.$section.'-title"');
 foreach(['data-category="success"','data-category="invalid"','data-category="csrf"','127.0.0.1','Chrome · Android · Telefon (szac.)'] as $needle) has($page,$needle);
 if(str_contains($page,'203.0.113.5')) throw new RuntimeException('Untrusted forwarded IP was logged');
 
@@ -59,6 +67,17 @@ req('/admin/',303,['csrf'=>$csrf,'action'=>'status','id'=>$id,'status'=>'ready']
 $updated=req('/admin/',200);
 has($updated,'value="ready" selected');
 has($updated,'Status zapytania został zapisany.');
+req('/admin/',303,['action'=>'material','csrf'=>$csrf,'label'=>'Brąz','hex'=>'#99603a','active'=>'1']);
+$materialPage = req('/admin/',200);
+if (substr_count($materialPage, 'Zapisano zmiany.') !== 1 ||
+    !preg_match('~<section id="materials"[^>]*>(.*?)</section>~s', $materialPage, $section) ||
+    !str_contains($section[1], 'Zapisano zmiany.')) {
+    throw new RuntimeException('Expected one success message in the materials section');
+}
+$invalidHome = req('/admin/',200,['action'=>'homepage','csrf'=>$csrf,'headline'=>'Test <title>','movie'=>'invalid']);
+has($invalidHome, 'value="Test &lt;title&gt;"');
+has($invalidHome, 'Podaj ścieżkę /assets/video/nazwa.mp4.');
+if (str_contains($invalidHome, 'Zapisano zmiany.')) throw new RuntimeException('Stale admin notice');
 req('/admin/',303,['csrf'=>$csrf,'action'=>'save-model','slug'=>'test-model','model_name'=>'Test model','category'=>'paski','description'=>'Test only','image'=>'/assets/images/gallery/7.webp','price'=>'100']);
 has(req('/produkt/test-model/',200),'Test model');
 has(req('/produkt/test-model/',200),'Koniakowy');

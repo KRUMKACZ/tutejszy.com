@@ -60,7 +60,9 @@ function studioOptions(array $p): array {
     $p['rank']=(int)$rank;
     $p['features']=[];
     foreach(FEATURES[$p['category']]??[] as $key=>$label) {
-        $v=studioText('spec_'.$key);
+        // Distinguish shared fields even without JS. Older forms use unqualified names.
+        $name = 'spec_'.$p['category'].'_'.$key;
+        $v = studioText(isset($_POST[$name]) ? $name : 'spec_'.$key);
         if ($v!=='') $p['features'][$key]=$v;
     }
     $ids=$_POST['materials']??[];

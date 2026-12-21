@@ -1,6 +1,7 @@
 <?php
 $isNew=$model['slug']==='';
-$failed=$error!=='' && input('action')==='save-model' && ($isNew ? (input('new_model')==='1' || !in_array(input('slug'),array_column($models,'slug'),true)) : (input('new_model')!=='1' && input('slug')===$model['slug']));
+$modelTarget = $isNew ? 'new-model' : 'model-'.$model['slug'];
+$failed = $error !== '' && $noticeTarget === $modelTarget;
 $field=static fn(string $name,string $fallback): string=>$failed?input($name):$fallback;
 $photoOptions=array_unique(array_merge(modelImages($model),archiveImages()));
 $extraImages=array_values(array_diff(modelImages($model),[$model['image']]));
@@ -9,8 +10,9 @@ $standardSelection=$failed?(is_array($_POST['leather_standard']??null)?$_POST['l
 $customLines=[];
 foreach(array_diff_key($storedColors,defaultLeatherColors()) as $color) $customLines[]=$color['label'].' | '.$color['hex'];
 $customText=$failed?input('leather_custom'):implode("\n",$customLines);
+if ($noticeTarget === $modelTarget) require ROOT.'/resources/views/components/admin/notice.php';
 ?>
-<form method="post" action="/admin/" enctype="multipart/form-data" class="admin-form model-form">
+<form method="post" action="/admin/#<?= e($modelTarget) ?>" enctype="multipart/form-data" class="admin-form model-form">
     <input type="hidden" name="csrf" value="<?= e(csrf()) ?>" />
     <input type="hidden" name="model_details" value="1" /><input type="hidden" name="new_model" value="<?= $isNew?'1':'0' ?>" />
     <div class="form-grid">
@@ -61,7 +63,7 @@ $customText=$failed?input('leather_custom'):implode("\n",$customLines);
 <?php foreach($versions as $version): $old=json_decode($version['payload'],true); ?>
 <details class="version"><summary><?= e($version['stamp']) ?> · <?= e($old['name']) ?> · <?= e(modelPrice($old)) ?> · <?= empty($old['hidden'])?'Widoczny':'Ukryty' ?></summary>
 <pre><?= e(json_encode($old,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)) ?></pre>
-<form method="post"><input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><input type="hidden" name="slug" value="<?= e($model['slug']) ?>"><input type="hidden" name="revision" value="<?= e($version['id']) ?>"><button class="admin-button secondary" name="action" value="revision">Przywróć wraz z widocznością</button></form>
+<form method="post" action="/admin/#catalog"><input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><input type="hidden" name="slug" value="<?= e($model['slug']) ?>"><input type="hidden" name="revision" value="<?= e($version['id']) ?>"><button class="admin-button secondary" name="action" value="revision">Przywróć wraz z widocznością</button></form>
 </details>
 <?php endforeach; ?></details>
 <?php endif; ?>
