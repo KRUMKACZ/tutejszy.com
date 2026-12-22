@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 2026.12.22 · Dziennik
+- Pięć kategorii, dziesięć polskich szkiców z ilustracjami, edytor blokowy, planowanie, podgląd, kopie robocze i historia wersji.
+- Powiązania z katalogiem, sekcja na stronie głównej, statystyki odsłon, przekierowania, mapa strony i dane Article.
+- Wspólny porządek panelu i menu. Zapytania i katalog zaraz po przeglądzie, historia logowania na końcu.
+
 ## 2026.12.20.1
 - Przywrócono oryginalną fotografię header.webp na stronie głównej, ekranie logowania i stronie serwisowej.
 - 12 lokalnych ilustracji WebP i po trzy modele demonstracyjne w każdej kategorii. Dodano parametry portfeli i akcesoriów.

@@ -20,4 +20,5 @@
             <?php elseif(empty($modelPreview)): ?><p>Model jest chwilowo niedostępny.</p><?php endif; ?>
         </div>
     </div>
+<?php journalStrip($product['slug']); ?>
 </main>

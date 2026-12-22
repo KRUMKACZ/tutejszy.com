@@ -1,5 +1,6 @@
 <?php
 $icons = [
+    'journal' => 'M3 4h7l2 2 2-2h7v16h-7l-2 2-2-2H3z M12 6v16',
     'overview' => 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
     'requests-settings' => 'M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2z M3 6l9 7 9-7',
     'login-history' => 'M3 11a9 9 0 1 1 2.5 7 M3 5v6h6 M12 7v5l3 2',

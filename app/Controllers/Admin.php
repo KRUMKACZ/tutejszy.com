@@ -18,6 +18,12 @@ function admin(): void {
         header('Cache-Control: no-store');
         render('product',$product['name'],['product'=>$product,'modelPreview'=>true],200,true); return;
     }
+    if ($authenticated && ($_GET['preview']??'')==='journal' && $_SERVER['REQUEST_METHOD']==='GET') {
+        $entry=jPosts(true)[(int)($_GET['id']??0)]??null;
+        if (!$entry) { render('message','Brak wpisu',['message'=>'Nie znaleziono wpisu.'],404,true); return; }
+        header('Cache-Control: no-store');
+        render('article',$entry['title'],['entry'=>$entry,'preview'=>true],200,true); return;
+    }
     $error='';
     $flash = $_SESSION['admin_flash'] ?? [];
     $noticeTarget = $flash['target'] ?? '';
@@ -43,6 +49,7 @@ function admin(): void {
         } elseif ($authenticated) {
             if ($action==='logout') { logLogin('logout'); $_SESSION=[]; session_destroy(); redirect('/admin/'); }
             $storageLock=studioLock();
+            if (str_starts_with($action,'journal-')) jAdmin($action);
             if (in_array($action,['homepage','material','deadline','revision','retire'],true)) {
                 try {
                     adminSaved(studioAction($action), 'Zapisano zmiany.');

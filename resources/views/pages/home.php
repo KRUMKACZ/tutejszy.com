@@ -60,4 +60,5 @@ usort($chosen,static fn($a,$b)=>($a['rank']??100)<=>($b['rank']??100));
             </section>
 
 <?php endif; ?>
+<?php if(siteSetting('journal_home','1')==='1') journalStrip(); ?>
 </main>

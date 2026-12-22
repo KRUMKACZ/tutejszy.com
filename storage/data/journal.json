@@ -1,0 +1,432 @@
+[
+  {
+    "category": "pielegnacja-skory",
+    "title": "Jak dbać o skórę naturalną?",
+    "slug": "jak-dbac-o-skore-naturalna",
+    "alt": "Szczotka i miękka ściereczka na torbie",
+    "excerpt": "Zanim otworzysz puszkę balsamu, przyjrzyj się powierzchni torby. To wykończenie skóry decyduje o tym, jak ją czyścić.",
+    "cover": "/assets/images/journal/0.webp",
+    "products": [
+      "classic-001"
+    ],
+    "related": [],
+    "state": "draft",
+    "date": 0,
+    "featured": true,
+    "home": false,
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Zacznij na sucho",
+        "files": []
+      },
+      {
+        "type": "text",
+        "text": "Opróżnij torbę i usuń kurz z przeszyć miękką szczotką. Gładkie lico przetrzyj czystą bawełnianą ściereczką. Do zamszu i nubuku wybierz szczotkę przeznaczoną do skóry z włosem. Krem do gładkiego lica może skleić włókna i zostawić ciemny ślad.",
+        "files": []
+      },
+      {
+        "type": "h2",
+        "text": "Kiedy sięgnąć po preparat?",
+        "files": []
+      },
+      {
+        "type": "text",
+        "text": "Jeżeli producent dopuszcza odżywianie danego wykończenia, nałóż niewielką ilość środka na ściereczkę. Rozprowadź cienką warstwę zgodnie z instrukcją. Zanim schowasz torbę, pozwól jej wyschnąć z dala od grzejnika. Do przechowywania wybierz przewiewny worek.",
+        "files": []
+      },
+      {
+        "type": "tip",
+        "text": "Próbę wykonaj pod klapką. Oceniaj zmianę koloru dopiero po całkowitym wyschnięciu skóry.",
+        "files": []
+      }
+    ]
+  },
+  {
+    "category": "poradnik",
+    "title": "Jak prawidłowo dobrać długość paska?",
+    "slug": "jak-dobrac-dlugosc-paska",
+    "alt": "Miarka i pasek z metalową klamrą",
+    "excerpt": "Najlepszy wzór masz prawdopodobnie w szafie. Wystarczy pasek, który wygodnie nosisz z ulubionymi spodniami.",
+    "cover": "/assets/images/journal/1.webp",
+    "products": [
+      "denim-001"
+    ],
+    "related": [],
+    "state": "draft",
+    "date": 0,
+    "featured": false,
+    "home": false,
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Od którego miejsca mierzyć?",
+        "files": []
+      },
+      {
+        "type": "text",
+        "text": "Rozłóż pasek płasko, bez naciągania. Przyłóż początek miarki do miejsca, w którym trzpień opiera się na ramce zapiętej klamry. Zmierz odległość do otworu, którego najczęściej używasz. W nowym pasku ten wymiar powinien przypadać na środkową dziurkę.",
+        "files": []
+      },
+      {
+        "type": "h2",
+        "text": "Gdy nie masz paska pod ręką",
+        "files": []
+      },
+      {
+        "type": "text",
+        "text": "Załóż spodnie i przeprowadź centymetr krawiecki przez szlufki. Stań swobodnie. Miarka powinna przylegać tak jak zapięty pasek. Zapisz wynik w centymetrach i sprawdź szerokość najwęższej szlufki.",
+        "files": []
+      },
+      {
+        "type": "tip",
+        "text": "Jeśli wynik to 93 cm, podaj dokładnie 93 cm w uwagach. Nie doliczaj zapasu na końcówkę.",
+        "files": []
+      }
+    ]
+  },
+  {
+    "category": "materialy",
+    "title": "Patyna. Co zmienia się z czasem?",
+    "slug": "patyna-na-skorze",
+    "alt": "Brązowy portfel z widoczną patyną",
+    "excerpt": "Wystarczy porównać wierzch portfela ze skórą pod kartami. Po kilku sezonach te dwie powierzchnie potrafią mieć zupełnie inne odcienie.",
+    "cover": "/assets/images/journal/2.webp",
+    "products": [
+      "bifold-001"
+    ],
+    "related": [],
+    "state": "draft",
+    "date": 0,
+    "featured": false,
+    "home": false,
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Mapa codziennych gestów",
+        "files": []
+      },
+      {
+        "type": "text",
+        "text": "Najpierw wygładzają się narożniki i miejsca, w których chwytamy portfel palcami. Światło, tarcie i kontakt z dłońmi stopniowo zmieniają połysk i kolor. Na jasnej skórze z niewielką ilością pigmentu efekt zwykle widać szybciej niż na kryjącym wykończeniu.",
+        "files": []
+      },
+      {
+        "type": "h2",
+        "text": "Co warto obejrzeć z bliska?",
+        "files": []
+      },
+      {
+        "type": "text",
+        "text": "Równy połysk przy krawędzi to zwykle ślad użytkowania. Pęknięcie na zgięciu, łuszcząca się powłoka lub przerwana nić wymagają osobnej oceny. Nakładanie kolejnych warstw kremu nie naprawi uszkodzonego szwu.",
+        "files": []
+      },
+      {
+        "type": "tip",
+        "text": "Zrób zdjęcie nowego wyrobu w świetle dziennym. Po roku sfotografuj go w tym samym miejscu.",
+        "files": []
+      }
+    ]
+  },
+  {
+    "category": "materialy",
+    "title": "Skóra garbowana roślinnie od strony warsztatu",
+    "slug": "skora-garbowana-roslinnie",
+    "alt": "Rolki jasnej i ciemnej skóry",
+    "excerpt": "Dwa kawałki skóry garbowanej roślinnie mogą różnić się sprężystością, kolorem i tym, jak przyjmują tłoczenie.",
+    "cover": "/assets/images/journal/3.webp",
+    "products": [
+      "natural-003"
+    ],
+    "related": [],
+    "state": "draft",
+    "date": 0,
+    "featured": false,
+    "home": false,
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Co oznacza nazwa?",
+        "files": []
+      },
+      {
+        "type": "text",
+        "text": "W garbowaniu wykorzystuje się garbniki pochodzące z roślin, między innymi z kory i drewna. O właściwościach gotowego materiału współdecydują też natłuszczenie, grubość oraz sposób wykończenia lica. Dlatego sama nazwa metody nie wystarcza do wyboru skóry na pasek.",
+        "files": []
+      },
+      {
+        "type": "h2",
+        "text": "Próba na ścinku",
+        "files": []
+      },
+      {
+        "type": "text",
+        "text": "Przed krojeniem warto zgiąć próbkę, obejrzeć przekrój i sprawdzić, czy krawędź daje się wygładzić. Przy personalizacji przydaje się próbne tłoczenie na fragmencie z tej samej partii.",
+        "files": []
+      },
+      {
+        "type": "tip",
+        "text": "Naturalny kolor i roślinna metoda garbowania to dwie różne cechy. Taką skórę można również barwić.",
+        "files": []
+      }
+    ]
+  },
+  {
+    "category": "warsztat",
+    "title": "Szycie ręczne i maszynowe. Jak rozpoznać różnicę?",
+    "slug": "szycie-reczne-i-maszynowe",
+    "alt": "Detal szwu i igła kaletnicza",
+    "excerpt": "Najwięcej o wykonaniu torby mówi często krótki odcinek szwu wokół uchwytu. Właśnie tam zbiegają się warstwy skóry i zmienia się kierunek szycia.",
+    "cover": "/assets/images/journal/4.webp",
+    "products": [
+      "listonoszka-002"
+    ],
+    "related": [],
+    "state": "draft",
+    "date": 0,
+    "featured": false,
+    "home": false,
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Dwie igły i jedna nić",
+        "files": []
+      },
+      {
+        "type": "text",
+        "text": "W ręcznym ściegu siodłowym przez każdy przygotowany otwór przechodzą końce tej samej nici. Rzemieślnik może osobno skorygować napięcie każdego ściegu. W typowej maszynie stębnowej nić górna łączy się z nicią ze szpulki wewnątrz materiału.",
+        "files": []
+      },
+      {
+        "type": "h2",
+        "text": "Jak ocenić szew?",
+        "files": []
+      },
+      {
+        "type": "text",
+        "text": "Obejrzyj obie strony. Zwróć uwagę na odległość od krawędzi, równe napięcie oraz zakończenia. Mocno ściągnięta nić może marszczyć cienką skórę, a zbyt luźną łatwo zahaczyć.",
+        "files": []
+      },
+      {
+        "type": "tip",
+        "text": "Sam skos ściegu nie przesądza o technice. Jeśli zależy Ci na szyciu ręcznym, zapytaj o wykonanie konkretnego elementu.",
+        "files": []
+      }
+    ]
+  },
+  {
+    "category": "pielegnacja-skory",
+    "title": "Co zrobić, gdy skórzana torba przemoknie?",
+    "slug": "przemoczona-torba",
+    "alt": "Krople deszczu na torbie",
+    "excerpt": "Po powrocie z deszczu najważniejsze są dwie rzeczy. Trzeba usunąć nadmiar wody i pomóc torbie zachować kształt.",
+    "cover": "/assets/images/journal/5.webp",
+    "products": [
+      "shopper-003"
+    ],
+    "related": [],
+    "state": "draft",
+    "date": 0,
+    "featured": false,
+    "home": false,
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Pierwsze minuty",
+        "files": []
+      },
+      {
+        "type": "text",
+        "text": "Wyjmij zawartość, rozepnij kieszenie i delikatnie przykładaj chłonną tkaninę do mokrych miejsc. Unikaj tarcia. Jeśli torba straciła formę, luźno wypełnij ją białym papierem bez nadruku. Wymieniaj papier, gdy nasiąknie.",
+        "files": []
+      },
+      {
+        "type": "h2",
+        "text": "Suszenie bez pośpiechu",
+        "files": []
+      },
+      {
+        "type": "text",
+        "text": "Ustaw torbę w przewiewnym miejscu w temperaturze pokojowej. Nie wieszaj ciężkiej, mokrej torby za uszy. Gdy wyschnie również podszewka, obejrzyj szwy i sprawdź, czy pozostały zacieki. Przy uporczywych plamach skonsultuj czyszczenie z kaletnikiem.",
+        "files": []
+      },
+      {
+        "type": "warning",
+        "text": "Suszarka, kaloryfer i intensywne słońce mogą przyspieszyć odkształcenie skóry.",
+        "files": []
+      }
+    ]
+  },
+  {
+    "category": "materialy",
+    "title": "Dlaczego grubość skóry ma znaczenie?",
+    "slug": "grubosc-skory",
+    "alt": "Warstwy skóry o różnej grubości",
+    "excerpt": "Pół milimetra wydaje się drobiazgiem. W portfelu z kilkoma kieszeniami ta różnica powtarza się na każdej warstwie.",
+    "cover": "/assets/images/journal/6.webp",
+    "products": [
+      "karty-002"
+    ],
+    "related": [],
+    "state": "draft",
+    "date": 0,
+    "featured": false,
+    "home": false,
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Policz warstwy",
+        "files": []
+      },
+      {
+        "type": "text",
+        "text": "Cztery kawałki po 1,5 mm dają razem 6 mm jeszcze przed włożeniem kart. Przy grubości 1 mm ten sam układ zajmuje 4 mm. Dlatego w miejscach łączenia można miejscowo ścienić materiał, zachowując pełną grubość na pozostałej powierzchni.",
+        "files": []
+      },
+      {
+        "type": "h2",
+        "text": "Inny materiał na uchwyt",
+        "files": []
+      },
+      {
+        "type": "text",
+        "text": "W uchwycie torby liczą się także kierunek rozciągania i sprężystość. Dwie próbki o identycznym przekroju mogą zupełnie inaczej pracować pod obciążeniem. To jeden z powodów, dla których paleta kolorów zależy od modelu.",
+        "files": []
+      },
+      {
+        "type": "tip",
+        "text": "Wybierając etui, podaj liczbę kart, które naprawdę nosisz. Pozwala to dobrać konstrukcję kieszeni.",
+        "files": []
+      }
+    ]
+  },
+  {
+    "category": "historie",
+    "title": "Od pasa skóry do gotowego paska",
+    "slug": "jak-powstaje-pasek",
+    "alt": "Ręczne wykańczanie krawędzi paska",
+    "excerpt": "Praca nad paskiem zaczyna się od rozłożenia skóry na stole. Najdłużej potrafi zająć znalezienie odpowiedniego miejsca na jeden prosty pas.",
+    "cover": "/assets/images/journal/7.webp",
+    "products": [
+      "natural-003"
+    ],
+    "related": [],
+    "state": "draft",
+    "date": 0,
+    "featured": false,
+    "home": false,
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Linia cięcia",
+        "files": []
+      },
+      {
+        "type": "text",
+        "text": "Na długim odcinku ważna jest równa grubość i niewielka rozciągliwość. Po wycięciu pasa przychodzi czas na przymiarkę klamry. Dopiero z nią można dokładnie wyznaczyć położenie środkowego otworu i długość końcówki.",
+        "files": []
+      },
+      {
+        "type": "h2",
+        "text": "Krawędź pod palcami",
+        "files": []
+      },
+      {
+        "type": "text",
+        "text": "Po zaokrągleniu brzegów kolejne przejścia gładzikiem stopniowo porządkują włókna. Na koniec pasek przechodzi przez szlufkę. Ten prosty ruch pozwala wyczuć nierówności i sprawdzić, czy końcówka przesuwa się płynnie.",
+        "files": []
+      },
+      {
+        "type": "tip",
+        "text": "Przy zamówieniu warto przesłać szerokość szlufek i wymiar od trzpienia klamry do używanego otworu.",
+        "files": []
+      }
+    ]
+  },
+  {
+    "category": "poradnik",
+    "title": "Mosiądz czy stal nierdzewna?",
+    "slug": "mosiadz-czy-stal",
+    "alt": "Klamry w dwóch odcieniach metalu",
+    "excerpt": "Klamrę oglądamy zwykle od przodu. Przy wyborze paska warto ją odwrócić i przyjrzeć się również mocowaniu.",
+    "cover": "/assets/images/journal/8.webp",
+    "products": [
+      "elegant-002"
+    ],
+    "related": [],
+    "state": "draft",
+    "date": 0,
+    "featured": false,
+    "home": false,
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Kolor z czasem",
+        "files": []
+      },
+      {
+        "type": "text",
+        "text": "Niepowlekany mosiądz może z czasem ciemnieć i nabierać patyny. Stal nierdzewna zwykle dłużej zachowuje chłodny odcień. W obu przypadkach o wyglądzie decyduje też powierzchnia. Na satynowym wykończeniu drobne ślady bywają mniej widoczne niż na lustrzanym.",
+        "files": []
+      },
+      {
+        "type": "h2",
+        "text": "Sprawdź dopasowanie",
+        "files": []
+      },
+      {
+        "type": "text",
+        "text": "Zmierz światło klamry, czyli wewnętrzną szerokość w miejscu mocowania paska. Zwróć uwagę na grubość skóry przy zagięciu i swobodę ruchu trzpienia.",
+        "files": []
+      },
+      {
+        "type": "tip",
+        "text": "Złoty kolor nie gwarantuje litego mosiądzu. Przed polerowaniem sprawdź, czy okucie ma powłokę.",
+        "files": []
+      }
+    ]
+  },
+  {
+    "category": "pielegnacja-skory",
+    "title": "Pięć błędów w pielęgnacji skóry",
+    "slug": "bledy-w-pielegnacji-skory",
+    "alt": "Szczotka i puszki preparatów do skóry",
+    "excerpt": "Gdy na skórze pojawia się plama, łatwo sięgnąć po kilka preparatów naraz. Po takiej próbie trudno ustalić, który z nich zmienił kolor.",
+    "cover": "/assets/images/journal/9.webp",
+    "products": [
+      "zip-003"
+    ],
+    "related": [],
+    "state": "draft",
+    "date": 0,
+    "featured": false,
+    "home": false,
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Co najczęściej szkodzi?",
+        "files": []
+      },
+      {
+        "type": "ordered",
+        "text": "Używanie kremu do skóry gładkiej na zamszu.\nCzyszczenie alkoholem bez sprawdzenia rodzaju powłoki.\nNakładanie grubej warstwy wosku na zakurzone lico.\nSuszenie mokrego wyrobu na grzejniku.\nZamykanie wilgotnej torby w szczelnym worku.",
+        "files": []
+      },
+      {
+        "type": "h2",
+        "text": "Prostsza rutyna",
+        "files": []
+      },
+      {
+        "type": "text",
+        "text": "Najpierw usuń luźny kurz. Sprawdź instrukcję pielęgnacji konkretnego materiału. Jeśli potrzebny jest preparat, wypróbuj go w mało widocznym miejscu i oceń efekt po wyschnięciu.",
+        "files": []
+      },
+      {
+        "type": "warning",
+        "text": "Gdy na ściereczce zostaje kolor lica, przerwij czyszczenie i skonsultuj się z pracownią.",
+        "files": []
+      }
+    ]
+  }
+]

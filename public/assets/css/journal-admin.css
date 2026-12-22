@@ -1,0 +1,22 @@
+#journal .j-row{display:flex;align-items:center;gap:12px;padding:14px;background:white;border:1px solid var(--admin-line);border-radius:10px;margin-top:10px;flex-wrap:wrap}
+.j-row img{width:72px;height:60px;object-fit:cover;border-radius:6px}
+.j-row div{flex:1 1 260px;overflow-wrap:anywhere}
+.j-row small{display:block;color:var(--admin-muted)}
+#j-dialog{width:min(920px,96vw);max-height:92dvh;border:0;border-radius:14px;padding:0;color:var(--admin-ink)}
+#j-dialog::backdrop{background:#121c16aa}
+#j-form{padding:0 clamp(12px,3vw,30px) 25px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+#j-form label,#j-form select{min-width:0;max-width:100%}
+#j-form select[multiple]{height:150px}
+#j-form .j-actions,.j-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#j-form .j-actions{position:sticky;top:0;background:white;z-index:2;padding:12px 0;border-bottom:1px solid #ddd}
+#j-message{flex:1 1 150px;color:#784627;font-size:.86rem}
+#j-form details,.j-block{border:1px solid var(--admin-line);border-radius:10px;padding:14px}
+#j-form summary{font-weight:600}
+#j-form details[open] summary{margin-bottom:14px}
+.j-block{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:12px;background:#f6f6f1}
+.j-tools strong{margin-right:auto}
+.j-tools button,#j-history button{border:1px solid #cbd4c8;border-radius:6px;background:white;min-height:36px;padding:6px 12px;color:#364c3d}
+#j-history{display:grid;gap:6px}
+#j-cover,.j-block img{max-width:145px;height:85px;object-fit:cover;border-radius:5px}
+#j-form .j-large{font:1.4rem Georgia,serif}
+body:has(#j-dialog[open]){overflow:hidden}
