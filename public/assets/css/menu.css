@@ -19,8 +19,56 @@
     transition: background 0.6s ease;
 }
 
-.nav {
-    display: block;
+.navigation-fixed-top .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.nav-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    color: var(--color-brand);
+    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    transition: opacity .22s ease, transform .22s ease, color .4s ease;
+}
+
+.nav-brand:hover { color: var(--color-brand); }
+.navigation-transparent .nav-brand { color: var(--color-nav-scrolled); }
+.nav-brand:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+.nav-brand-mark {
+    width: 32px;
+    height: 32px;
+    background: currentColor;
+    -webkit-mask: url("../images/tutejszy-logo-v2-40.png") center / contain no-repeat;
+    mask: url("../images/tutejszy-logo-v2-40.png") center / contain no-repeat;
+}
+
+/* Reserve the space so the links stay still as the brand appears. */
+.home-page .navigation-fixed-top:not(.navigation-transparent) .nav-brand {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-4px);
+}
+
+@media (min-width: 992px) and (max-width: 1150px) {
+    .navigation-fixed-top .navbar { font-size: .875rem; gap: 16px; }
+}
+
+@media (max-width: 991px) {
+    .nav-brand { gap: 8px; font-size: .875rem; letter-spacing: .1em; }
+    .nav-brand-mark { width: 26px; height: 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-brand { transition: none; }
 }
 
 .navbar {

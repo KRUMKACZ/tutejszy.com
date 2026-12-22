@@ -94,7 +94,7 @@
 @media (max-width: 991px) {
     :root { --nav-height: 64px; }
     html { scroll-padding-top: 70px; }
-    .navigation-fixed-top .nav { display: flex; flex-direction: column; align-items: flex-end; }
+    .navigation-fixed-top .nav { flex-wrap: wrap; }
     .menu-toggle { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin: 10px 0; padding: 0 15px; border: 1px solid currentColor; border-radius: 3px; background: transparent; color: var(--color-brand); }
     .navigation-transparent .menu-toggle { color: var(--color-nav-scrolled); }
     .navigation-fixed-top .navbar { display: none; height: auto; width: 100%; flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 0; padding-bottom: 12px; max-height: calc(100vh - var(--nav-height)); max-height: calc(100dvh - var(--nav-height)); overflow-y: auto; overscroll-behavior: contain; }

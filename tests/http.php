@@ -16,8 +16,13 @@ function req(string $path,int $expected,array $post=[]): string {
 }
 function has(string $body,string $needle): void { if(!str_contains($body,$needle)) throw new RuntimeException('Missing: '.$needle); }
 function token(string $body): string { if(!preg_match('/name="csrf" value="([a-f0-9]{64})"/',$body,$m)) throw new RuntimeException('Missing CSRF'); return $m[1]; }
-has(req('/',200),'TUTEJSZY');
+$home=req('/',200);
+has($home,'TUTEJSZY');
+has($home,'class="home-page');
+has($home,'class="nav-brand" href="/"');
 $contact=req('/kontakt/',200);
+has($contact,'class="inner-page');
+has($contact,'class="nav-brand" href="/"');
 has($contact,'<h1>Kontakt</h1>');
 has($contact,'14-200 Iława');
 has($contact,'Przed wizytą');
