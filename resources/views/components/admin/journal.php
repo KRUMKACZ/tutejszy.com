@@ -4,23 +4,36 @@ $rubrics=jCategories();
 $journalData=['posts'=>$entries,'images'=>jImages(),'products'=>array_column($models,'name','slug'),'types'=>J_TYPES,'csrf'=>csrf()];
 ?>
 <script type="application/json" id="journal-data"><?= json_encode($journalData,JSON_HEX_TAG|JSON_HEX_AMP|JSON_THROW_ON_ERROR) ?></script>
-<div class="filter-bar">
+<div class="filter-bar j-filters">
 <button class="admin-button primary" type="button" id="j-new">+ Nowy wpis</button>
 <label>Szukaj<input type="search" id="j-search" placeholder="Tytuł wpisu"></label>
 <label>Status<select id="j-state"><option value="">Wszystkie</option><?php foreach(J_STATES as $v=>$label): ?><option value="<?= e($v) ?>"><?= e($label) ?></option><?php endforeach; ?></select></label>
 <label>Kategoria<select id="j-cat"><option value="">Wszystkie</option><?php foreach($rubrics as $v=>$label): ?><option value="<?= e($v) ?>"><?= e($label) ?></option><?php endforeach; ?></select></label>
 </div>
-<details class="maintenance-setting"><summary>Kategorie i strona główna</summary>
+<details class="maintenance-setting admin-form"><summary>Kategorie i strona główna</summary>
 <form class="filter-bar admin-form" id="j-rubric"><label>Kategoria<select name="category"><option value="">+ Nowa kategoria</option><?php foreach($rubrics as $key=>$name): ?><option value="<?= e($key) ?>"><?= e($name) ?></option><?php endforeach; ?></select></label><label>Nazwa<input name="label" required></label><button class="admin-button secondary">Zapisz kategorię</button></form>
-<label><input id="j-home" type="checkbox" <?= siteSetting('journal_home','1')==='1'?'checked':'' ?>> Pokaż trzy wpisy na stronie głównej</label>
+<label class="inline-check"><input id="j-home" type="checkbox" <?= siteSetting('journal_home','1')==='1'?'checked':'' ?>> Pokaż trzy wpisy na stronie głównej</label>
 </details>
 <p id="j-status" role="status"></p>
 <?php foreach($entries as $jp): ?>
 <div class="j-row" data-id="<?= $jp['id'] ?>">
 <img src="<?= e($jp['cover']) ?>" loading="lazy" alt="">
-<div><strong><?= e($jp['title']) ?></strong><small><?= e($rubrics[$jp['category']]) ?> · <?= e(J_STATES[$jp['state']]) ?> <?= $jp['date']?jDate($jp['date'],'d.m.Y H:i'):'' ?> · Odsłony: <?= $jp['views'] ?></small></div>
-<a target="_blank" rel="noopener" href="/admin/?preview=journal&amp;id=<?= $jp['id'] ?>">Podgląd</a>
-<button class="admin-button secondary" data-copy>Kopiuj</button><button class="admin-button primary" data-edit>Edytuj</button>
+<div>
+    <strong><?= e($jp['title']) ?></strong>
+    <small class="j-meta">
+        <span><?= e($rubrics[$jp['category']]) ?></span>
+        <span class="status-badge" data-state="<?= e($jp['state']) ?>"><?= e(J_STATES[$jp['state']]) ?></span>
+        <span>
+            <?php if ($jp['date']): ?><time datetime="<?= jDate($jp['date'],'c') ?>"><?= jDate($jp['date'],'d.m.Y H:i') ?></time> · <?php endif; ?>
+            Odsłony: <?= $jp['views'] ?>
+        </span>
+    </small>
+</div>
+<div class="j-row-actions">
+    <a target="_blank" rel="noopener" href="/admin/?preview=journal&amp;id=<?= $jp['id'] ?>">Podgląd</a>
+    <button class="admin-button secondary" data-copy>Kopiuj</button>
+    <button class="admin-button primary" data-edit>Edytuj</button>
+</div>
 </div>
 <?php endforeach; ?>
 <dialog id="j-dialog" aria-labelledby="j-heading">

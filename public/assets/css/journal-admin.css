@@ -1,11 +1,44 @@
-#journal .j-row{display:flex;align-items:center;gap:12px;padding:14px;background:white;border:1px solid var(--admin-line);border-radius:10px;margin-top:10px;flex-wrap:wrap}
+#journal{container:journal / inline-size}
+#journal .filter-bar{display:grid}
+#j-form .filter-bar{grid-template-columns:minmax(0,1fr) auto}
+#journal .j-filters{grid-template-columns:auto repeat(3,minmax(0,1fr))}
+#j-rubric{grid-template-columns:repeat(2,minmax(0,1fr)) auto;margin-block:16px 8px}
+#j-status:not(:empty){margin-top:14px;color:var(--admin-muted)}
+.j-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px;background:white;border:1px solid var(--admin-line);border-radius:10px;margin-top:10px}
 .j-row img{width:72px;height:60px;object-fit:cover;border-radius:6px}
-.j-row div{flex:1 1 260px;overflow-wrap:anywhere}
-.j-row small{display:block;color:var(--admin-muted)}
-#j-dialog{width:min(920px,96vw);max-height:92dvh;border:0;border-radius:14px;padding:0;color:var(--admin-ink)}
+.j-row-actions,.j-meta{display:flex;align-items:center;gap:10px}
+.j-row-actions a{padding:10px 6px}
+.j-meta{flex-wrap:wrap;gap:5px 8px;margin-top:5px;font-size:.81rem;color:var(--admin-muted)}
+.j-meta time{font-variant-numeric:tabular-nums;white-space:nowrap}
+.j-meta > :first-child::after{content:" ·";margin-left:4px}
+.j-meta .status-badge{padding:2px 9px}
+.j-meta [data-state="draft"]{background:#fff0d0;color:#804e05}
+.j-meta [data-state="published"]{background:#ddf0e2;color:#205d36}
+.j-meta [data-state="scheduled"]{background:#e2edff;color:#244f91}
+.j-meta [data-state="archive"]{background:#ebebef;color:#525362}
+@container journal (max-width:720px){
+    #journal .j-filters,#j-rubric{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #j-rubric button{grid-column:1/-1}
+    .j-row{grid-template-columns:auto minmax(0,1fr)}
+    .j-row-actions{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
+    .j-row-actions > *{padding-inline:4px}
+}
+@container journal (max-width:480px){
+    #journal .j-filters,#j-rubric{grid-template-columns:minmax(0,1fr)}
+    .j-row{padding:12px;gap:10px}
+    .j-row img{width:56px;height:56px;align-self:start}
+    .j-meta > :first-child::after{content:none}
+}
+
+/* The dialog clips all four corners, including the form's scrollbar. */
+#j-dialog{width:min(920px,96vw);max-height:92dvh;margin:auto;overflow:hidden;border:0;border-radius:18px;padding:0;color:var(--admin-ink)}
+@supports (corner-shape:squircle){
+    #j-dialog{border-radius:32px;corner-shape:squircle}
+}
 #j-dialog::backdrop{background:#121c16aa}
-#j-form{padding:0 clamp(12px,3vw,30px) 25px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+#j-form{max-height:inherit;overflow:auto;overscroll-behavior:contain;scroll-padding-top:95px;padding:0 clamp(12px,3vw,30px) 25px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
 #j-form label,#j-form select{min-width:0;max-width:100%}
+#j-form .form-grid input:not([type=checkbox]),#j-form .form-grid select:not([multiple]){height:max(44px,2.875rem)}
 #j-form select[multiple]{height:150px}
 #j-form .j-actions,.j-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #j-form .j-actions{position:sticky;top:0;background:white;z-index:2;padding:12px 0;border-bottom:1px solid #ddd}
@@ -15,8 +48,17 @@
 #j-form details[open] summary{margin-bottom:14px}
 .j-block{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:12px;background:#f6f6f1}
 .j-tools strong{margin-right:auto}
+.j-tools .j-image{flex:1 1 200px}
+.j-block > div > .j-tools + .j-tools{margin-top:12px}
 .j-tools button,#j-history button{border:1px solid #cbd4c8;border-radius:6px;background:white;min-height:36px;padding:6px 12px;color:#364c3d}
 #j-history{display:grid;gap:6px}
-#j-cover,.j-block img{max-width:145px;height:85px;object-fit:cover;border-radius:5px}
+#j-cover,.j-block img{max-width:min(100%,145px);height:85px;object-fit:cover;border-radius:5px}
 #j-form .j-large{font:1.4rem Georgia,serif}
+@media(max-width:600px){
+    #j-form .j-actions{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
+    #j-form .j-actions button{padding-inline:10px}
+    #j-message{grid-row:2;grid-column:1/-1}
+    #j-message:empty{display:none}
+    #j-form .filter-bar{grid-template-columns:minmax(0,1fr)}
+}
 body:has(#j-dialog[open]){overflow:hidden}

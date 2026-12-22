@@ -30,17 +30,18 @@ function saveRequestSettings(): void {
 function workshopSettings(): array {
     static $settings;
     if (isset($settings)) return $settings;
-    $defaults=['email'=>'tutejszy.md@gmail.com','lead_time'=>'4–6 tygodni','phone'=>'','message'=>''];
+    $defaults=['email'=>'tutejszy.md@gmail.com','lead_time'=>'4–6 tygodni','phone'=>'','street'=>'','hours'=>'','message'=>''];
     $dir=env('TUTEJSZY_STORAGE') ?: ROOT.'/storage/runtime';
     if (!is_file($dir.'/orders.sqlite')) return $settings=$defaults;
     try {
-        $rows=db()->query("SELECT name,value FROM site_settings WHERE name IN ('workshop_email','workshop_lead_time','workshop_phone','workshop_message')")->fetchAll(PDO::FETCH_KEY_PAIR);
+        $rows=db()->query("SELECT name,value FROM site_settings WHERE name GLOB 'workshop_*'")->fetchAll(PDO::FETCH_KEY_PAIR);
         foreach ($defaults as $key=>$value) if (isset($rows['workshop_'.$key])) $defaults[$key]=$rows['workshop_'.$key];
     } catch (Throwable $e) { error_log('Workshop settings unavailable'); }
     return $settings=$defaults;
 }
 function saveWorkshopSettings(): void {
-    $values=['email'=>input('email'),'lead_time'=>input('lead_time'),'phone'=>input('phone'),'message'=>input('message')];
+    $values=['email'=>input('email'),'lead_time'=>input('lead_time'),'phone'=>input('phone'),'street'=>input('street'),'hours'=>input('hours'),'message'=>input('message')];
+    if (!preg_match('/^.{0,100}$/uD',$values['street']) || !preg_match('/^.{0,160}$/uD',$values['hours'])) throw new InvalidArgumentException('Sprawdź adres i godziny odwiedzin.');
     if (!filter_var($values['email'],FILTER_VALIDATE_EMAIL) || strlen($values['email'])>254 ||
         $values['lead_time']==='' || strlen($values['lead_time'])>120 ||
         ($values['phone']!=='' && !preg_match('/^\+?[0-9 ()-]{5,35}$/D',$values['phone'])) || strlen($values['message'])>1500) throw new InvalidArgumentException('Sprawdź e-mail, telefon, czas realizacji i komunikat.');

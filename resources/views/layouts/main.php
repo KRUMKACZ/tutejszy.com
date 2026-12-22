@@ -4,6 +4,8 @@ $shareImage=$isProduct?$product['image']:coverUrl();
 if (isset($entry)) { $shareImage=$entry['cover']; $description=$entry['excerpt']; }
 if (str_starts_with($shareImage,'/')) $shareImage=SITE_URL.$shareImage;
 if ($isProduct) $description=$product['description'];
+if ($page==='contact') $description='Skontaktuj się z pracownią Tutejszy w Iławie. Zapytaj o model, personalizację, termin realizacji lub wizytę w pracowni.';
+if ($page==='about') $description='Poznaj Tutejszy, pracownię kaletniczą z Iławy. Zobacz, jak dobieramy skórę i ręcznie wykańczamy torby, portfele i paski.';
 ?>
 <!DOCTYPE html>
 <html lang="pl">
@@ -52,7 +54,10 @@ if ($isProduct) $description=$product['description'];
     <?php if ($isProduct && !$noindex): ?>
     <script type="application/ld+json"><?= json_encode(['@context'=>'https://schema.org','@type'=>'Product','name'=>$product['name'],'description'=>$description,'image'=>$shareImage,'url'=>SITE_URL.$path],JSON_HEX_TAG|JSON_HEX_AMP|JSON_THROW_ON_ERROR) ?></script>
     <?php endif; ?>
-    <link rel="stylesheet" href="/assets/css/journal.css?v=1">
+    <link rel="stylesheet" href="/assets/css/journal.css?v=2">
+    <?php if ($page==='contact' || $page==='about'): ?>
+    <link rel="stylesheet" href="/assets/css/workshop.css?v=1">
+    <?php endif; ?>
     <?php if (isset($entry) && !$noindex): ?>
     <script type="application/ld+json"><?= json_encode(['@context'=>'https://schema.org','@type'=>'Article','headline'=>$entry['title'],'description'=>$description,'datePublished'=>gmdate('c',$entry['date']),'image'=>$shareImage,'url'=>SITE_URL.$path,'author'=>['@type'=>'Organization','name'=>'Tutejszy']],JSON_HEX_TAG|JSON_THROW_ON_ERROR) ?></script>
     <?php endif; ?>

@@ -17,6 +17,16 @@ function req(string $path,int $expected,array $post=[]): string {
 function has(string $body,string $needle): void { if(!str_contains($body,$needle)) throw new RuntimeException('Missing: '.$needle); }
 function token(string $body): string { if(!preg_match('/name="csrf" value="([a-f0-9]{64})"/',$body,$m)) throw new RuntimeException('Missing CSRF'); return $m[1]; }
 has(req('/',200),'TUTEJSZY');
+$contact=req('/kontakt/',200);
+has($contact,'<h1>Kontakt</h1>');
+has($contact,'14-200 Iława');
+has($contact,'Przed wizytą');
+if(str_contains($contact,'href="tel:')) throw new RuntimeException('Unexpected phone link without a number');
+$about=req('/o-pracowni/',200);
+has($about,'<h1>O pracowni</h1>');
+has($about,'href="/dziennik/"');
+has($about,'href="/kontakt/"');
+has(req('/zamowienia/',200),'Wybierz model i skonfiguruj szczegóły.');
 has(req('/katalog/',200),'Classic 01');
 has(req('/katalog/paski/',200),'Denim 01');
 has(req('/katalog/portfele/',200),'Portfel Bifold 01');
@@ -162,11 +172,14 @@ has(req('/admin/',200),'Private test note');
 req('/admin/',303,['action'=>'deadline','csrf'=>$csrf,'id'=>$id,'due'=>'2027-02-20']);
 has(req('/admin/',200),'2027-02-20');
 req('/admin/',200,['action'=>'deadline','csrf'=>$csrf,'id'=>$id,'due'=>'2027-02-30']);
-$workshop=['csrf'=>$csrf,'action'=>'site-settings','email'=>'workshop@example.invalid','lead_time'=>'2 tygodnie','phone'=>'+48 123 456 789','message'=>'Test message'];
+$workshop=['csrf'=>$csrf,'action'=>'site-settings','email'=>'workshop@example.invalid','lead_time'=>'2 tygodnie','phone'=>'+48 123 456 789','message'=>'Test message','street'=>'Testowa 1 <A>','hours'=>'Wtorek 12–16'];
 req('/admin/',200,array_replace($workshop,['email'=>'invalid']));
+req('/admin/',200,array_replace($workshop,['hours'=>str_repeat('x',161)]));
 req('/admin/',303,$workshop);
 has(req('/',200),'Test message');
-has(req('/kontakt/',200),'workshop@example.invalid');
+$contact=explode('</main>',req('/kontakt/',200))[0];
+foreach (['mailto:workshop@example.invalid','tel:+48123456789','Testowa 1 &lt;A&gt;','Wtorek 12–16','2 tygodnie'] as $value) has($contact,$value);
+if(str_contains($contact,'Przed wizytą')) throw new RuntimeException('Unexpected visit fallback');
 has(req('/produkt/test-model/',200),'2 tygodnie');
 req('/admin/',303,array_replace($details,['model_lead_time'=>'5 dni roboczych']));
 has(req('/produkt/test-model/',200),'5 dni roboczych');

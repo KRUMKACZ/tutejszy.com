@@ -22,6 +22,9 @@ $journalTest=static function(string $token): void {
     $draftId=$submit($draft,0,0)['id'];
     has(req('/admin/?preview=journal&id='.$draftId,200),'Szkic ·');
     $id=$submit($entry,0,0)['id'];
+    $list=req('/admin/',200);
+    has($list,'data-state="draft">Szkic</span>');
+    has($list,'data-state="published">Opublikowany</span>');
     has(req('/dziennik/',200),'Wpis testowy');
     has(req('/dziennik/kategoria/pielegnacja-skory/',200),'Wpis testowy');
     has(req('/',200),'Wpis testowy');
@@ -42,9 +45,11 @@ $journalTest=static function(string $token): void {
     $entry['when']='2099-12-01T10:00';
     $entry['state']='scheduled';
     $submit($entry,$id,2);
+    has(req('/admin/',200),'data-state="scheduled">Zaplanowany</span>');
     req('/dziennik/nowy-adres/',404);
     $entry['state']='archive';
     $submit($entry,$id,3);
+    has(req('/admin/',200),'data-state="archive">Archiwum</span>');
     req('/dziennik/nowy-adres/',404);
 };
 $journalTest($journalToken);

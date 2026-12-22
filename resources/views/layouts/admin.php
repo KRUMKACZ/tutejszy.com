@@ -8,9 +8,9 @@
     <title><?= e($title) ?></title>
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="/assets/css/variables.css?v=3" />
-    <link rel="stylesheet" href="/assets/css/admin.css?v=9" />
+    <link rel="stylesheet" href="/assets/css/admin.css?v=10" />
     <script src="/assets/js/admin.js?v=5" defer></script>
-    <?php if ($authenticated): ?><link rel="stylesheet" href="/assets/css/journal-admin.css?v=1"><script src="/assets/js/journal-admin.js?v=1" defer></script><?php endif; ?>
+    <?php if ($authenticated): ?><link rel="stylesheet" href="/assets/css/journal-admin.css?v=2"><script src="/assets/js/journal-admin.js?v=2" defer></script><?php endif; ?>
 </head>
 <body class="admin-body <?= $authenticated ? 'admin-authenticated' : 'admin-guest' ?>">
     <a class="admin-skip" href="#main-content">Przejdź do treści</a>

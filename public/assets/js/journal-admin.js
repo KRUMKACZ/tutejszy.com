@@ -95,12 +95,12 @@
         id=copy?0:p.id||0;version=copy?0:p.version||0;
         fill(copy?{...p,title:p.title+' (kopia)',slug:'',state:'draft',date:0,home:false,featured:false}:p);
         dirty=false;$('message').textContent='';$('history').replaceChildren();
-        dialog.showModal();dialog.scrollTop=0;
+        dialog.showModal();form.scrollTop=0;
         try{
             const active=id,{recovery,history}=await send('history');
             if(active!==id)return;
             const restore=(label,json)=>button($('history'),label,()=>{
-                if(!dirty||confirm('Zastąpić bieżącą treść?')){fill(JSON.parse(json));mark();dialog.scrollTop=0;}
+                if(!dirty||confirm('Zastąpić bieżącą treść?')){fill(JSON.parse(json));mark();form.scrollTop=0;}
             });
             if(recovery){restore('Odzyskaj automatyczny zapis',recovery);$('message').textContent='Dostępny zapis w historii';}
             for(const item of history)restore(localDate(item.stamp)+' · '+JSON.parse(item.payload).title,item.payload);

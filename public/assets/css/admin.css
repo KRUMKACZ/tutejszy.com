@@ -117,7 +117,8 @@ h3 { font-size: 1rem; }
 .status-cancelled { background: #fae4df; color: #8a3025; }
 /* Catalog and orders */
 .filter-bar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 16px; }
-.filter-bar label { flex: 1 1 220px; max-width: 360px; }
+.filter-bar label { flex: 1 1 220px; }
+.filter-bar :is(input,select,.admin-button) { line-height: 1.35; }
 .admin-form label,.filter-bar label { display: grid; grid-template-columns: minmax(0,1fr); min-width: 0; align-content: start; gap: 7px; font-size: .86rem; font-weight: 600; }
 .admin-form input:not([type=hidden],[type=checkbox]),.admin-form textarea,.admin-form select,.filter-bar input,.filter-bar select { width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px; border: 1px solid #bbc3b9; border-radius: 7px; background: white; color: var(--admin-ink); font-size: .93rem; }
 .admin-form input[type=checkbox] { width: 18px; height: 18px; flex-shrink: 0; margin: 0; accent-color: var(--admin-green); }
@@ -394,7 +395,6 @@ details[open] > summary .chevron { transform: rotate(180deg); }
     .admin-topbar { padding: 12px 14px; font-size: .75rem; }
     .admin-user { gap: 6px; }
     .admin-footer { flex-wrap: wrap; }
-    .filter-bar label { max-width: none; }
     .form-grid,.gallery-row,.photo-editor { grid-template-columns: minmax(0,1fr); }
     .photo-editor,.leather-editor { padding: 12px; }
     .model-summary { grid-template-columns: 58px minmax(0,1fr) auto; padding: 12px; gap: 8px 12px; }

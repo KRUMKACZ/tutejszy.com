@@ -1,0 +1,154 @@
+/* Kontakt and O pracowni */
+.workshop-page {
+    --workshop-line: #dddcd4;
+    --workshop-accent: #8c4c28;
+    --workshop-gap: clamp(44px, 6vw, 88px);
+    max-width: 1340px;
+    padding-block: calc(var(--nav-height) + clamp(32px, 4vw, 60px)) var(--workshop-gap);
+    overflow-wrap: anywhere;
+}
+.workshop-page p { margin: 0; text-wrap: pretty; }
+.workshop-page :is(h1,h2,h3) {
+    margin: 0;
+    font-family: Georgia, serif;
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -.025em;
+    text-wrap: balance;
+}
+.workshop-page h1 { margin-block: 18px 24px; font-size: clamp(3.2rem, 6vw, 5.6rem); }
+.workshop-page h2 { font-size: clamp(2rem, 3.3vw, 3rem); }
+.workshop-page h3 { font-size: clamp(1.55rem, 2.2vw, 2rem); }
+.workshop-page .section-kicker { text-transform: uppercase; }
+.workshop-page a { text-underline-offset: .25em; }
+.workshop-page .order-link { gap: 24px; border-radius: 4px; font-size: .94rem; }
+.workshop-page a span[aria-hidden] { font-size: 1.2em; line-height: 1; }
+.workshop-page .order-link:focus-visible { outline-color: var(--workshop-accent); }
+.workshop-intro {
+    display: grid;
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1fr);
+    gap: clamp(32px, 6vw, 90px);
+}
+.workshop-copy { align-self: center; padding-block: clamp(18px, 3vw, 48px); }
+.workshop-copy > .section-kicker {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--workshop-accent);
+}
+.workshop-copy > .section-kicker::before { content: ""; width: 40px; height: 1px; background: currentColor; }
+.workshop-lead { font-size: clamp(1.05rem, 1.4vw, 1.23rem); }
+.workshop-lead + p { margin-top: 18px; color: #50564f; }
+.workshop-copy .order-link { margin-top: 30px; }
+.workshop-photo {
+    position: relative;
+    isolation: isolate;
+    min-height: clamp(360px, 37vw, 520px);
+    background: var(--color-footer-bg);
+    border-radius: 6px;
+    overflow: hidden;
+}
+.workshop-photo img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+
+/* Contact details */
+.contact-channels { margin: 32px 0 0; font-style: normal; }
+.contact-channels > div {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 18px;
+    padding-block: 18px;
+    border-top: 1px solid var(--workshop-line);
+}
+.contact-channels > div:last-child { padding-bottom: 0; }
+.contact-icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.contact-channels .contact-icon { color: var(--workshop-accent); margin-top: 2px; }
+.contact-channels .section-kicker { display: block; font-size: .7rem; margin-bottom: 4px; }
+.contact-channels p { font-size: .95rem; }
+.workshop-page .contact-channels a {
+    font-size: clamp(1.08rem, 1.65vw, 1.45rem);
+    font-weight: 500;
+    letter-spacing: -.025em;
+    color: inherit;
+    text-decoration: none;
+}
+.contact-channels a span { color: var(--workshop-accent); white-space: pre; }
+.contact-channels a:hover { text-decoration: underline; }
+.contact-visit { display: flex; flex-direction: column; justify-content: flex-end; color: white; }
+.contact-visit > div {
+    padding: clamp(70px, 8vw, 120px) clamp(24px, 3.5vw, 52px) clamp(24px, 3.5vw, 52px);
+    background: linear-gradient(transparent, rgba(23, 18, 15, .81) clamp(70px, 8vw, 120px), rgba(23, 18, 15, .94));
+}
+.contact-visit .section-kicker { display: flex; align-items: center; gap: 10px; color: var(--color-brand); }
+.contact-visit h2 { margin: 14px 0; font-size: clamp(1.9rem, 3vw, 2.8rem); }
+.contact-visit p { max-width: 42ch; font-size: .95rem; }
+.contact-visit p + p { margin-top: 6px; }
+.workshop-page .contact-visit a { color: inherit; }
+.contact-faq {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 32px;
+    margin-top: var(--workshop-gap);
+    padding-top: clamp(32px, 4vw, 60px);
+    border-top: 1px solid var(--workshop-line);
+}
+.contact-faq details { border-bottom: 1px solid var(--workshop-line); }
+.contact-faq summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: 20px 0;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 500;
+}
+.contact-faq summary::-webkit-details-marker { display: none; }
+.contact-faq details:first-child summary { padding-top: 8px; }
+.contact-faq summary::after { content: "+"; color: var(--workshop-accent); font: 1.6rem/1 Georgia, serif; }
+.contact-faq details[open] summary::after { content: "−"; }
+.contact-faq summary:hover { color: var(--workshop-accent); }
+.contact-faq details p { padding-bottom: 20px; font-size: .95rem; color: #50564f; max-width: 64ch; }
+
+/* Workshop process */
+.workshop-process, .workshop-invitation { margin-top: var(--workshop-gap); }
+.workshop-heading, .workshop-invitation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+.workshop-heading a { font-size: .95rem; font-weight: 600; }
+.workshop-process ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(20px, 2.4vw, 36px);
+    list-style: none;
+    padding: 0;
+    margin: 30px 0 0;
+}
+.workshop-process img { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; border-radius: 5px; }
+.workshop-process h3 { margin: 22px 0 12px; }
+.workshop-process h3::before {
+    content: counter(list-item, decimal-leading-zero);
+    display: inline-block;
+    margin-right: 12px;
+    vertical-align: middle;
+    font: 600 .78rem var(--font-main);
+    letter-spacing: .08em;
+    color: var(--workshop-accent);
+}
+.workshop-process p { font-size: .95rem; color: #50564f; }
+.workshop-invitation { background: #f4f2ec; padding: clamp(24px, 4vw, 56px); border-radius: 6px; }
+.workshop-invitation h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); }
+@media (max-width: 800px) {
+    .workshop-intro, .contact-faq { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+    .workshop-copy { padding: 0; }
+    .workshop-photo { min-height: clamp(260px, 62vw, 400px); }
+    .contact-visit { min-height: clamp(310px, 70vw, 400px); }
+    .workshop-process ol { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+    .workshop-process img { max-height: 340px; }
+    .workshop-heading, .workshop-invitation { flex-direction: column; align-items: flex-start; }
+    .contact-channels { margin-top: 24px; }
+    .contact-channels > div { gap: 12px; }
+}

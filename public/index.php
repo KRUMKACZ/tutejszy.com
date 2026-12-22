@@ -84,8 +84,13 @@ try {
         render('message','Potwierdzenie',['message'=>$id!==''?'Dziękujemy. Numer zapytania: '.$id.'. Skontaktujemy się po uzgodnieniu szczegółów.':'Brak nowego zapytania.'],200,true);
     } elseif ($path==='/admin/') { admin(); }
     elseif ($path==='/prywatnosc/') render('privacy','Prywatność',[],200,true);
-    elseif (isset(['/zamowienia/'=>1,'/o-pracowni/'=>1,'/kontakt/'=>1][$path])) {
-        $pages=['/zamowienia/'=>['Zamówienia','Wybierz model i skonfiguruj szczegóły. Cena i termin zostaną ustalone indywidualnie. Orientacyjny czas realizacji znajdziesz na stronie każdego modelu.','/katalog/','Zobacz katalog'], '/o-pracowni/'=>['O pracowni','Niewielka pracownia rzemieślnicza z Iławy, w której tradycja spotyka się z pasją do ręcznego tworzenia wyjątkowych wyrobów skórzanych.','/kontakt/','Kontakt'], '/kontakt/'=>['Kontakt','Iława, 14-200, Polska. Napisz do nas: '.workshopSettings()['email'].'.'.(workshopSettings()['phone']!==''?' Telefon: '.workshopSettings()['phone'].'.':''),'mailto:'.workshopSettings()['email'],'Napisz do pracowni']];
-        [$heading,$copy,$link,$label]=$pages[$path]; render('text',$heading,compact('heading','copy','link','label'),200,false);
+    elseif ($path==='/kontakt/') render('contact','Kontakt',['workshop'=>workshopSettings()]);
+    elseif ($path==='/o-pracowni/') render('about','O pracowni');
+    elseif ($path==='/zamowienia/') {
+        render('text','Zamówienia',[
+            'heading'=>'Zamówienia',
+            'copy'=>'Wybierz model i skonfiguruj szczegóły. Cena i termin zostaną ustalone indywidualnie. Orientacyjny czas realizacji znajdziesz na stronie każdego modelu.',
+            'link'=>'/katalog/', 'label'=>'Zobacz katalog',
+        ]);
     } else render('message','Nie znaleziono strony',['message'=>'Nie znaleziono strony.'],404,true);
 } catch (Throwable $exception) { error_log('Tutejszy request failed: '.get_class($exception)); render('message','Błąd serwera',['message'=>'Nie udało się wykonać operacji. Spróbuj później.'],500,true); }
