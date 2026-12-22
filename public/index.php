@@ -41,6 +41,11 @@ try {
     if ($path==='/sitemap.xml/') {
         header('Content-Type: application/xml; charset=utf-8');
         $urls=['/','/zamowienia/','/o-pracowni/','/kontakt/'];
+        $urls[]='/dziennik/';
+        foreach(jPosts() as $article) {
+            $urls[]='/dziennik/'.$article['slug'].'/';
+            $urls[]='/dziennik/kategoria/'.$article['category'].'/';
+        }
         foreach(catalog() as $item) if(empty($item['demo'])) {
             $urls[]='/katalog/';
             $urls[]='/katalog/'.$item['category'].'/';
@@ -52,6 +57,7 @@ try {
         exit;
     }
     if ($path==='/') render('home','Ręcznie wykonane wyroby skórzane');
+    elseif (str_starts_with($path,'/dziennik/')) journalRoute($path);
     elseif ($path==='/katalog/' || preg_match('~^/katalog/([a-z-]+)/$~D',$path,$match)) {
         $category=$match[1]??'';
         if ($category!=='' && !isset(categories()[$category])) render('message','Nie znaleziono strony',['message'=>'Nie znaleziono kategorii.'],404,true);
@@ -78,8 +84,8 @@ try {
         render('message','Potwierdzenie',['message'=>$id!==''?'Dziękujemy. Numer zapytania: '.$id.'. Skontaktujemy się po uzgodnieniu szczegółów.':'Brak nowego zapytania.'],200,true);
     } elseif ($path==='/admin/') { admin(); }
     elseif ($path==='/prywatnosc/') render('privacy','Prywatność',[],200,true);
-    elseif (isset(['/zamowienia/'=>1,'/o-pracowni/'=>1,'/kontakt/'=>1,'/dziennik/'=>1][$path])) {
-        $pages=['/zamowienia/'=>['Zamówienia','Wybierz model i skonfiguruj szczegóły. Cena i termin zostaną ustalone indywidualnie. Orientacyjny czas realizacji znajdziesz na stronie każdego modelu.','/katalog/','Zobacz katalog'], '/o-pracowni/'=>['O pracowni','Niewielka pracownia rzemieślnicza z Iławy, w której tradycja spotyka się z pasją do ręcznego tworzenia wyjątkowych wyrobów skórzanych.','/kontakt/','Kontakt'], '/kontakt/'=>['Kontakt','Iława, 14-200, Polska. Napisz do nas: '.workshopSettings()['email'].'.'.(workshopSettings()['phone']!==''?' Telefon: '.workshopSettings()['phone'].'.':''),'mailto:'.workshopSettings()['email'],'Napisz do pracowni'], '/dziennik/'=>['Dziennik','Wkrótce: materiały, techniki rzemieślnicze i pielęgnacja skóry.','/o-pracowni/','O pracowni']];
-        [$heading,$copy,$link,$label]=$pages[$path]; render('text',$heading,compact('heading','copy','link','label'),200,$path==='/dziennik/');
+    elseif (isset(['/zamowienia/'=>1,'/o-pracowni/'=>1,'/kontakt/'=>1][$path])) {
+        $pages=['/zamowienia/'=>['Zamówienia','Wybierz model i skonfiguruj szczegóły. Cena i termin zostaną ustalone indywidualnie. Orientacyjny czas realizacji znajdziesz na stronie każdego modelu.','/katalog/','Zobacz katalog'], '/o-pracowni/'=>['O pracowni','Niewielka pracownia rzemieślnicza z Iławy, w której tradycja spotyka się z pasją do ręcznego tworzenia wyjątkowych wyrobów skórzanych.','/kontakt/','Kontakt'], '/kontakt/'=>['Kontakt','Iława, 14-200, Polska. Napisz do nas: '.workshopSettings()['email'].'.'.(workshopSettings()['phone']!==''?' Telefon: '.workshopSettings()['phone'].'.':''),'mailto:'.workshopSettings()['email'],'Napisz do pracowni']];
+        [$heading,$copy,$link,$label]=$pages[$path]; render('text',$heading,compact('heading','copy','link','label'),200,false);
     } else render('message','Nie znaleziono strony',['message'=>'Nie znaleziono strony.'],404,true);
 } catch (Throwable $exception) { error_log('Tutejszy request failed: '.get_class($exception)); render('message','Błąd serwera',['message'=>'Nie udało się wykonać operacji. Spróbuj później.'],500,true); }

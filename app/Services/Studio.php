@@ -78,7 +78,7 @@ function studioHistory(string $slug): array {
     return $q->fetchAll(PDO::FETCH_ASSOC);
 }
 function usedMedia(): array {
-    $used=[siteSetting('cover')];
+    $used=[siteSetting('cover'),...jUsed()];
     foreach(catalog(true) as $p) array_push($used,...modelImages($p));
     foreach(materials() as $m) $used[]=$m['photo'];
     foreach(db()->query('SELECT payload FROM revisions') as $r) array_push($used,...modelImages(json_decode($r['payload'],true,512,JSON_THROW_ON_ERROR)));

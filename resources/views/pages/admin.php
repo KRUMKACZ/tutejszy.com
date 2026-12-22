@@ -44,49 +44,53 @@ $sections = [
         'label' => 'Przegląd', 'group' => 'Twoja pracownia',
         'description' => 'Zarządzaj kolekcją i obsługą zapytań w jednym miejscu.',
     ],
-    'requests-settings' => [
-        'label' => 'Formularz zapytań', 'group' => 'Ustawienia strony',
-        'description' => 'Włącz lub wyłącz przyjmowanie zapytań online niezależnie od trybu serwisowego.',
-    ],
-    'login-history' => [
-        'label' => 'Historia logowania', 'group' => 'Bezpieczeństwo',
-        'description' => 'Ostatnie 200 zdarzeń w czasie lokalnym (Europe/Warsaw). Przechowujemy do 5000 wpisów przez maksymalnie 90 dni.',
-    ],
-    'homepage' => [
-        'label' => 'Strona główna', 'group' => 'Treści',
-        'description' => 'Edytuj hasło, opis kolekcji i film na stronie głównej.',
-    ],
-    'materials' => [
-        'label' => 'Materiały', 'group' => 'Pracownia',
-        'description' => 'Zarządzaj skórami i ich dostępnością dla powiązanych modeli.',
-    ],
-    'media' => [
-        'label' => 'Zdjęcia', 'group' => 'Biblioteka',
-        'description' => 'Zdjęcia możesz wykorzystać ponownie w edytorze modelu. Historia zmian również chroni je przed usunięciem.',
-    ],
-    'costs' => [
-        'label' => 'Kalkulator', 'title' => 'Kalkulator kosztów', 'group' => 'Pracownia',
-        'description' => 'Obliczenia robocze, bez zapisu i bez zmiany cen katalogowych.',
-    ],
-    'site-settings' => [
-        'label' => 'Ustawienia strony', 'group' => 'Pracownia',
-        'description' => 'Dane kontaktowe i informacje wyświetlane klientom.',
-    ],
-    'diagnostics' => [
-        'label' => 'Diagnostyka', 'group' => 'System',
-        'description' => 'Stan środowiska aplikacji (dostęp tylko dla administratora).',
-    ],
-    'maintenance' => [
-        'label' => 'Tryb serwisowy', 'group' => 'Ustawienia strony',
-        'description' => 'Zarządzaj dostępnością strony dla odwiedzających.',
+    'orders' => [
+        'label' => 'Zapytania', 'group' => 'Obsługa klientów', 'count' => $counts['new'],
+        'description' => 'Najnowsze '.count($orders).' z '.$total.' zapytań (maksymalnie 200).',
     ],
     'catalog' => [
         'label' => 'Katalog', 'group' => 'Produkty', 'count' => $visibleCount,
         'description' => 'Edytuj modele, dostępność, kolejność i zdjęcia. Ukryte modele pozostają w panelu.',
     ],
-    'orders' => [
-        'label' => 'Zapytania', 'group' => 'Obsługa klientów', 'count' => $counts['new'],
-        'description' => 'Najnowsze '.count($orders).' z '.$total.' zapytań (maksymalnie 200).',
+    'materials' => [
+        'label' => 'Materiały', 'group' => 'Pracownia',
+        'description' => 'Zarządzaj skórami i ich dostępnością dla powiązanych modeli.',
+    ],
+    'costs' => [
+        'label' => 'Kalkulator', 'title' => 'Kalkulator kosztów', 'group' => 'Pracownia',
+        'description' => 'Obliczenia robocze, bez zapisu i bez zmiany cen katalogowych.',
+    ],
+    'journal' => [
+        'label'=>'Dziennik', 'group'=>'Treści',
+        'description'=>'Pisz i publikuj artykuły z pracowni.',
+    ],
+    'media' => [
+        'label' => 'Zdjęcia', 'group' => 'Biblioteka',
+        'description' => 'Zdjęcia możesz wykorzystać ponownie w edytorze modelu. Historia zmian również chroni je przed usunięciem.',
+    ],
+    'homepage' => [
+        'label' => 'Strona główna', 'group' => 'Treści',
+        'description' => 'Edytuj hasło, opis kolekcji i film na stronie głównej.',
+    ],
+    'site-settings' => [
+        'label' => 'Ustawienia strony', 'group' => 'Pracownia',
+        'description' => 'Dane kontaktowe i informacje wyświetlane klientom.',
+    ],
+    'requests-settings' => [
+        'label' => 'Formularz zapytań', 'group' => 'Ustawienia strony',
+        'description' => 'Włącz lub wyłącz przyjmowanie zapytań online niezależnie od trybu serwisowego.',
+    ],
+    'maintenance' => [
+        'label' => 'Tryb serwisowy', 'group' => 'Ustawienia strony',
+        'description' => 'Zarządzaj dostępnością strony dla odwiedzających.',
+    ],
+    'diagnostics' => [
+        'label' => 'Diagnostyka', 'group' => 'System',
+        'description' => 'Stan środowiska aplikacji (dostęp tylko dla administratora).',
+    ],
+    'login-history' => [
+        'label' => 'Historia logowania', 'group' => 'Bezpieczeństwo',
+        'description' => 'Ostatnie 200 zdarzeń w czasie lokalnym (Europe/Warsaw). Przechowujemy do 5000 wpisów przez maksymalnie 90 dni.',
     ],
 ];
 ?>

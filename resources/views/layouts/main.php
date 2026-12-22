@@ -1,6 +1,7 @@
 <?php
 $isProduct=$page==='product' && isset($product);
 $shareImage=$isProduct?$product['image']:coverUrl();
+if (isset($entry)) { $shareImage=$entry['cover']; $description=$entry['excerpt']; }
 if (str_starts_with($shareImage,'/')) $shareImage=SITE_URL.$shareImage;
 if ($isProduct) $description=$product['description'];
 ?>
@@ -13,7 +14,7 @@ if ($isProduct) $description=$product['description'];
         <meta name="description" content="<?= e($description) ?>" />
         <?php if (!$noindex): ?><link rel="canonical" href="<?= e(SITE_URL . $path) ?>" /><?php else: ?><meta name="robots" content="noindex, nofollow" /><?php endif; ?>
         <meta name="theme-color" content="#202320" />
-        <meta property="og:type" content="website" />
+        <meta property="og:type" content="<?= isset($entry)?'article':'website' ?>" />
         <meta property="og:locale" content="pl_PL" />
         <meta property="og:site_name" content="Tutejszy" />
         <meta property="og:title" content="<?= e($title) ?>" />
@@ -50,6 +51,10 @@ if ($isProduct) $description=$product['description'];
     <script src="/assets/js/gallery.js?v=2" defer></script>
     <?php if ($isProduct && !$noindex): ?>
     <script type="application/ld+json"><?= json_encode(['@context'=>'https://schema.org','@type'=>'Product','name'=>$product['name'],'description'=>$description,'image'=>$shareImage,'url'=>SITE_URL.$path],JSON_HEX_TAG|JSON_HEX_AMP|JSON_THROW_ON_ERROR) ?></script>
+    <?php endif; ?>
+    <link rel="stylesheet" href="/assets/css/journal.css?v=1">
+    <?php if (isset($entry) && !$noindex): ?>
+    <script type="application/ld+json"><?= json_encode(['@context'=>'https://schema.org','@type'=>'Article','headline'=>$entry['title'],'description'=>$description,'datePublished'=>gmdate('c',$entry['date']),'image'=>$shareImage,'url'=>SITE_URL.$path,'author'=>['@type'=>'Organization','name'=>'Tutejszy']],JSON_HEX_TAG|JSON_THROW_ON_ERROR) ?></script>
     <?php endif; ?>
     </head>
 
