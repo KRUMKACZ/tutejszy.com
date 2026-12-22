@@ -18,6 +18,9 @@ $journalTest=static function(string $token): void {
     $submit=static function(array $entry,int $id,int $version,int $code=200,string $action='journal-save') use ($token): array {
         return json_decode(req('/admin/',$code,['action'=>$action,'csrf'=>$token,'id'=>$id,'version'=>$version,'data'=>json_encode($entry)]),true,512,JSON_THROW_ON_ERROR);
     };
+    $draft=array_replace($entry,['state'=>'draft','slug'=>'szkic-testowy','title'=>'Test daty']);
+    $draftId=$submit($draft,0,0)['id'];
+    has(req('/admin/?preview=journal&id='.$draftId,200),'Szkic ·');
     $id=$submit($entry,0,0)['id'];
     has(req('/dziennik/',200),'Wpis testowy');
     has(req('/dziennik/kategoria/pielegnacja-skory/',200),'Wpis testowy');

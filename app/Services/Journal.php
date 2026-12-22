@@ -87,7 +87,7 @@ function jClean(array $d,int $id): array {
     jCheck(in_array($p['cover'],$images,true),'Wybierz okładkę.');
     $date=$p['when']!==''?DateTimeImmutable::createFromFormat('!Y-m-d\TH:i',$p['when'],new DateTimeZone('Europe/Warsaw')):null;
     jCheck(!$p['when'] || ($date && $date->format('Y-m-d\TH:i')===$p['when']),'Sprawdź datę publikacji.');
-    $p['date']=$date?$date->getTimestamp():time();
+    $p['date']=$date?$date->getTimestamp():($p['state']==='draft'?0:time());
     unset($p['when']);
     if ($p['state']==='scheduled') jCheck($p['date']>time(),'Wybierz przyszły termin.');
     if ($p['state']==='published') jCheck($p['date']<=time(),'Wybierz status Zaplanowany dla przyszłej daty.');
