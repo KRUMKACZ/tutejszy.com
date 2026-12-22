@@ -42,9 +42,9 @@ if ($page==='about') $description='Poznaj Tutejszy, pracownię kaletniczą z Ił
         />
         <link href="/assets/css/variables.css?v=4" rel="stylesheet" />
         <link href="/assets/css/index.css?v=4" rel="stylesheet" type="text/css" />
-        <link href="/assets/css/menu.css?v=4" rel="stylesheet" type="text/css" />
+        <link href="/assets/css/menu.css?v=5" rel="stylesheet" type="text/css" />
         <link href="/assets/css/footer.css?v=4" rel="stylesheet" />
-        <link href="/assets/css/responsive.css?v=4" rel="stylesheet" />
+        <link href="/assets/css/responsive.css?v=5" rel="stylesheet" />
         <script src="/assets/js/index.js?v=3" defer></script>
         <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
         <link href="/assets/css/catalog.css?v=8" rel="stylesheet" />

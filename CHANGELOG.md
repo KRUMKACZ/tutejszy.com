@@ -1,5 +1,8 @@
 # Historia zmian
 
+## 2026.12.22 · Nawigacja
+- Znak i nazwa Tutejszy w menu prowadzą na stronę główną. Na stronie głównej pojawiają się po przewinięciu, a na podstronach są widoczne od razu.
+
 ## 2026.12.22 · Dziennik
 - Pięć kategorii, dziesięć polskich szkiców z ilustracjami, edytor blokowy, planowanie, podgląd, kopie robocze i historia wersji.
 - Powiązania z katalogiem, sekcja na stronie głównej, statystyki odsłon, przekierowania, mapa strony i dane Article.
