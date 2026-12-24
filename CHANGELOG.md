@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 2026.12.24 · Panel pracowni
+- Dziennik ma kosz, przywracanie szkiców, liczniki i działania grupowe. Trwałe usunięcie wymaga potwierdzenia.
+- Katalog obsługuje wspólną zmianę widoczności i dostępności oraz przywracanie z kosza. Dodano wskazówki do opisów modeli.
+- Podgląd zapisanych treści w trzech szerokościach, pola SEO, wyszukiwanie i zamiana zdjęć oraz informacje o ich użyciu.
+- Przegląd pokazuje ostatnie wersje, skróty i stan kopii. Panel wyróżnia środowisko. Produkcja wymaga właściwego magazynu danych.
+
 ## 2026.12.22 · Nawigacja
 - Znak i nazwa Tutejszy w menu prowadzą na stronę główną. Na stronie głównej pojawiają się po przewinięciu, a na podstronach są widoczne od razu.
 

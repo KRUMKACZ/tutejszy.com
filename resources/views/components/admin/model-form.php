@@ -56,6 +56,13 @@ if ($noticeTarget === $modelTarget) require ROOT.'/resources/views/components/ad
         <label>Wgraj zdjęcie <?= $i+1 ?><input type="file" name="gallery_photo_<?= $i ?>" accept="image/jpeg,image/png,image/webp" /></label></div>
         <?php endfor; ?>
     </details>
+    <label>Opis zdjęcia głównego (ALT)<input name="imageAlt" maxlength="180" value="<?= e($model['imageAlt']??'') ?>" placeholder="Domyślnie nazwa modelu"></label>
+    <details class="studio-seo"><summary>Widoczność w wyszukiwarkach</summary>
+    <label>Tytuł strony<input name="seoTitle" maxlength="90" value="<?= e($model['seoTitle']??'') ?>"></label>
+    <label>Opis w wyszukiwarce<textarea name="seoDescription" maxlength="220"><?= e($model['seoDescription']??'') ?></textarea></label>
+    <label>Zdjęcie do udostępniania<select name="seoImage"><option value="">Zdjęcie główne</option><?php foreach($photoOptions as $img): ?><option value="<?= e($img) ?>" <?= ($model['seoImage']??'')===$img?'selected':'' ?>><?= e(basename($img)) ?></option><?php endforeach; ?></select></label>
+    <label class="inline-check"><input name="noindex" value="1" type="checkbox" <?= !empty($model['noindex'])?'checked':'' ?>> Wyłącz indeksowanie</label>
+    <output></output></details>
     <div class="form-actions"><button class="admin-button primary" name="action" value="save-model">Zapisz model</button></div>
 </form>
 <?php if (!$isNew && ($versions=studioHistory($model['slug']))): ?>

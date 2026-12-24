@@ -10,6 +10,10 @@ $path='/' . trim(is_string($raw)?$raw:'/', '/');
 if ($path!=='/') $path.='/';
 $method=$_SERVER['REQUEST_METHOD'] ?? 'GET';
 $maintenancePreview = false;
+if (storageMisconfigured()) {
+    error_log('Tutejszy: check TUTEJSZY_STORAGE and production file permissions.');
+    maintenancePage();
+}
 // Keep the login route available, even if the maintenance setting cannot be read.
 if ($path !== '/admin/') {
     try {
@@ -30,7 +34,7 @@ if (is_string($raw) && preg_match('~^/media/([a-f0-9]{32}\\.webp)$~D',$raw,$imag
     if (is_file($file)) {
         header('Content-Type: image/webp');
         header('Content-Length: '.filesize($file));
-        header('Cache-Control: '.($maintenancePreview?'no-store, max-age=0':'public, max-age=86400'));
+        header('Cache-Control: '.($maintenancePreview?'no-store, max-age=0':'public, no-cache'));
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET')!=='HEAD') readfile($file);
         exit;
     }
@@ -43,10 +47,11 @@ try {
         $urls=['/','/zamowienia/','/o-pracowni/','/kontakt/'];
         $urls[]='/dziennik/';
         foreach(jPosts() as $article) {
+            if (!empty($article['noindex'])) continue;
             $urls[]='/dziennik/'.$article['slug'].'/';
             $urls[]='/dziennik/kategoria/'.$article['category'].'/';
         }
-        foreach(catalog() as $item) if(empty($item['demo'])) {
+        foreach(catalog() as $item) if(empty($item['demo']) && empty($item['noindex'])) {
             $urls[]='/katalog/';
             $urls[]='/katalog/'.$item['category'].'/';
             $urls[]='/produkt/'.$item['slug'].'/';

@@ -1,6 +1,7 @@
 <?php $dir=storageDir(); $disk=@disk_free_space($dir); $backups=glob($dir.'/backups/db-*.sqlite')?:[]; rsort($backups); ?>
 <div class="maintenance-setting"><dl class="diagnostic-list">
     <dt>Wersja aplikacji</dt><dd><?= e(APP_VERSION) ?></dd>
+    <dt>Magazyn danych</dt><dd><?= env('TUTEJSZY_STORAGE')?'TUTEJSZY_STORAGE':'Domyślny · storage/runtime' ?></dd>
     <dt>PHP</dt><dd><?= e(PHP_VERSION) ?></dd>
     <dt>SQLite</dt><dd><?= e((string)db()->query('SELECT sqlite_version()')->fetchColumn()) ?></dd>
     <dt>GD / WebP</dt><dd><?= function_exists('imagewebp')?'Dostępne':'Niedostępne' ?></dd>

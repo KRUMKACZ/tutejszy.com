@@ -36,11 +36,12 @@ function jCategories(): array {
     jInit();
     return jQuery('SELECT slug,label FROM journal_categories ORDER BY rowid')->fetchAll(PDO::FETCH_KEY_PAIR);
 }
-function jPosts(bool $all=false): array {
+function jPosts(bool $all=false,bool $withTrash=false): array {
     jInit();
     $posts=[];
     foreach(jQuery('SELECT * FROM journal_posts ORDER BY id DESC') as $row) {
         $p=json_decode($row['payload'],true,512,JSON_THROW_ON_ERROR);
+        if (!empty($p['trashedAt']) && !$withTrash) continue;
         if ($p['state']==='scheduled' && $p['date']<=time()) $p['state']='published';
         if (!$all && $p['state']!=='published') continue;
         $posts[$row['id']]=$p+['id'=>(int)$row['id'],'version'=>(int)$row['version'],'views'=>(int)$row['views']];
@@ -74,7 +75,7 @@ function jCheck(bool $valid,string $message='Sprawdź dane wpisu.'): void {
 }
 function jClean(array $d,int $id): array {
     $p=[];
-    foreach(['title'=>260,'excerpt'=>1200,'slug'=>120,'category'=>110,'cover'=>250,'alt'=>400,'state'=>20,'when'=>20] as $key=>$limit) {
+    foreach(['title'=>260,'excerpt'=>1200,'slug'=>120,'category'=>110,'cover'=>250,'alt'=>400,'state'=>20,'when'=>20,'seoTitle'=>300,'seoDescription'=>700,'seoImage'=>250] as $key=>$limit) {
         $v=$d[$key]??'';
         jCheck(is_string($v) && strlen($v)<=$limit);
         $p[$key]=trim($v);
@@ -85,6 +86,8 @@ function jClean(array $d,int $id): array {
     jCheck(isset(jCategories()[$p['category']],J_STATES[$p['state']]));
     $images=jImages();
     jCheck(in_array($p['cover'],$images,true),'Wybierz okładkę.');
+    jCheck(!$p['seoImage'] || in_array($p['seoImage'],$images,true));
+    $p['noindex']=!empty($d['noindex']);
     $date=$p['when']!==''?DateTimeImmutable::createFromFormat('!Y-m-d\TH:i',$p['when'],new DateTimeZone('Europe/Warsaw')):null;
     jCheck(!$p['when'] || ($date && $date->format('Y-m-d\TH:i')===$p['when']),'Sprawdź datę publikacji.');
     $p['date']=$date?$date->getTimestamp():($p['state']==='draft'?0:time());
@@ -94,7 +97,7 @@ function jClean(array $d,int $id): array {
     $p['featured']=!empty($d['featured']);
     $p['home']=!empty($d['home']);
     $products=array_column(catalog(true),'slug');
-    $posts=jPosts(true);
+    $posts=jPosts(true,true);
     foreach(['products','related'] as $field) {
         jCheck(is_array($d[$field]??null));
         $p[$field]=[];
@@ -122,6 +125,66 @@ function jClean(array $d,int $id): array {
     if (in_array($p['state'],['published','scheduled'],true)) jCheck($p['excerpt']!=='' && $p['alt']!=='' && !empty($p['blocks']),'Uzupełnij zajawkę, opis okładki i treść.');
     return $p;
 }
+function jUpdate(int $id,array $p,bool $revision=true): void {
+    unset($p['id'],$p['version'],$p['views']);
+    if ($revision) {
+        jQuery('INSERT INTO journal_revisions(post,stamp,payload) SELECT id,?,payload FROM journal_posts WHERE id=?',[time(),$id]);
+        jQuery('DELETE FROM journal_revisions WHERE post=? AND id NOT IN (SELECT id FROM journal_revisions WHERE post=? ORDER BY id DESC LIMIT 20)',[$id,$id]);
+    }
+    jQuery('UPDATE journal_posts SET payload=?,version=version+1 WHERE id=?',[json_encode($p,JSON_THROW_ON_ERROR),$id]);
+}
+
+function jBatch(): void {
+    $items=json_decode(input('items'),true,8);
+    $op=input('operation');
+    jCheck(is_array($items) && $items && count($items)<=1000);
+    jCheck(in_array($op,['trash','restore','purge','archive','publish','category'],true));
+    jCheck($op!=='purge' || input('confirm')==='USUN');
+    db()->beginTransaction();
+    $posts=jPosts(true,true);
+    foreach ($items as $id=>$version) {
+        $p=$posts[$id]??null;
+        jCheck(is_int($id) && $p && $p['version']===$version,'Lista wpisów się zmieniła. Odśwież panel.');
+        jCheck(!empty($p['trashedAt'])===in_array($op,['restore','purge'],true),'Sprawdź status wpisu.');
+        if ($op==='purge') {
+            jQuery('DELETE FROM journal_urls WHERE post=?',[$id]);
+            jQuery('DELETE FROM journal_recovery WHERE post=?',[$id]);
+            jQuery('DELETE FROM journal_revisions WHERE post=?',[$id]);
+            jQuery('DELETE FROM journal_posts WHERE id=?',[$id]);
+            continue;
+        }
+        if ($op==='trash') {
+            $p['trashedAt']=time();
+        } elseif ($op==='restore') {
+            unset($p['trashedAt']);
+            $p['state']='draft';
+            $p['date']=0;
+        } elseif ($op==='category') {
+            jCheck(isset(jCategories()[input('category')]));
+            $p['category']=input('category');
+        } elseif ($op==='publish') {
+            if ($p['state']==='published') continue;
+            $p['state']='published';
+            $p['when']='';
+            $p=jClean($p,$id);
+        } else {
+            $p['state']='archive';
+        }
+        jUpdate($id,$p,!in_array($op,['trash','restore'],true));
+    }
+    if ($op==='purge') {
+        foreach ($posts as $id=>$p) {
+            if (isset($items[$id])) continue;
+            $remaining=array_values(array_diff($p['related']??[],array_keys($items)));
+            if ($remaining!==($p['related']??[])) {
+                $p['related']=$remaining;
+                jUpdate($id,$p,false);
+            }
+        }
+    }
+    db()->commit();
+}
+
 function jAdmin(string $action): never {
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
@@ -131,7 +194,9 @@ function jAdmin(string $action): never {
         $post=jPosts(true)[$id]??null;
         jCheck(!$id || $post!==null);
         $result=[];
-        if ($action==='journal-upload') {
+        if ($action==='journal-batch') {
+            jBatch();
+        } elseif ($action==='journal-upload') {
             $result['url']=uploadImage('photo');
             jCheck((bool)$result['url'],'Wybierz zdjęcie.');
         } elseif ($action==='journal-category') {
@@ -146,6 +211,7 @@ function jAdmin(string $action): never {
             $result['history']=jQuery('SELECT id,stamp,payload FROM journal_revisions WHERE post=? ORDER BY id DESC',[$id])->fetchAll(PDO::FETCH_ASSOC);
             $result['recovery']=jQuery('SELECT payload FROM journal_recovery WHERE post=?',[$id])->fetchColumn();
         } else {
+            jCheck(empty($post['trashedAt']), 'Najpierw przywróć wpis z kosza.');
             jCheck(in_array($action,['journal-auto','journal-save'],true));
             jCheck((int)input('version')===($post['version']??0),'Wpis zmienił się w innej karcie. Odśwież panel.');
             $raw=input('data');
@@ -159,12 +225,11 @@ function jAdmin(string $action): never {
                 $json=json_encode($p,JSON_THROW_ON_ERROR);
                 db()->beginTransaction();
                 if ($id) {
-                    jQuery('INSERT INTO journal_revisions(post,stamp,payload) SELECT id,?,payload FROM journal_posts WHERE id=?',[time(),$id]);
-                    jQuery('DELETE FROM journal_revisions WHERE post=? AND id NOT IN (SELECT id FROM journal_revisions WHERE post=? ORDER BY id DESC LIMIT 20)',[$id,$id]);
-                    jQuery('UPDATE journal_posts SET payload=?,version=version+1 WHERE id=?',[$json,$id]);
+                    jUpdate($id,$p);
                 } else {
-                    jQuery('INSERT INTO journal_posts(payload) VALUES(?)',[$json]);
-                    $id=(int)db()->lastInsertId();
+                    // Avoid reusing a purged ID still mentioned in an older article revision.
+                    $id=random_int(1000000,9007199254740991);
+                    jQuery('INSERT INTO journal_posts(id,payload) VALUES(?,?)',[$id,$json]);
                 }
                 jQuery('INSERT OR IGNORE INTO journal_urls VALUES(?,?)',[$p['slug'],$id]);
                 jQuery('DELETE FROM journal_recovery WHERE post=?',[(int)input('id')]);

@@ -15,12 +15,14 @@ function admin(): void {
         if (!$authenticated) { render('message','Brak dostępu',['message'=>'Zaloguj się do panelu.'],403,true); return; }
         $product=is_string($_GET['slug']??null)?product($_GET['slug'],true):null;
         if (!$product) { render('message','Nie znaleziono modelu',['message'=>'Nie znaleziono modelu.'],404,true); return; }
+        header('X-Frame-Options: SAMEORIGIN');
         header('Cache-Control: no-store');
         render('product',$product['name'],['product'=>$product,'modelPreview'=>true],200,true); return;
     }
     if ($authenticated && ($_GET['preview']??'')==='journal' && $_SERVER['REQUEST_METHOD']==='GET') {
         $entry=jPosts(true)[(int)($_GET['id']??0)]??null;
         if (!$entry) { render('message','Brak wpisu',['message'=>'Nie znaleziono wpisu.'],404,true); return; }
+        header('X-Frame-Options: SAMEORIGIN');
         header('Cache-Control: no-store');
         render('article',$entry['title'],['entry'=>$entry,'preview'=>true],200,true); return;
     }
@@ -67,6 +69,14 @@ function admin(): void {
                     setMaintenance($mode==='1');
                     adminSaved('maintenance', $mode === '1' ? 'Tryb serwisowy został włączony.' : 'Tryb serwisowy został wyłączony.');
                 }
+            }
+            if ($action==='media-upload' || $action==='media-replace') {
+                try { adminSaved('media',studioUpload($action==='media-replace')); }
+                catch (InvalidArgumentException $exception) { $error=$exception->getMessage(); }
+            }
+            if ($action==='batch-models') {
+                try { updateSelectedModels(); adminSaved('catalog','Zapisano zmiany zaznaczonych modeli.'); }
+                catch (InvalidArgumentException $exception) { $error=$exception->getMessage(); }
             }
             if ($action==='save-model') {
                 try { saveModel(); adminSaved('catalog', 'Model został zapisany.'); }
@@ -126,11 +136,11 @@ function admin(): void {
         $noticeTarget = match (input('action')) {
             'request-settings' => 'requests-settings',
             'material' => 'materials',
-            'retire' => 'media',
+            'retire','media-upload','media-replace' => 'media',
             'homepage', 'maintenance', 'site-settings' => input('action'),
             'save-model' => input('new_model') === '1' || !in_array(input('slug'), array_column($models, 'slug'), true)
                 ? 'new-model' : 'model-'.input('slug'),
-            'hide-model', 'restore-model', 'duplicate-model', 'revision' => 'catalog',
+            'batch-models','hide-model', 'restore-model', 'duplicate-model', 'revision' => 'catalog',
             'deadline', 'order-note', 'status', 'order-phone', 'order-review', 'order-notify' => in_array(input('id'), array_column($orders, 'id'), true)
                 ? 'order-'.input('id') : 'orders',
             default => 'overview',

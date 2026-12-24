@@ -72,8 +72,8 @@
     }
     function serialize(){
         const data={};
-        for(const k of ['title','slug','category','state','when','excerpt','alt','cover'])data[k]=field(k).value;
-        for(const k of ['home','featured'])data[k]=field(k).checked;
+        for(const k of ['title','slug','category','state','when','excerpt','alt','cover','seoTitle','seoDescription','seoImage'])data[k]=field(k).value;
+        for(const k of ['home','featured','noindex'])data[k]=field(k).checked;
         for(const k of ['products','related'])data[k]=multi(field(k));
         data.blocks=Array.from($('blocks').children,b=>b.read());
         return JSON.stringify(data);
@@ -81,14 +81,16 @@
     const localDate=stamp=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw',dateStyle:'short',timeStyle:'short'}).format(new Date(stamp*1000)).replace(' ','T');
     function fill(p){
         form.reset();
-        for(const k of ['title','slug','category','state','excerpt','alt'])if(p[k])field(k).value=p[k];
+        for(const k of ['title','slug','category','state','excerpt','alt','seoTitle','seoDescription'])if(p[k])field(k).value=p[k];
         field('when').value=p.when??(p.date?localDate(p.date):'');
         autoSlug=!p.slug;
-        for(const k of ['home','featured'])field(k).checked=!!p[k];
+        for(const k of ['home','featured','noindex'])field(k).checked=!!p[k];
+        options(field('seoImage'),{'':'Okładka',...names()},[p.seoImage||'']);
         options(field('cover'),names(),[p.cover]);
         $('cover').src=field('cover').value;
+        form.dispatchEvent(new Event('studio-seo'));
         options(field('products'),products,p.products||[]);
-        options(field('related'),Object.fromEntries(Object.values(posts).filter(x=>x.id!==id).map(x=>[x.id,x.title])),p.related||[]);
+        options(field('related'),Object.fromEntries(Object.values(posts).filter(x=>x.id!==id&&(!x.trashedAt||p.related?.includes(String(x.id)))).map(x=>[x.id,x.title])),p.related||[]);
         $('blocks').replaceChildren();(p.blocks||[{type:'text'}]).forEach(b=>block(b));
     }
     async function open(p={},copy=false){
@@ -107,21 +109,66 @@
             if(!recovery&&!history.length)$('history').textContent='Brak poprzednich wersji.';
         }catch(e){$('message').textContent=e.message;}
     }
-    const rows=document.querySelectorAll('#journal .j-row');
-    for(const row of rows){
-        const p=posts[row.dataset.id];
-        row.querySelector('[data-edit]').onclick=()=>open(p);
-        row.querySelector('[data-copy]').onclick=()=>open(p,true);
+    const rows=Array.from(document.querySelectorAll('#journal .j-row'));
+    const tabs=Array.from($('tabs').querySelectorAll('button'));
+    const box=row=>row.querySelector('input[type=checkbox]');
+    let state=sessionStorage.getItem('journal-filter')||'';
+    if(!tabs.some(t=>t.dataset.state===state))state='';
+    const selected=()=>rows.filter(r=>!r.hidden&&box(r).checked);
+    function summary(){
+        const count=selected().length, visible=rows.filter(r=>!r.hidden).length;
+        $('all').checked=!!visible&&count===visible;
+        $('all').indeterminate=count>0&&count<visible;
+        $('all').disabled=!visible;
+        $('apply').disabled=!count;
+        $('status').textContent=visible?'Wpisy: '+visible+' · Zaznaczono: '+count:'Brak wpisów w tym widoku.';
     }
-    for(const key of ['search','cat','state'])$(key).oninput=()=>{
-        let count=0;
+    function filter(){
+        const trash=state==='trash';
+        for(const t of tabs)t.setAttribute('aria-pressed',String(t.dataset.state===state));
         for(const row of rows){
             const p=posts[row.dataset.id];
-            row.hidden=!p.title.toLowerCase().includes($('search').value.toLowerCase())||!!($('cat').value&&p.category!==$('cat').value)||!!($('state').value&&p.state!==$('state').value);
-            if(!row.hidden)count++;
+            row.hidden=!!p.trashedAt!==trash || (!trash&&!!state&&p.state!==state)
+                || !p.title.toLowerCase().includes($('search').value.trim().toLowerCase())
+                || !!($('cat').value&&p.category!==$('cat').value);
+            if(row.hidden)box(row).checked=false;
         }
-        $('status').textContent='Wpisy: '+count;
-    };
+        for(const option of $('op').options)option.hidden=['restore','purge'].includes(option.value)!==trash;
+        $('op').value=trash?'restore':'archive';
+        $('target').hidden=true;
+        $('empty').hidden=!trash||!!$('search').value||!!$('cat').value||!rows.some(r=>!r.hidden);
+        summary();
+    }
+    async function batch(operation,list){
+        if(!list.length||busy)return;
+        const names={trash:'Przenieść do kosza',restore:'Przywrócić jako szkic',purge:'Trwale usunąć wraz z historią i adresami',publish:'Opublikować teraz',archive:'Zarchiwizować',category:'Zmienić kategorię'};
+        const what=list.length===1?'„'+posts[list[0].dataset.id].title+'”':'wybrane wpisy ('+list.length+')';
+        if(!confirm(names[operation]+' '+what+'?'+(operation==='purge'?' Tej operacji nie można cofnąć.':'')))return;
+        const items=Object.fromEntries(list.map(r=>[r.dataset.id,posts[r.dataset.id].version]));
+        busy=true;
+        try{
+            await send('batch',{id:0,items:JSON.stringify(items),operation,category:$('target').value,confirm:operation==='purge'?'USUN':''});
+            sessionStorage.setItem('journal-filter',operation==='restore'?'draft':state);
+            location.hash='journal';location.reload();
+        }catch(e){$('status').textContent=e.message;busy=false;}
+    }
+    for(const row of rows){
+        const p=posts[row.dataset.id];
+        if(!p.trashedAt){
+            row.querySelector('[data-edit]').onclick=()=>open(p);
+            row.querySelector('[data-copy]').onclick=()=>open(p,true);
+        }
+        box(row).onchange=summary;
+        for(const b of row.querySelectorAll('[data-op]'))b.onclick=()=>batch(b.dataset.op,[row]);
+    }
+    for(const t of tabs)t.onclick=()=>{state=t.dataset.state;filter();};
+    $('op').onchange=()=>$('target').hidden=$('op').value!=='category';
+    $('all').onchange=()=>{for(const r of rows)box(r).checked=!r.hidden&&$('all').checked;summary();};
+    $('apply').onclick=()=>batch($('op').value,selected());
+    $('empty').onclick=()=>batch('purge',rows.filter(r=>!r.hidden));
+    for(const key of ['search','cat'])$(key).oninput=filter;
+    sessionStorage.removeItem('journal-filter');
+    filter();
     $('new').onclick=()=>open();
     $('add').onclick=()=>{block({type:$('type').value}).focus();mark();};
     field('cover').onchange=()=>$('cover').src=field('cover').value;
@@ -134,7 +181,7 @@
         try{
             const {url}=await send('upload',{photo:$('file').files[0]});
             images.unshift(url);
-            for(const select of [field('cover'),...form.querySelectorAll('.j-image')])select.add(new Option(url.split('/').pop(),url),0);
+            for(const select of [field('cover'),field('seoImage'),...form.querySelectorAll('.j-image')])select.add(new Option(url.split('/').pop(),url),0);
             $('message').textContent='Dodano zdjęcie na początek listy.';
         }catch(e){$('message').textContent=e.message;}
         $('file').value='';

@@ -79,9 +79,12 @@ function studioHistory(string $slug): array {
 }
 function usedMedia(): array {
     $used=[siteSetting('cover'),...jUsed()];
-    foreach(catalog(true) as $p) array_push($used,...modelImages($p));
+    foreach(catalog(true) as $p) array_push($used,$p['seoImage']??'',...modelImages($p));
     foreach(materials() as $m) $used[]=$m['photo'];
-    foreach(db()->query('SELECT payload FROM revisions') as $r) array_push($used,...modelImages(json_decode($r['payload'],true,512,JSON_THROW_ON_ERROR)));
+    foreach(db()->query('SELECT payload FROM revisions') as $r) {
+        $p=json_decode($r['payload'],true,512,JSON_THROW_ON_ERROR);
+        array_push($used,$p['seoImage']??'',...modelImages($p));
+    }
     return $used;
 }
 function studioAction(string $action): string {
@@ -145,4 +148,65 @@ function studioLock() {
     $lock=fopen(storageDir().'/.studio.lock','c');
     if (!$lock || !flock($lock,LOCK_EX)) throw new RuntimeException('Storage lock unavailable');
     return $lock;
+}
+
+function studioUpload(bool $replace): string {
+    $items=$_FILES['photos']??[];
+    $count=is_array($items['name']??null)?count($items['name']):0;
+    if (!$count || $count>12) throw new InvalidArgumentException('Wybierz od 1 do 12 zdjęć.');
+    $original=input('media');
+    if ($replace && ($count!==1 || input('confirm')!=='1' || !in_array($original,mediaLibrary(),true))) {
+        throw new InvalidArgumentException('Sprawdź zdjęcie i potwierdź zamianę.');
+    }
+    $folder=storageDir().'/images/';
+    $created=[];
+    try {
+        for ($i=0;$i<$count;$i++) {
+            foreach (['name','type','tmp_name','error','size'] as $key) $_FILES['studio_photo'][$key]=$items[$key][$i]??null;
+            $photo=uploadImage('studio_photo');
+            if (!$photo) throw new InvalidArgumentException('Wybierz zdjęcie.');
+            $created[]=$folder.basename($photo);
+        }
+        if (!$replace) return 'Dodano zdjęcia. Liczba plików: '.$count;
+        $file=$folder.basename($original);
+        $trash=storageDir().'/trash';
+        if (!is_dir($trash) && !mkdir($trash,0700)) throw new RuntimeException('Trash unavailable');
+        $backup=$trash.'/'.bin2hex(random_bytes(16)).'.webp';
+        if (!copy($file,$backup) || !rename($created[0],$file)) throw new RuntimeException('Replacement failed');
+        return 'Zdjęcie zastąpione we wszystkich miejscach. Poprzedni plik zachowano w koszu.';
+    } catch (Throwable $e) {
+        foreach ($created as $file) @unlink($file);
+        throw $e;
+    }
+}
+
+function studioMediaDetails(array $library,array $models,array $entries): array {
+    $results=[]; $groups=[];
+    foreach ($library as $url) {
+        $path=storageDir().'/images/'.basename($url);
+        $info=@getimagesize($path);
+        $results[$url]=['dimensions'=>$info?($info[0].' × '.$info[1]):'—','size'=>ceil(filesize($path)/1024),'uses'=>[]];
+        $groups[filesize($path)][]=$url;
+    }
+    foreach ($groups as $urls) {
+        if (count($urls)<2) continue;
+        $byHash=[];
+        foreach ($urls as $url) $byHash[hash_file('sha256',storageDir().'/images/'.basename($url))][]=$url;
+        foreach ($byHash as $same) if (count($same)>1) foreach ($same as $url) $results[$url]['copies']=count($same);
+    }
+    $record=static function(array $fields,string $name) use (&$results) {
+        array_walk_recursive($fields,static function($url) use (&$results,$name) {
+            if (is_string($url) && isset($results[$url])) $results[$url]['uses'][$name]=true;
+        });
+    };
+    foreach ($models as $model) $record([$model['seoImage']??'',...modelImages($model)],'Model · '.$model['name']);
+    foreach (materials() as $m) $record([$m['photo']],'Materiał · '.$m['label']);
+    foreach ($entries as $post) $record($post,(!empty($post['trashedAt'])?'Kosz · ':'Dziennik · ').$post['title']);
+    $record([siteSetting('cover')],'Strona główna');
+    foreach (['revisions','journal_revisions','journal_recovery'] as $table) {
+        foreach(db()->query("SELECT payload FROM $table") as $row) {
+            $record(json_decode($row['payload'],true,512,JSON_THROW_ON_ERROR),'Historia lub kopia robocza');
+        }
+    }
+    return $results;
 }

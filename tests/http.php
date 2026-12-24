@@ -169,6 +169,11 @@ req('/admin/',303,['csrf'=>$csrf,'action'=>'duplicate-model','slug'=>'test-model
 req('/produkt/test-model-kopia/',404);
 has(req('/admin/?preview=model&slug=test-model-kopia',200),'ART-42');
 has(req('/admin/',200),'test-model-kopia');
+$batchModels=['csrf'=>$csrf,'action'=>'batch-models','selected'=>['test-model-kopia']];
+req('/admin/',303,$batchModels+['operation'=>'trash']);
+has(req('/admin/',200),'Przywróć jako ukryty');
+req('/admin/',303,$batchModels+['operation'=>'recover']);
+req('/produkt/test-model-kopia/',404);
 req('/admin/',303,['csrf'=>$csrf,'action'=>'restore-model','slug'=>'test-model-kopia']);
 has(req('/produkt/test-model-kopia/',200),'85, 95, 105 cm');
 req('/admin/',303,['csrf'=>$csrf,'action'=>'hide-model','slug'=>'test-model-kopia']);
