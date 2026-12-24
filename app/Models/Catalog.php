@@ -96,7 +96,7 @@ function persistModel(array $p,bool $hidden): void {
 }
 function changeModelVisibility(string $slug,bool $hidden): void {
     $p=product($slug,true);
-    if (!$p) throw new InvalidArgumentException('Nie znaleziono modelu.');
+    if (!$p || !empty($p['trashedAt'])) throw new InvalidArgumentException('Nie znaleziono modelu.');
     $p['updated_at']=gmdate('c');
     persistModel($p,$hidden);
 }

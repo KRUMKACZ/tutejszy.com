@@ -102,6 +102,8 @@ function studioAction(string $action): string {
         $q->execute([input('revision'),input('slug')]);
         if (!$raw=$q->fetchColumn()) throw new InvalidArgumentException('Wersja niedostępna.');
         $p=json_decode($raw,true,512,JSON_THROW_ON_ERROR);
+        if (!empty(product(input('slug'),true)['trashedAt'])) throw new InvalidArgumentException('Przywróć model z kosza.');
+        unset($p['trashedAt']);
         $p['updated_at']=gmdate('c');
         persistModel($p,!empty($p['hidden']));
         return 'model-'.$p['slug'];

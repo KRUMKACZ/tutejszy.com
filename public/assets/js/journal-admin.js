@@ -112,7 +112,8 @@
     const rows=Array.from(document.querySelectorAll('#journal .j-row'));
     const tabs=Array.from($('tabs').querySelectorAll('button'));
     const box=row=>row.querySelector('input[type=checkbox]');
-    let state=sessionStorage.getItem('journal-filter')||'';
+    let state='';
+    try { state=sessionStorage.getItem('journal-filter')||''; } catch { /* Optional tab preference */ }
     if(!tabs.some(t=>t.dataset.state===state))state='';
     const selected=()=>rows.filter(r=>!r.hidden&&box(r).checked);
     function summary(){
@@ -148,7 +149,7 @@
         busy=true;
         try{
             await send('batch',{id:0,items:JSON.stringify(items),operation,category:$('target').value,confirm:operation==='purge'?'USUN':''});
-            sessionStorage.setItem('journal-filter',operation==='restore'?'draft':state);
+            try { sessionStorage.setItem('journal-filter',operation==='restore'?'draft':state); } catch { /* Optional */ }
             location.hash='journal';location.reload();
         }catch(e){$('status').textContent=e.message;busy=false;}
     }
@@ -167,7 +168,7 @@
     $('apply').onclick=()=>batch($('op').value,selected());
     $('empty').onclick=()=>batch('purge',rows.filter(r=>!r.hidden));
     for(const key of ['search','cat'])$(key).oninput=filter;
-    sessionStorage.removeItem('journal-filter');
+    try { sessionStorage.removeItem('journal-filter'); } catch { /* Optional */ }
     filter();
     $('new').onclick=()=>open();
     $('add').onclick=()=>{block({type:$('type').value}).focus();mark();};

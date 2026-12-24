@@ -73,6 +73,7 @@ has($page,'id="j-new"');
 has($page,'Jak dbać o skórę naturalną?');
 $journalToken=token($page);
 require __DIR__.'/journal-http.php';
+require __DIR__.'/media-http.php';
 $expectedSections = ['overview','orders','catalog','materials','costs','journal','media','homepage','site-settings','requests-settings','maintenance','diagnostics','login-history'];
 preg_match('~<nav class="admin-nav".*?</nav>~s', $page, $nav);
 preg_match_all('~href="#([^"]+)"~', $nav[0] ?? '', $links);
