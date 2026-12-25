@@ -20,6 +20,7 @@ studioAction('material');
 expectStudio(!modelOrderable($p) && !leatherColors($p));
 $_POST=$editModel;
 unset($_POST['extras']);
+$_POST['model_version']=modelFingerprint(product('studio-check',true));
 saveModel();
 $p=product('studio-check');
 expectStudio($p['extras']['leather']['material-'.$id]===12.5);

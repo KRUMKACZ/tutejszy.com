@@ -1,13 +1,73 @@
 (()=>{
     const $=id=>document.getElementById('j-'+id);
-    const {posts,images,products,types,csrf}=JSON.parse(document.getElementById('journal-data').textContent);
+    let {posts,images,products,types,csrf,remaining}=JSON.parse(document.getElementById('journal-data').textContent);
     const dialog=$('dialog'), form=$('form'), field=name=>form.elements.namedItem(name);
     let id=0, version=0, dirty=false, busy=false, changes=0, autoSlug=true;
-    const mark=()=>{dirty=true;changes++;$('message').textContent='Niezapisane zmiany';};
+    let generation=0, draftKey='', pending=false, last=-1, saved=false;
+    let expires=Date.now()+remaining*1000;
+    const prefix='tutejszy.journal.';
+    const message=(text,state='info')=>{
+        $('message').dataset.tone=state;
+        $('message').textContent=text;
+    };
+    function backup(){
+        if(!dirty)return true;
+        try{
+            sessionStorage.setItem(draftKey,JSON.stringify({id,version,data:serialize(),stamp:Date.now()}));
+            return true;
+        }catch{return false;}
+    }
+    function mark(){
+        dirty=true;changes++;
+        if(backup())message('Niezapisane zmiany','pending');
+        else message('Brak kopii lokalnej. Zapisz wpis przed zamknięciem.','error');
+    }
+    function drafts(){
+        const list=$('drafts');
+        list.replaceChildren();
+        try{
+            for(const key of Object.keys(sessionStorage).filter(k=>k.startsWith(prefix))){
+                const item=JSON.parse(sessionStorage.getItem(key));
+                const data=JSON.parse(item.data);
+                const row=el('div');
+                row.append(el('strong',data.title||'Bez tytułu'),el('span',localDate(item.stamp/1000).replace('T',' ')));
+                button(row,'Przywróć wersję roboczą',()=>{
+                    if(item.id && posts[item.id]?.version!==item.version){
+                        if(!confirm('Wpis zmienił się lub został usunięty. Otworzyć jako nowy szkic?'))return;
+                        open(data,true,key);
+                    }else open({...data,id:item.id,version:item.version},false,key);
+                });
+                button(row,'Usuń kopię z karty',()=>{
+                    if(confirm('Usunąć lokalną kopię?')){sessionStorage.removeItem(key);drafts();}
+                });
+                list.append(row);
+            }
+        }catch{list.textContent='Pamięć karty niedostępna.';}
+    }
+    function checkSession(){
+        if(!dialog.open || expires-Date.now()>120000)return;
+        $('session').hidden=false;
+        $('warning').textContent=Date.now()>=expires?'Sesja wygasła. Zaloguj się w nowej karcie.':'Sesja wygaśnie za mniej niż 2 minuty. Zapisz wpis.';
+    }
+    setInterval(checkSession,10000);
+    $('retry').onclick=async()=>{
+        if(busy)return;
+        try{
+            const res=await fetch('/admin/?editor-session=1',{cache:'no-store'});
+            if(!res.ok)throw Error();
+            const session=await res.json();
+            csrf=session.csrf;expires=Date.now()+session.remaining*1000;
+            document.querySelectorAll('input[name=csrf]').forEach(n=>n.value=csrf);
+            $('session').hidden=true;
+            if(dirty)form.requestSubmit();
+            else message('Sesja aktywna','ok');
+        }catch{message('Sprawdź połączenie i zaloguj się w nowej karcie.','error');}
+    };
     async function send(action,fields={}){
         const body=new FormData();
         Object.entries({csrf,id,version,action:'journal-'+action,...fields}).forEach(([k,v])=>body.set(k,v));
         const res=await fetch('/admin/',{method:'POST',body});
+        if(res.status===403){expires=0;checkSession();}
         if(!res.headers.get('content-type')?.includes('application/json')) throw Error('Sprawdź sesję. Otwórz panel w nowej karcie.');
         const result=await res.json();
         if(!res.ok) throw Error(result.error);
@@ -93,18 +153,23 @@
         options(field('related'),Object.fromEntries(Object.values(posts).filter(x=>x.id!==id&&(!x.trashedAt||p.related?.includes(String(x.id)))).map(x=>[x.id,x.title])),p.related||[]);
         $('blocks').replaceChildren();(p.blocks||[{type:'text'}]).forEach(b=>block(b));
     }
-    async function open(p={},copy=false){
+    async function open(p={},copy=false,key=''){
+        const active=++generation;
+        draftKey=key||prefix+Date.now()+'-'+Math.random().toString(36).slice(2);
+        last=-1;saved=false;pending=false;
         id=copy?0:p.id||0;version=copy?0:p.version||0;
         fill(copy?{...p,title:p.title+' (kopia)',slug:'',state:'draft',date:0,home:false,featured:false}:p);
         dirty=false;$('message').textContent='';$('history').replaceChildren();
         dialog.showModal();form.scrollTop=0;
+        $('session').hidden=true;checkSession();
+        if(key||copy)mark();
         try{
-            const active=id,{recovery,history}=await send('history');
-            if(active!==id)return;
+            const {recovery,history}=await send('history');
+            if(active!==generation)return;
             const restore=(label,json)=>button($('history'),label,()=>{
                 if(!dirty||confirm('Zastąpić bieżącą treść?')){fill(JSON.parse(json));mark();form.scrollTop=0;}
             });
-            if(recovery){restore('Odzyskaj automatyczny zapis',recovery);$('message').textContent='Dostępny zapis w historii';}
+            if(recovery){restore('Odzyskaj automatyczny zapis',recovery);if(!dirty)message('Dostępny zapis w historii');}
             for(const item of history)restore(localDate(item.stamp)+' · '+JSON.parse(item.payload).title,item.payload);
             if(!recovery&&!history.length)$('history').textContent='Brak poprzednich wersji.';
         }catch(e){$('message').textContent=e.message;}
@@ -170,6 +235,7 @@
     for(const key of ['search','cat'])$(key).oninput=filter;
     try { sessionStorage.removeItem('journal-filter'); } catch { /* Optional */ }
     filter();
+    drafts();
     $('new').onclick=()=>open();
     $('add').onclick=()=>{block({type:$('type').value}).focus();mark();};
     field('cover').onchange=()=>$('cover').src=field('cover').value;
@@ -188,26 +254,71 @@
         $('file').value='';
     };
     form.oninput=mark;
-    $('close').onclick=()=>{if(!busy&&(!dirty||confirm('Zamknąć bez zapisywania?'))){dirty=false;dialog.close();}};
+    function finish(){
+        try{sessionStorage.setItem('journal-scroll',String(window.scrollY));}catch{}
+        location.hash='journal';location.reload();
+    }
+    try{
+        const y=sessionStorage.getItem('journal-scroll');
+        sessionStorage.removeItem('journal-scroll');
+        if(y!==null && location.hash==='#journal')window.addEventListener('load',()=>requestAnimationFrame(()=>window.scrollTo(0,Number(y))));
+    }catch{}
+    $('close').onclick=()=>{
+        if(busy)return;
+        if(dirty && !confirm(backup()?'Zamknąć i zachować wersję w tej karcie?':'Brak kopii. Zamknąć i utracić zmiany?'))return;
+        dirty=false;generation++;dialog.close();drafts();
+        if(saved)finish();
+    };
     dialog.oncancel=e=>{e.preventDefault();$('close').click();};
     window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue='';}});
-    let last=-1;
     async function save(auto){
-        if(busy)return;
+        if(busy){
+            if(!auto){pending=true;message('Zapis w kolejce…','pending');}
+            return;
+        }
         busy=true;
         const current=changes;
+        form.setAttribute('aria-busy','true');
         try{
             const data=serialize();
-            $('message').textContent='Zapisywanie…';
-            await send(auto?'auto':'save',{data});
+            message('Zapisywanie…','pending');
+            const result=await send(auto?'auto':'save',{data});
             last=current;
-            if(auto)$('message').textContent='Kopia robocza zapisana';
-            else {dirty=false;location.hash='journal';location.reload();}
-        }catch(e){$('message').textContent=e.message;}
-        finally{busy=false;}
+            if(!auto){
+                id=result.id;version=result.version;saved=true;
+                if(current===changes){
+                    dirty=false;pending=false;
+                    try{sessionStorage.removeItem(draftKey);}catch{}
+                    finish();
+                    return;
+                }
+                backup();
+            }
+            if(current!==changes)message('Nowsze zmiany czekają na zapis','pending');
+            else message('Kopia na serwerze · '+localDate(Date.now()/1000).slice(-5),'ok');
+        }catch(e){
+            const copy=backup();
+            const offline=e instanceof TypeError;
+            if(offline){$('session').hidden=false;$('warning').textContent='Po odzyskaniu połączenia ponów zapis.';}
+            message((offline?'Brak połączenia.':e.message)+(copy&&dirty?' Kopia w tej karcie.':''),'error');
+            if(offline || expires<=Date.now())pending=false;
+        }finally{
+            busy=false;form.removeAttribute('aria-busy');
+            if(pending){pending=false;form.requestSubmit();}
+        }
     }
-    setInterval(()=>{if(dialog.open&&dirty&&last!==changes)save(true);},30000);
+    setInterval(()=>{
+        if(!dialog.open || !dirty || last===changes || busy || Date.now()>=expires)return;
+        if(id)save(true);
+        else if(backup()){last=changes;message('Kopia w tej karcie · '+localDate(Date.now()/1000).slice(-5),'ok');}
+    },30000);
     form.onsubmit=event=>{event.preventDefault();save(false);};
+    dialog.addEventListener('keydown',event=>{
+        if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='s'){
+            event.preventDefault();
+            if(!event.repeat)form.requestSubmit();
+        }
+    });
     $('rubric').onsubmit=async event=>{
         event.preventDefault();
         try{await send('category',Object.fromEntries(new FormData(event.target)));location.hash='journal';location.reload();}

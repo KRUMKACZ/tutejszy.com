@@ -31,10 +31,7 @@
 }
 
 /* The dialog clips all four corners, including the form's scrollbar. */
-#j-dialog{width:min(920px,96vw);max-height:92dvh;margin:auto;overflow:hidden;border:0;border-radius:18px;padding:0;color:var(--admin-ink)}
-@supports (corner-shape:squircle){
-    #j-dialog{border-radius:32px;corner-shape:squircle}
-}
+#j-dialog{width:min(920px,96vw);max-height:92dvh;margin:auto;overflow:hidden;border:0;border-radius:12px;padding:0;color:var(--admin-ink)}
 #j-dialog::backdrop{background:#121c16aa}
 #j-form{max-height:inherit;overflow:auto;overscroll-behavior:contain;scroll-padding-top:95px;padding:0 clamp(12px,3vw,30px) 25px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
 #j-form label,#j-form select{min-width:0;max-width:100%}

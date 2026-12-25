@@ -3,7 +3,12 @@
 PHP 8.4 / Apache / SQLite. Development: develop; production: master.
 Public document root MUST be `public/` (never the repository root). Existing images and video moved without modification.
 
-[Historia zmian](CHANGELOG.md) · 1.1.0
+[Historia zmian](CHANGELOG.md) · 1.2.0
+
+## Workshop editing (1.2.0)
+Use Ctrl/Cmd + S in a model or journal editor. Model updates must include the rendered model_version token. If another tab changed a model, copy your edits to the current version. Re-select files after validation errors. Deleting an inquiry requires its number.
+
+Journal recovery copies use sessionStorage in the current tab. Save a draft on the server before closing the tab. Existing articles also retain server autosave. Sign in again in a separate tab after session expiry and retry in the original editor. Local drafts can be removed individually. Publication times use Europe/Warsaw. Date controls accept typing, arrows, Page Up/Down and Escape. Native fields remain available without the enhanced calendar. No database migration is required.
 
 ## Configurator
 New inquiries store the selected hardware separately from model specifications, the base price, applicable surcharges and the priced total when surcharges apply. Individual quotes remain unpriced. After editing options, refresh the preview before using the email link. Belts without a fixed length list accept a custom 30–250 cm length. No database migration or server configuration change is needed.

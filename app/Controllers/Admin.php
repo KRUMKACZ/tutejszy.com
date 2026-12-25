@@ -10,6 +10,13 @@ function admin(): void {
     $hash=env('TUTEJSZY_ADMIN_PASSWORD_HASH');
     if ($hash === '') { render('message','Nie znaleziono strony',['message'=>'Nie znaleziono strony.'],404,true); return; }
     $authenticated = adminAuthenticated();
+    if (($_SERVER['REQUEST_METHOD']??'GET')==='GET' && isset($_GET['editor-session'])) {
+        header('Cache-Control: no-store');
+        header('Content-Type: application/json');
+        if (!$authenticated) { http_response_code(403); echo '{}'; return; }
+        echo json_encode(['csrf'=>csrf(),'remaining'=>adminSecondsLeft()]);
+        return;
+    }
     if ($authenticated && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && ($_GET['preview'] ?? '') === 'maintenance') maintenancePage(true);
     if (($_SERVER['REQUEST_METHOD']??'GET')==='GET' && ($_GET['preview']??'')==='model') {
         if (!$authenticated) { render('message','Brak dostępu',['message'=>'Zaloguj się do panelu.'],403,true); return; }
@@ -122,7 +129,13 @@ function admin(): void {
                 } catch (InvalidArgumentException $exception) { $error = $exception->getMessage(); }
             }
             if ($action==='delete') {
-                db()->prepare('DELETE FROM orders WHERE id=?')->execute([input('id')]); adminSaved('orders', 'Zapytanie zostało usunięte.');
+                $number=input('confirm_number');
+                $delete=db()->prepare('DELETE FROM orders WHERE id=? AND COALESCE((SELECT number FROM order_numbers WHERE order_id=orders.id),id)=?');
+                if ($number!=='') {
+                    $delete->execute([input('id'),$number]);
+                    if ($delete->rowCount()===1) adminSaved('orders', 'Usunięto zapytanie '.$number.'.');
+                }
+                $error='Nie usunięto zapytania. Sprawdź numer i upewnij się, że zapytanie nadal istnieje.';
             }
         }
     }
@@ -141,7 +154,7 @@ function admin(): void {
             'save-model' => input('new_model') === '1' || !in_array(input('slug'), array_column($models, 'slug'), true)
                 ? 'new-model' : 'model-'.input('slug'),
             'batch-models','hide-model', 'restore-model', 'duplicate-model', 'revision' => 'catalog',
-            'deadline', 'order-note', 'status', 'order-phone', 'order-review', 'order-notify' => in_array(input('id'), array_column($orders, 'id'), true)
+            'delete', 'deadline', 'order-note', 'status', 'order-phone', 'order-review', 'order-notify' => in_array(input('id'), array_column($orders, 'id'), true)
                 ? 'order-'.input('id') : 'orders',
             default => 'overview',
         };

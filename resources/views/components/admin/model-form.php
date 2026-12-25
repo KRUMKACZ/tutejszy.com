@@ -3,6 +3,8 @@ $isNew=$model['slug']==='';
 $modelTarget = $isNew ? 'new-model' : 'model-'.$model['slug'];
 $failed = $error !== '' && $noticeTarget === $modelTarget;
 $field=static fn(string $name,string $fallback): string=>$failed?input($name):$fallback;
+$fingerprint=$isNew?'':modelFingerprint($model);
+$stale=$failed && !$isNew && !hash_equals($fingerprint,input('model_version'));
 $photoOptions=array_unique(array_merge(modelImages($model),archiveImages()));
 $extraImages=array_values(array_diff(modelImages($model),[$model['image']]));
 $storedColors=$model['leather_colors']??[];
@@ -10,10 +12,17 @@ $standardSelection=$failed?(is_array($_POST['leather_standard']??null)?$_POST['l
 $customLines=[];
 foreach(array_diff_key($storedColors,defaultLeatherColors()) as $color) $customLines[]=$color['label'].' | '.$color['hex'];
 $customText=$failed?input('leather_custom'):implode("\n",$customLines);
-if ($noticeTarget === $modelTarget) require ROOT.'/resources/views/components/admin/notice.php';
+if (!$failed && $noticeTarget === $modelTarget) require ROOT.'/resources/views/components/admin/notice.php';
 ?>
 <form method="post" action="/admin/#<?= e($modelTarget) ?>" enctype="multipart/form-data" class="admin-form model-form">
     <input type="hidden" name="csrf" value="<?= e(csrf()) ?>" />
+    <input type="hidden" name="model_version" value="<?= e($failed?input('model_version'):$fingerprint) ?>">
+    <?php if($failed): ?>
+        <p data-model-error role="alert" class="notice notice-error"><?= e($error) ?>
+        <?php if($stale): ?><a href="/admin/#<?= e($modelTarget) ?>" target="_blank" rel="noopener">Otwórz aktualną wersję ↗</a><?php endif; ?>
+        <?php foreach($_FILES as $upload) if(($upload['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE) { echo ' Wybierz pliki ponownie.'; break; } ?>
+        </p>
+    <?php endif; ?>
     <input type="hidden" name="model_details" value="1" /><input type="hidden" name="new_model" value="<?= $isNew?'1':'0' ?>" />
     <div class="form-grid">
         <label>Nazwa modelu<input name="model_name" required maxlength="80" value="<?= e($field('model_name',$model['name'])) ?>" placeholder="np. Classic 01" /></label>
@@ -42,7 +51,7 @@ if ($noticeTarget === $modelTarget) require ROOT.'/resources/views/components/ad
     </fieldset>
     <?php require ROOT.'/resources/views/components/admin/options.php'; ?>
     <div class="photo-editor">
-        <img class="photo-preview" src="<?= e($model['image']) ?>" alt="Podgląd zdjęcia modelu" width="120" height="150" data-photo-preview />
+        <img class="photo-preview" src="<?= e($failed && in_array(input('image'),$photoOptions,true)?input('image'):$model['image']) ?>" alt="Podgląd zdjęcia modelu" width="120" height="150" data-photo-preview />
         <div class="photo-fields">
             <label>Zdjęcie główne<select name="image" data-photo-select><?php foreach($photoOptions as $img): ?><option value="<?= e($img) ?>" <?= $img===$field('image',$model['image'])?'selected':'' ?>><?= e(basename($img)) ?></option><?php endforeach; ?></select></label>
             <label>Lub wgraj własne zdjęcie<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" data-photo-input /><small>JPEG, PNG lub WebP · do 5 MB i 10 MP. Po błędzie wybierz plik ponownie.</small></label>
@@ -56,14 +65,14 @@ if ($noticeTarget === $modelTarget) require ROOT.'/resources/views/components/ad
         <label>Wgraj zdjęcie <?= $i+1 ?><input type="file" name="gallery_photo_<?= $i ?>" accept="image/jpeg,image/png,image/webp" /></label></div>
         <?php endfor; ?>
     </details>
-    <label>Opis zdjęcia głównego (ALT)<input name="imageAlt" maxlength="180" value="<?= e($model['imageAlt']??'') ?>" placeholder="Domyślnie nazwa modelu"></label>
+    <label>Opis zdjęcia głównego (ALT)<input name="imageAlt" maxlength="180" value="<?= e($field('imageAlt',$model['imageAlt']??'')) ?>" placeholder="Domyślnie nazwa modelu"></label>
     <details class="studio-seo"><summary>Widoczność w wyszukiwarkach</summary>
-    <label>Tytuł strony<input name="seoTitle" maxlength="90" value="<?= e($model['seoTitle']??'') ?>"></label>
-    <label>Opis w wyszukiwarce<textarea name="seoDescription" maxlength="220"><?= e($model['seoDescription']??'') ?></textarea></label>
-    <label>Zdjęcie do udostępniania<select name="seoImage"><option value="">Zdjęcie główne</option><?php foreach($photoOptions as $img): ?><option value="<?= e($img) ?>" <?= ($model['seoImage']??'')===$img?'selected':'' ?>><?= e(basename($img)) ?></option><?php endforeach; ?></select></label>
-    <label class="inline-check"><input name="noindex" value="1" type="checkbox" <?= !empty($model['noindex'])?'checked':'' ?>> Wyłącz indeksowanie</label>
+    <label>Tytuł strony<input name="seoTitle" maxlength="90" value="<?= e($field('seoTitle',$model['seoTitle']??'')) ?>"></label>
+    <label>Opis w wyszukiwarce<textarea name="seoDescription" maxlength="220"><?= e($field('seoDescription',$model['seoDescription']??'')) ?></textarea></label>
+    <label>Zdjęcie do udostępniania<select name="seoImage"><option value="">Zdjęcie główne</option><?php foreach($photoOptions as $img): ?><option value="<?= e($img) ?>" <?= $field('seoImage',$model['seoImage']??'')===$img?'selected':'' ?>><?= e(basename($img)) ?></option><?php endforeach; ?></select></label>
+    <label class="inline-check"><input name="noindex" value="1" type="checkbox" <?= $field('noindex',!empty($model['noindex'])?'1':'')==='1'?'checked':'' ?>> Wyłącz indeksowanie</label>
     <output></output></details>
-    <div class="form-actions"><button class="admin-button primary" name="action" value="save-model">Zapisz model</button></div>
+    <div class="form-actions"><span role="status" data-model-status></span><button <?= $stale?'disabled':'' ?> class="admin-button primary" name="action" value="save-model" aria-keyshortcuts="Control+s Meta+s">Zapisz model</button></div>
 </form>
 <?php if (!$isNew && ($versions=studioHistory($model['slug']))): ?>
 <details class="gallery-editor"><summary>Historia zmian (<?= count($versions) ?>)</summary>

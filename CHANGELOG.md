@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 1.2.0 · 2026.12.25 · Bezpieczna edycja
+- Dziennik kolejkuje zapis ręczny, zachowuje późniejsze poprawki w karcie i ostrzega przed końcem sesji. Nowe szkice mają osobne kopie w karcie.
+- Panel wykrywa konflikt wersji modelu, przywraca pola po błędach i wymaga numeru przy usuwaniu zapytania.
+- Dodano skróty zapisu, pasek akcji, kalendarz terminów i publikacji z czasem warszawskim, prostsze zaokrąglenia okien i spójne pola formularzy.
+
 ## 1.1.0 · 2026.12.25 · Konfigurator
 - Wybór okuć i opis modelu są zapisane oddzielnie. Podsumowanie, wiadomość i karta zapytania korzystają z tej samej wyceny.
 - Dopłaty są widoczne przy opcjach i sumowane w groszach. Po zmianie wyboru trzeba odświeżyć podsumowanie przed wysłaniem e-maila.

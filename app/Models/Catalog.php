@@ -184,12 +184,20 @@ function uploadImage(string $field='photo'): ?string {
     chmod($target,0600);
     return '/media/'.$name;
 }
+function modelFingerprint(array $model): string {
+    return hash('sha256',json_encode($model,JSON_THROW_ON_ERROR));
+}
 function saveModel(): void {
     $slug=input('slug'); $name=input('model_name'); $category=input('category'); $description=input('description');
     if (!preg_match('/^[a-z0-9][a-z0-9-]{0,59}$/D',$slug) || $name==='' || strlen($name)>160 || preg_match('//u',$name)!==1 || preg_match('//u',$description)!==1 || !isset(categories()[$category]) || $description==='' || strlen($description)>3000) throw new InvalidArgumentException('Sprawdź identyfikator, nazwę, kategorię i opis.');
     $existing=product($slug,true);
     if (!empty($existing['trashedAt'])) throw new InvalidArgumentException('Przywróć model z kosza.');
     if (isset($_POST['new_model']) && input('new_model')==='1' && $existing) throw new InvalidArgumentException('Identyfikator modelu jest już zajęty.');
+    // The controller holds studioLock through this check and persistModel.
+    if (($existing && !hash_equals(modelFingerprint($existing),input('model_version'))) ||
+        (!$existing && input('model_version')!=='')) {
+        throw new InvalidArgumentException('Model zmieniono w innej karcie. Skopiuj poprawki i otwórz aktualną wersję.');
+    }
     $image=input('image');
     $allowed=array_unique(array_merge(archiveImages(),$existing?modelImages($existing):[]));
     if (!in_array($image,$allowed,true)) throw new InvalidArgumentException('Wybierz zdjęcie.');

@@ -19,7 +19,10 @@ $journalTest=static function(string $token): void {
         return json_decode(req('/admin/',$code,['action'=>$action,'csrf'=>$token,'id'=>$id,'version'=>$version,'data'=>json_encode($entry)]),true,512,JSON_THROW_ON_ERROR);
     };
     $draft=array_replace($entry,['state'=>'draft','slug'=>'szkic-testowy','title'=>'Test daty']);
-    $draftId=$submit($draft,0,0)['id'];
+    $submit($draft,0,0,422,'journal-auto');
+    $created=$submit($draft,0,0);
+    if ($created['version']!==1) throw new RuntimeException('Unexpected draft version');
+    $draftId=$created['id'];
     has(req('/admin/?preview=journal&id='.$draftId,200),'Szkic ·');
     $id=$submit($entry,0,0)['id'];
     $list=req('/admin/',200);
