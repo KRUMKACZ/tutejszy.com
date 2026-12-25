@@ -1,8 +1,9 @@
 <?php
 $rubrics=jCategories();
-$journalData=['posts'=>$entries,'images'=>jImages(),'products'=>array_column($models,'name','slug'),'types'=>J_TYPES,'csrf'=>csrf()];
+$journalData=['posts'=>$entries,'images'=>jImages(),'products'=>array_column($models,'name','slug'),'types'=>J_TYPES,'csrf'=>csrf(),'remaining'=>adminSecondsLeft()];
 ?>
 <script type="application/json" id="journal-data"><?= json_encode($journalData,JSON_HEX_TAG|JSON_HEX_AMP|JSON_THROW_ON_ERROR) ?></script>
+<div id="j-drafts" class="j-recovery"></div>
 <div class="filter-bar j-filters">
 <button class="admin-button primary" type="button" id="j-new">+ Nowy wpis</button>
 <label>Szukaj<input type="search" id="j-search" placeholder="Tytuł wpisu"></label>
@@ -62,13 +63,19 @@ $journalData=['posts'=>$entries,'images'=>jImages(),'products'=>array_column($mo
 <?php endforeach; ?>
 <dialog id="j-dialog" aria-labelledby="j-heading">
 <form id="j-form" class="admin-form">
-<div class="j-actions"><strong id="j-heading">Edytor wpisu</strong><span role="status" id="j-message"></span><button class="admin-button primary">Zapisz</button><button type="button" id="j-close" class="admin-button secondary">Zamknij</button></div>
+<div class="j-actions"><strong id="j-heading">Edytor wpisu</strong><span role="status" id="j-message"></span><button class="admin-button primary" aria-keyshortcuts="Control+s Meta+s">Zapisz</button><button type="button" id="j-close" class="admin-button secondary">Zamknij</button></div>
+<div class="j-recovery" id="j-session" role="status" hidden>
+    <span id="j-warning"></span>
+    <a target="_blank" rel="noopener" href="/admin/">Otwórz panel ↗</a>
+    <button type="button" class="admin-button secondary" id="j-retry">Sprawdź sesję i ponów zapis</button>
+</div>
 <div class="form-grid">
 <label class="full-field">Tytuł<input name="title" required maxlength="120"></label>
 <label>Adres URL<input name="slug" placeholder="Automatycznie z tytułu"></label>
 <label>Kategoria<select name="category"><?php foreach($rubrics as $key=>$name): ?><option value="<?= e($key) ?>"><?= e($name) ?></option><?php endforeach; ?></select></label>
 <label>Status<select name="state"><?php foreach(J_STATES as $key=>$name): ?><option value="<?= $key ?>"><?= $name ?></option><?php endforeach; ?></select></label>
-<label>Data publikacji (Warszawa)<input type="datetime-local" name="when"></label>
+<div class="date-field"><label for="j-when">Data publikacji (Warszawa)</label>
+<input id="j-when" type="datetime-local" name="when"></div>
 <label class="full-field">Zajawka<textarea rows="3" name="excerpt"></textarea></label>
 <label>Okładka<select name="cover"></select><img id="j-cover" alt=""></label>
 <label>Opis okładki<input name="alt"></label>

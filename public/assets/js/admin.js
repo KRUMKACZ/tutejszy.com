@@ -78,7 +78,92 @@
     });
 
     const dirty = new Set();
-    document.querySelectorAll(".model-form, .internal-note, [data-order-review], [data-order-notify], .inquiry-phone form, #site-settings form, #homepage form, #materials form, #requests-settings form").forEach((form) => {
+    const modelForms = [...document.querySelectorAll(".model-form")];
+    function reveal(node) {
+        for(let parent=node.parentElement;parent;parent=parent.parentElement) {
+            if(parent.tagName==="DETAILS") parent.open=true;
+        }
+    }
+    const errorFields = [
+        [/długości|długość paska/i,"belt_lengths"], [/grubość/i,"belt_thickness"],
+        [/czas realizacji/i,"model_lead_time"], [/dopłaty/i,"extras[personal]"],
+        [/cen|wycen/i,"price"], [/identyfikator/i,"slug"], [/kolor/i,"leather_custom"],
+        [/kolejność na stronie/i,"rank"], [/zdjęcie|zdjęcia/i,"image"]
+    ];
+    for(const form of modelForms) {
+        const status=form.querySelector("[data-model-status]");
+        const error=form.querySelector("[data-model-error]");
+        form.addEventListener("input",()=>status.textContent="Niezapisane zmiany");
+        form.addEventListener("invalid",e=>reveal(e.target),true);
+        if(error) {
+            dirty.add(form);
+            const name=errorFields.find(([rx])=>rx.test(error.firstChild.textContent))?.[1];
+            let field=form.elements.namedItem(name||"");
+            if(name==="extras[personal]") field=[...form.elements].find(n=>n.name.startsWith("extras[") && n.value && !/^\d{1,5}([.,]\d{1,2})?$/.test(n.value))||field;
+            if(field&&!field.disabled) {
+                reveal(field);
+                field.setAttribute("aria-invalid","true");
+                error.id="model-error";
+                field.setAttribute("aria-describedby",error.id);
+            }
+            const target=field&&!field.disabled?field:error;
+            window.addEventListener("load",()=>requestAnimationFrame(()=>{
+                target.scrollIntoView({block:"center"});
+                target.focus({preventScroll:true});
+            }));
+        }
+        form.addEventListener("submit",()=>{
+            try{
+                const card=form.closest("details");
+                sessionStorage.setItem("model-position",JSON.stringify({
+                    slug:form.elements.slug.value,
+                    offset:card.getBoundingClientRect().top,
+                    panels:[...form.querySelectorAll("details")].map(d=>d.open)
+                }));
+            }catch{}
+        });
+    }
+    try{
+        const position=JSON.parse(sessionStorage.getItem("model-position"));
+        sessionStorage.removeItem("model-position");
+        if(position && document.querySelector("#catalog .notice-success")){
+            const card=document.getElementById("model-"+position.slug);
+            if(card){
+                card.open=true;
+                card.querySelectorAll(".model-form details").forEach((panel,i)=>panel.open=!!position.panels[i]);
+                const status=card.querySelector("[data-model-status]");
+                if(status)status.textContent="Zapisano zmiany";
+                window.addEventListener("load",()=>requestAnimationFrame(()=>window.scrollBy(0,card.getBoundingClientRect().top-position.offset)));
+            }
+        }
+    }catch{}
+    document.addEventListener("keydown",event=>{
+        if(!(event.ctrlKey||event.metaKey)||event.key.toLowerCase()!=="s"||document.querySelector("dialog[open]"))return;
+        const open=modelForms.filter(f=>f.closest("details").open && f.getClientRects().length);
+        const form=event.target.closest(".model-form") || (open.length===1 && dirty.has(open[0])?open[0]:null);
+        if(!form)return;
+        event.preventDefault();
+        const submit=form.querySelector('[value="save-model"]');
+        if(!event.repeat && !submit.disabled)form.requestSubmit(submit);
+    });
+    document.addEventListener("submit",event=>{
+        const form=event.target;
+        if(event.defaultPrevented||!form.matches(".model-form,.delete-inquiry,.inquiry-control,.internal-note,[enctype='multipart/form-data']"))return;
+        if(form.hasAttribute("aria-busy")){event.preventDefault();return;}
+        form.setAttribute("aria-busy","true");
+        const status=form.querySelector("[data-model-status]");
+        if(status)status.textContent="Zapisywanie…";
+        // Keep the submitter enabled so its action is included in the POST.
+    });
+    window.addEventListener("pageshow",()=>{
+        document.querySelectorAll('form[aria-busy]').forEach(form=>{
+            if(form.id==="j-form")return;
+            form.removeAttribute("aria-busy");
+            const status=form.querySelector("[data-model-status]");
+            if(status)status.textContent="";
+        });
+    });
+    document.querySelectorAll(".model-form, .inquiry-control, .internal-note, [data-order-review], [data-order-notify], .inquiry-phone form, #site-settings form, #homepage form, #materials form, #requests-settings form").forEach((form) => {
         form.addEventListener("change", () => dirty.add(form));
         form.addEventListener("input", () => dirty.add(form));
         form.addEventListener("submit", () => dirty.delete(form));
@@ -113,6 +198,13 @@
     });
     window.addEventListener("beforeunload", (event) => {
         if (dirty.size) {
+            // If navigation is cancelled, the in-progress form must be editable again.
+            document.querySelectorAll('form[aria-busy]:not(#j-form)').forEach(form=>{
+                form.removeAttribute('aria-busy');
+                dirty.add(form);
+                const status=form.querySelector('[data-model-status]');
+                if(status)status.textContent='Niezapisane zmiany';
+            });
             event.preventDefault();
             event.returnValue = "";
         }

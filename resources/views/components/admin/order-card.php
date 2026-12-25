@@ -113,7 +113,9 @@ $internalNote = $error !== '' && $noticeTarget === $orderTarget && input('action
         <form method="post" action="/admin/#<?= e($orderTarget) ?>" class="admin-form inquiry-control">
             <input type="hidden" name="csrf" value="<?= e(csrf()) ?>" />
             <input type="hidden" name="id" value="<?= e($order['id']) ?>" />
-            <label>Termin wewnętrzny<input type="date" name="due" value="<?= e($order['due']) ?>" /></label>
+            <div class="date-field"><label for="due-<?= e($order['id']) ?>">Termin wewnętrzny</label>
+                <input id="due-<?= e($order['id']) ?>" type="date" name="due" value="<?= e($order['due']) ?>" />
+            </div>
             <button class="admin-button secondary" name="action" value="deadline">Zapisz termin</button>
         </form>
         <?php require ROOT.'/resources/views/components/admin/order-followup.php'; ?>
@@ -125,12 +127,15 @@ $internalNote = $error !== '' && $noticeTarget === $orderTarget && input('action
             </label>
             <button class="admin-button secondary" name="action" value="order-note">Zapisz notatkę</button>
         </form>
-        <details class="danger-details">
+        <details class="danger-details" <?= $failedAction==='delete'?'open':'' ?>>
             <summary>Usuwanie danych</summary>
             <p>Usunięcie zapytania jest nieodwracalne.</p>
-            <form method="post" action="/admin/">
+            <form method="post" action="/admin/" class="admin-form delete-inquiry">
                 <input type="hidden" name="csrf" value="<?= e(csrf()) ?>" />
                 <input type="hidden" name="id" value="<?= e($order['id']) ?>" />
+                <label>Wpisz numer <?= e($order['number']) ?>, aby potwierdzić usunięcie
+                    <input type="text" name="confirm_number" autocomplete="off" required maxlength="40" spellcheck="false">
+                </label>
                 <button class="admin-button danger" name="action" value="delete">Usuń zapytanie bezpowrotnie</button>
             </form>
         </details>

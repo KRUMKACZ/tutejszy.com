@@ -25,12 +25,18 @@
 <?php $picked=$failed?(array)($_POST['materials']??[]):($model['materials']??[]); foreach(materials() as $mid=>$mat): ?>
 <label class="leather-choice"><input type="checkbox" name="materials[]" value="<?= $mid ?>" <?= in_array($mid,$picked)?'checked':'' ?>><span class="leather-dot" style="background:<?= e($mat['hex']) ?>"></span><?= e(implode(' · ',array_filter([$mat['label'],$mat['thickness'],$mat['article']]))) ?><?= !$mat['active']?' (brak)':'' ?></label>
 <?php endforeach; ?></div><a href="#materials">Zarządzaj materiałami</a>
+<?php
+$feeValue=static function(string $key,mixed $fallback) use ($failed): string {
+    $values=$_POST['extras']??[];
+    return $failed && is_array($values) && is_string($values[$key]??null) ? $values[$key] : (string)$fallback;
+};
+?>
 <details class="gallery-editor"><summary>Dopłaty (PLN)</summary>
 <p>Po zmianie palety zapisz model, aby odświeżyć listę kolorów.</p>
 <div class="form-grid">
-<label>Personalizacja<input name="extras[personal]" inputmode="decimal" value="<?= e((string)($model['extras']['personal']??'')) ?>"></label>
+<label>Personalizacja<input name="extras[personal]" inputmode="decimal" value="<?= e($feeValue('personal',$model['extras']['personal']??'')) ?>"></label>
 <?php foreach(['hardware','leather'] as $group): foreach(options($model)[$group]['values'] as $id=>$option): ?>
-<label><?= e($option) ?><input name="extras[<?= e($group.':'.$id) ?>]" inputmode="decimal" value="<?= e((string)($model['extras'][$group][$id]??'')) ?>"></label>
+<label><?= e($option) ?><input name="extras[<?= e($group.':'.$id) ?>]" inputmode="decimal" value="<?= e($feeValue($group.':'.$id,$model['extras'][$group][$id]??'')) ?>"></label>
 <?php endforeach; endforeach; ?>
 </div></details>
 </fieldset>

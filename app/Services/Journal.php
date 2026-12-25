@@ -219,6 +219,7 @@ function jAdmin(string $action): never {
             $data=json_decode($raw,true,32);
             jCheck(is_array($data));
             if ($action==='journal-auto') {
+                jCheck($id>0,'Nowy szkic jest przechowywany w karcie przeglądarki.');
                 jQuery('INSERT OR REPLACE INTO journal_recovery VALUES(?,?)',[$id,$raw]);
             } else {
                 $p=jClean($data,$id);
@@ -232,9 +233,10 @@ function jAdmin(string $action): never {
                     jQuery('INSERT INTO journal_posts(id,payload) VALUES(?,?)',[$id,$json]);
                 }
                 jQuery('INSERT OR IGNORE INTO journal_urls VALUES(?,?)',[$p['slug'],$id]);
-                jQuery('DELETE FROM journal_recovery WHERE post=?',[(int)input('id')]);
+                if ((int)input('id')) jQuery('DELETE FROM journal_recovery WHERE post=?',[$id]);
                 db()->commit();
                 $result['id']=$id;
+                $result['version']=($post['version']??0)+1;
             }
         }
         echo json_encode($result,JSON_THROW_ON_ERROR);
