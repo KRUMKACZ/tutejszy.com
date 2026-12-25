@@ -1,5 +1,11 @@
 # Historia zmian
 
+## 1.1.0 · 2026.12.25 · Konfigurator
+- Wybór okuć i opis modelu są zapisane oddzielnie. Podsumowanie, wiadomość i karta zapytania korzystają z tej samej wyceny.
+- Dopłaty są widoczne przy opcjach i sumowane w groszach. Po zmianie wyboru trzeba odświeżyć podsumowanie przed wysłaniem e-maila.
+- Paski bez ustalonej listy długości mają pole na własny wymiar w cm.
+- Edycja modelu zachowuje dopłatę za przypisaną, czasowo niedostępną skórę.
+
 ## 2026.12.24 · Panel pracowni
 - Dziennik ma kosz, przywracanie szkiców, liczniki i działania grupowe. Trwałe usunięcie wymaga potwierdzenia.
 - Katalog obsługuje wspólną zmianę widoczności i dostępności oraz przywracanie z kosza. Dodano wskazówki do opisów modeli.

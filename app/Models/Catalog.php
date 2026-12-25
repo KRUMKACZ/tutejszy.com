@@ -46,7 +46,7 @@ function modelImages(array $p): array {
     return array_values(array_unique(array_filter(array_merge([$p['image']],$p['images']??[]),static fn($image): bool=>is_string($image) && $image!=='')));
 }
 function beltLengthOptions(array $p): array {
-    if (empty($p['belt_lengths'])) return ['80'=>'80 cm','90'=>'90 cm','100'=>'100 cm','110'=>'110 cm','custom'=>'Inna (w uwagach)'];
+    if (empty($p['belt_lengths'])) return ['80'=>'80 cm','90'=>'90 cm','100'=>'100 cm','110'=>'110 cm','custom'=>'Inna długość'];
     $options=[];
     foreach ($p['belt_lengths'] as $length) $options[(string)$length]=$length.' cm';
     return $options;
@@ -129,17 +129,34 @@ function configuration(array $product, array $values): array {
         if (!is_string($value) || !array_key_exists($value, $option['values'])) throw new InvalidArgumentException('Wybierz wszystkie dostępne opcje.');
         $result[$option['label']] = $option['values'][$value];
     }
+    if ($product['category']==='paski' && $values['size']==='custom') {
+        $length=$values['custom_length']??'';
+        if (!is_string($length) || !preg_match('/^[0-9]{2,3}$/D',$length) || (int)$length<30 || (int)$length>250) {
+            throw new InvalidArgumentException('Podaj długość paska w pełnych centymetrach od 30 do 250.');
+        }
+        $result['Długość paska']=(int)$length.' cm';
+    }
     $personal = $values['personalization'] ?? '';
     if (!is_string($personal) || strlen($personal)>100 || preg_match('/[\x00-\x1F\x7F]/', $personal)) throw new InvalidArgumentException('Nieprawidłowa personalizacja (maks. 100 bajtów).');
-    $extra=0;
-    foreach(['hardware','leather'] as $group) $extra+=$product['extras'][$group][$values[$group]]??0;
-    if (trim($personal)!=='') $extra+=$product['extras']['personal']??0;
-    if ($extra>0) {
-        $result['Dopłaty']=number_format($extra,2,',',' ').' zł';
-        if (isset($product['price'])) $result['Razem']=modelPrice(array_replace($product,['price'=>$product['price']+$extra]));
-    }
     $result['Personalizacja'] = trim($personal) !== '' ? trim($personal) : 'Brak';
-    foreach(modelSpecifications($product) as $label=>$value) if ($label!=='Dostępne długości') $result[$label]=$value;
+    foreach(modelSpecifications($product) as $label=>$value) {
+        if ($label==='Dostępne długości') continue;
+        $result[$label==='Okucia' ? 'Okucia modelu' : $label]=$value;
+    }
+
+    $fees=0;
+    foreach (['hardware','leather'] as $group) {
+        $fees+=(int)round(100*($product['extras'][$group][$values[$group]]??0));
+    }
+    if (trim($personal)!=='') $fees+=(int)round(100*($product['extras']['personal']??0));
+    $result['Cena bazowa']=modelPrice($product);
+    if ($fees>0) {
+        $result['Dopłaty']=number_format($fees/100,2,',',' ').' zł';
+        if (isset($product['price']) && ($product['pricing']??'')!=='quote') {
+            $total=(int)round(100*$product['price'])+$fees;
+            $result['Razem']=modelPrice(array_replace($product,['price'=>$total/100]));
+        }
+    }
     $result['Czas realizacji']=modelLeadTime($product);
     return $result;
 }

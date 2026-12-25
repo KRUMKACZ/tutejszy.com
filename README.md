@@ -3,7 +3,10 @@
 PHP 8.4 / Apache / SQLite. Development: develop; production: master.
 Public document root MUST be `public/` (never the repository root). Existing images and video moved without modification.
 
-[Historia zmian](CHANGELOG.md) · 2026.12.20.1
+[Historia zmian](CHANGELOG.md) · 1.1.0
+
+## Configurator
+New inquiries store the selected hardware separately from model specifications, the base price, applicable surcharges and the priced total when surcharges apply. Individual quotes remain unpriced. After editing options, refresh the preview before using the email link. Belts without a fixed length list accept a custom 30–250 cm length. No database migration or server configuration change is needed.
 
 ## Local review
 ```sh
