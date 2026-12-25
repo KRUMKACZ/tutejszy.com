@@ -3,6 +3,10 @@ DirectoryIndex index.php
 ErrorDocument 404 /404.html
 ErrorDocument 502 /502.html
 RewriteEngine On
+
+# Allow Let's Encrypt SSL verification
+RewriteRule ^\.well-known/acme-challenge/[A-Za-z0-9_-]+$ - [END]
+
 RewriteRule ^sitemap\.xml$ index.php [L]
 RewriteRule ^\. - [F,L]
 RewriteCond %{REQUEST_FILENAME} !-f
