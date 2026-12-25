@@ -68,7 +68,7 @@ function admin(): void {
             $attempts=(int)$pdo->query('SELECT attempts FROM login_attempts WHERE id=1')->fetchColumn();
             if ($attempts<=10 && strlen(input('password'))<=1024 && password_verify(input('password'),$hash)) {
                 logLogin('success');
-                session_regenerate_id(true); $_SESSION['admin']=true; $_SESSION['admin_time']=time(); unset($_SESSION['csrf']); $pdo->exec('DELETE FROM login_attempts'); redirect('/admin/');
+                session_regenerate_id(true); $_SESSION['admin']=true; $_SESSION['admin_time']=time(); unset($_SESSION['csrf'],$_SESSION['order_filters']); $pdo->exec('DELETE FROM login_attempts'); redirect('/admin/');
             }
             logLogin($attempts>10?'limited':'invalid');
             $error='Nieprawidłowe dane lub zbyt wiele prób. Spróbuj później.';
@@ -177,6 +177,10 @@ function admin(): void {
     $orders=$listing['rows']??[];
     $orderUrl=orderListUrl($stage,$filterKey,$listing['page']??1);
     // Keep an edited order reachable if its status or page changed while saving.
+    $openOrder='';
+    if ($noticeTarget==='' && count($orders)===1 && ltrim($listing['query'],'#')===$orders[0]['id']) {
+        $openOrder=$orders[0]['id'];
+    }
     $focusId=str_starts_with($noticeTarget,'order-')?substr($noticeTarget,6):'';
     if ($error!=='' && in_array(input('action'),['delete','deadline','order-note','status','order-phone','order-review','order-notify'],true)) $focusId=input('id');
     $focusedOrder=null;
@@ -207,5 +211,5 @@ function admin(): void {
             if (isset($counts[$row['status']])) $counts[$row['status']] = $quantity;
         }
     }
-    render('admin','Panel pracowni',compact('authenticated','orders','listing','filterKey','orderUrl','focusedOrder','error','flash','noticeTarget','models','counts','total','maintenance','requestSettings','loginHistory'),200,true);
+    render('admin','Panel pracowni',compact('authenticated','orders','listing','filterKey','orderUrl','focusedOrder','openOrder','error','flash','noticeTarget','models','counts','total','maintenance','requestSettings','loginHistory'),200,true);
 }

@@ -12,7 +12,7 @@ $searchText = implode(' ', ['#'.$order['number'], '#'.$order['id'], $order['prod
 $internalNote = $error !== '' && $noticeTarget === $orderTarget && input('action') === 'order-note'
     ? input('internal_note') : $order['internal_note'];
 ?>
-<details id="<?= e($orderTarget) ?>" <?= $noticeTarget === $orderTarget ? 'open' : '' ?>
+<details id="<?= e($orderTarget) ?>" <?= $noticeTarget === $orderTarget || ($openOrder??'')===$order['id'] ? 'open' : '' ?>
          class="order-card inquiry" data-filter-item data-category="<?= e($order['status']) ?>" data-search-text="<?= e($searchText) ?>">
     <summary class="inquiry-summary">
         <span class="inquiry-ids">
