@@ -36,6 +36,9 @@
 <?php
 $visibleCount = count(array_filter($models, static fn($model) => empty($model['hidden'])));
 $library = mediaLibrary();
+$entries = jPosts(true,true);
+$jCounts = array_fill_keys([...array_keys(J_STATES),'trash'],0);
+foreach ($entries as $jp) $jCounts[empty($jp['trashedAt'])?$jp['state']:'trash']++;
 $requestsEnabled = enabled();
 
 // The sidebar and the page use the same ordered list of section IDs.
@@ -97,7 +100,7 @@ $sections = [
 <div class="admin-shell">
     <?php require ROOT.'/resources/views/components/admin/sidebar.php'; ?>
     <main id="main-content" class="admin-main">
-        <header class="admin-topbar"><span>Pracownia / Zarządzanie<?php if($maintenance): ?> · <a href="#maintenance" class="maintenance-top-label">Tryb serwisowy</a><?php endif; ?></span><span class="admin-user"><span class="user-avatar" aria-hidden="true">T</span> Administrator</span></header>
+        <header class="admin-topbar"><span>Pracownia / Zarządzanie<?php if($maintenance): ?> · <a href="#maintenance" class="maintenance-top-label">Tryb serwisowy</a><?php endif; ?></span><span class="studio-env <?= studioProduction()?'prod':'local' ?>"><?= studioProduction()?'Produkcja':(env('TUTEJSZY_ENV')==='local' || in_array(strtolower(explode(':',$_SERVER['HTTP_HOST']??'')[0]),['localhost','127.0.0.1','tutejszy.local'],true)?'Local':'Inne środowisko') ?></span><span class="admin-user"><span class="user-avatar" aria-hidden="true">T</span> Administrator</span></header>
         <div class="admin-content">
             <?php foreach ($sections as $sectionId => $section): ?>
                 <section id="<?= e($sectionId) ?>" class="admin-section" aria-labelledby="<?= e($sectionId) ?>-title">

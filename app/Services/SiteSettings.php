@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 function siteSetting(string $name,string $fallback=''): string {
+    if (storageMisconfigured()) return $fallback;
     $dir=env('TUTEJSZY_STORAGE') ?: ROOT.'/storage/runtime';
     if (!is_file($dir.'/orders.sqlite')) return $fallback;
     $stmt=db()->prepare('SELECT value FROM site_settings WHERE name=?');
@@ -32,7 +33,7 @@ function workshopSettings(): array {
     if (isset($settings)) return $settings;
     $defaults=['email'=>'tutejszy.md@gmail.com','lead_time'=>'4–6 tygodni','phone'=>'','street'=>'','hours'=>'','message'=>''];
     $dir=env('TUTEJSZY_STORAGE') ?: ROOT.'/storage/runtime';
-    if (!is_file($dir.'/orders.sqlite')) return $settings=$defaults;
+    if (storageMisconfigured() || !is_file($dir.'/orders.sqlite')) return $settings=$defaults;
     try {
         $rows=db()->query("SELECT name,value FROM site_settings WHERE name GLOB 'workshop_*'")->fetchAll(PDO::FETCH_KEY_PAIR);
         foreach ($defaults as $key=>$value) if (isset($rows['workshop_'.$key])) $defaults[$key]=$rows['workshop_'.$key];

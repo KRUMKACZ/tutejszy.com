@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 function storageDir(): string {
+    if (storageMisconfigured()) throw new RuntimeException('Check TUTEJSZY_STORAGE before writing production data.');
     $dir = env('TUTEJSZY_STORAGE') ?: ROOT . '/storage/runtime';
     if (!is_dir($dir) && !mkdir($dir, 0700, true) && !is_dir($dir)) throw new RuntimeException('Storage unavailable');
     $resolved=realpath($dir);

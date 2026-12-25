@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 const ROOT = __DIR__ . '/..';
-const APP_VERSION = '2026.12.22';
+const APP_VERSION = '2026.12.24';
 const SITE_URL = 'https://tutejszy.com';
 const NAV = ['/' => 'STRONA GŁÓWNA', '/katalog/' => 'KATALOG', '/zamowienia/' => 'ZAMÓWIENIA', '/o-pracowni/' => 'O PRACOWNI', '/dziennik/' => 'DZIENNIK', '/kontakt/' => 'KONTAKT'];
 require ROOT . '/app/Services/Studio.php';
@@ -17,6 +17,15 @@ require ROOT . '/app/Controllers/Admin.php';
 function e(string|int $value): string { return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function env(string $key): string { $value = getenv($key); return $value === false ? '' : $value; }
 function input(string $key): string { return is_string($_POST[$key] ?? null) ? trim($_POST[$key]) : ''; }
+function studioProduction(): bool {
+    return env('TUTEJSZY_ENV')==='production' || realpath(ROOT)==='/www/wwwroot/tutejszy.com';
+}
+function storageMisconfigured(): bool {
+    if (!studioProduction()) return false;
+    $dir=trim(env('TUTEJSZY_STORAGE'));
+    return $dir==='' || !is_dir($dir) || realpath($dir)===realpath(ROOT.'/storage/runtime')
+        || !is_file($dir.'/orders.sqlite') || !is_writable($dir) || !is_writable($dir.'/orders.sqlite');
+}
 function session(): void {
     if (session_status() === PHP_SESSION_ACTIVE) return;
     ini_set('session.use_strict_mode', '1');

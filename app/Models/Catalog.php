@@ -81,7 +81,8 @@ function modelSpecifications(array $p): array {
 function persistModel(array $p,bool $hidden): void {
     $previous=product($p['slug'],true);
     $pdo=db();
-    $pdo->beginTransaction();
+    $own=!$pdo->inTransaction();
+    if ($own) $pdo->beginTransaction();
     try {
     if ($previous) {
         $pdo->prepare('INSERT INTO revisions(slug,stamp,payload) VALUES(?,?,?)')->execute([$p['slug'],gmdate('c'),json_encode($previous,JSON_THROW_ON_ERROR)]);
@@ -90,12 +91,12 @@ function persistModel(array $p,bool $hidden): void {
     unset($p['hidden']);
     db()->prepare('INSERT INTO catalog_overrides(slug,payload,hidden) VALUES (?,?,?) ON CONFLICT(slug) DO UPDATE SET payload=excluded.payload,hidden=excluded.hidden')
         ->execute([$p['slug'],json_encode($p,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR),$hidden?1:0]);
-    $pdo->commit();
-    } catch(Throwable $e) { $pdo->rollBack(); throw $e; }
+    if ($own) $pdo->commit();
+    } catch(Throwable $e) { if ($own) $pdo->rollBack(); throw $e; }
 }
 function changeModelVisibility(string $slug,bool $hidden): void {
     $p=product($slug,true);
-    if (!$p) throw new InvalidArgumentException('Nie znaleziono modelu.');
+    if (!$p || !empty($p['trashedAt'])) throw new InvalidArgumentException('Nie znaleziono modelu.');
     $p['updated_at']=gmdate('c');
     persistModel($p,$hidden);
 }
@@ -170,6 +171,7 @@ function saveModel(): void {
     $slug=input('slug'); $name=input('model_name'); $category=input('category'); $description=input('description');
     if (!preg_match('/^[a-z0-9][a-z0-9-]{0,59}$/D',$slug) || $name==='' || strlen($name)>160 || preg_match('//u',$name)!==1 || preg_match('//u',$description)!==1 || !isset(categories()[$category]) || $description==='' || strlen($description)>3000) throw new InvalidArgumentException('Sprawdź identyfikator, nazwę, kategorię i opis.');
     $existing=product($slug,true);
+    if (!empty($existing['trashedAt'])) throw new InvalidArgumentException('Przywróć model z kosza.');
     if (isset($_POST['new_model']) && input('new_model')==='1' && $existing) throw new InvalidArgumentException('Identyfikator modelu jest już zajęty.');
     $image=input('image');
     $allowed=array_unique(array_merge(archiveImages(),$existing?modelImages($existing):[]));
@@ -198,6 +200,11 @@ function saveModel(): void {
         $payload['lead_time']=$time;
     }
     if (isset($_POST['studio'])) $payload=studioOptions($payload);
+    if (isset($_POST['seoTitle'])) {
+        foreach (['seoTitle'=>300,'seoDescription'=>700,'imageAlt'=>600,'seoImage'=>250] as $key=>$limit) $payload[$key]=studioText($key,$limit);
+        if ($payload['seoImage']!=='' && !in_array($payload['seoImage'],$allowed,true)) throw new InvalidArgumentException('Sprawdź zdjęcie do udostępniania.');
+        $payload['noindex']=input('noindex')==='1';
+    }
     $extra=[];
     if (isset($_POST['gallery_editor'])) {
         for ($i=1;$i<=7;$i++) {
@@ -229,4 +236,26 @@ function saveModel(): void {
 function modelPrice(array $product): string {
     if (($product['pricing']??'')==='quote') return 'Wycena indywidualna';
     return isset($product['price']) ? (match($product['pricing']??'legacy'){'fixed'=>'','from'=>'Od ',default=>'Orientacyjnie od '}).number_format((float)$product['price'],2,',',' ').' zł' : 'Wycena indywidualna';
+}
+
+function updateSelectedModels(): void {
+    $slugs=$_POST['selected']??[];
+    $op=input('operation');
+    if (!is_array($slugs) || !$slugs || !in_array($op,['show','hide','trash','recover',...array_keys(availabilityLabels())],true))
+        throw new InvalidArgumentException('Zaznacz modele i wybierz działanie.');
+    db()->beginTransaction();
+    try {
+        foreach ($slugs as $slug) {
+            $p=is_string($slug)?product($slug,true):null;
+            if (!$p || !empty($p['trashedAt'])!==($op==='recover')) throw new InvalidArgumentException('Odśwież listę modeli.');
+            $hidden=!empty($p['hidden']);
+            if ($op==='trash') $p['trashedAt']=time();
+            if ($op==='recover') unset($p['trashedAt']);
+            if (isset(availabilityLabels()[$op])) $p['availability']=$op;
+            else $hidden=$op!=='show';
+            $p['updated_at']=gmdate('c');
+            persistModel($p,$hidden);
+        }
+        db()->commit();
+    } catch (Throwable $ex) { db()->rollBack(); throw $ex; }
 }

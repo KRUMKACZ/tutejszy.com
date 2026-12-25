@@ -1,6 +1,6 @@
 <?php $photos=modelImages($product); ?>
 <div data-gallery>
-<a href="<?= e($photos[0]) ?>"><img class="product-image" src="<?= e($photos[0]) ?>" alt="<?= e($product['name']) ?>" fetchpriority="high"></a>
+<a href="<?= e($photos[0]) ?>"><img class="product-image" src="<?= e($photos[0]) ?>" alt="<?= e(($product['imageAlt']??'')?:$product['name']) ?>" fetchpriority="high"></a>
 <?php if(count($photos)>1): ?><div class="product-thumbnails">
 <?php foreach(array_slice($photos,1) as $index=>$photo): ?>
 <a href="<?= e($photo) ?>"><img src="<?= e($photo) ?>" alt="<?= e($product['name'].' — zdjęcie '.($index+2)) ?>" loading="lazy" decoding="async"></a>

@@ -2,8 +2,14 @@
 $isProduct=$page==='product' && isset($product);
 $shareImage=$isProduct?$product['image']:coverUrl();
 if (isset($entry)) { $shareImage=$entry['cover']; $description=$entry['excerpt']; }
-if (str_starts_with($shareImage,'/')) $shareImage=SITE_URL.$shareImage;
+
 if ($isProduct) $description=$product['description'];
+$seo=$isProduct?$product:($entry??[]);
+if (!empty($seo['seoTitle'])) $title=$seo['seoTitle'];
+if (!empty($seo['seoDescription'])) $description=$seo['seoDescription'];
+if (!empty($seo['seoImage'])) $shareImage=$seo['seoImage'];
+if (!empty($seo['noindex'])) $noindex=true;
+if (str_starts_with($shareImage,'/')) $shareImage=SITE_URL.$shareImage;
 if ($page==='contact') $description='Skontaktuj się z pracownią Tutejszy w Iławie. Zapytaj o model, personalizację, termin realizacji lub wizytę w pracowni.';
 if ($page==='about') $description='Poznaj Tutejszy, pracownię kaletniczą z Iławy. Zobacz, jak dobieramy skórę i ręcznie wykańczamy torby, portfele i paski.';
 ?>

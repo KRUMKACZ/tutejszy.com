@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 export TUTEJSZY_STORAGE="$(mktemp -d)"
 trap 'if [ -n "${server_pid:-}" ]; then kill "$server_pid" 2>/dev/null || true; fi; rm -rf "$TUTEJSZY_STORAGE"' EXIT
 find app public resources tests scripts -name '*.php' -exec php -l {} \;
+TUTEJSZY_ENV=production TUTEJSZY_STORAGE="" php -r 'require "app/bootstrap.php"; if (!storageMisconfigured()) exit(1); try { storageDir(); exit(1); } catch (RuntimeException $e) {}'
 php tests/smoke.php
 php -r 'if (!in_array("sqlite", PDO::getAvailableDrivers(), true)) exit(1);'
 php tests/studio.php
