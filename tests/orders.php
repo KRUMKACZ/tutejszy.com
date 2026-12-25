@@ -19,10 +19,35 @@ saveInternalNote('aaaaaaaaaaaaaaaa', 'Private');
 $pdo->exec("INSERT INTO deadlines VALUES ('aaaaaaaaaaaaaaaa','2027-01-01')");
 
 $_POST = ['name'=>'Test customer', 'email'=>'test@example.invalid', 'privacy'=>'1'];
-checkOrder(submitOrder(product('denim-001'), []) === 'PASK-0003', 'Number old inquiries before the first new one');
+$belt=product('denim-001');
+$belt['price']=300;
+$belt['pricing']='fixed';
+$belt['leather_colors']=parseLeatherColors(['black','cognac'],'');
+$belt['extras']=['hardware'=>['nickel'=>10.10],'leather'=>['black'=>20.20],'personal'=>9.70];
+$selection=['leather'=>'black','hardware'=>'nickel','thread'=>'black','size'=>'100','personalization'=>'AB'];
+$belt['belt_lengths']=[100];
+$summary=configuration($belt,$selection);
+checkOrder($summary['Cena bazowa']==='300,00 zł' && $summary['Dopłaty']==='40,00 zł' && $summary['Razem']==='340,00 zł','Sum in grosze');
+$plain=configuration($belt,array_replace($selection,['hardware'=>'brass','leather'=>'cognac','personalization'=>' ']));
+checkOrder(!isset($plain['Dopłaty']) && $plain['Cena bazowa']==='300,00 zł','No extras');
+$from=configuration(array_replace($belt,['pricing'=>'from']),$selection);
+checkOrder($from['Razem']==='Od 340,00 zł','Preserve lower bound');
+$quote=configuration(array_replace($belt,['pricing'=>'quote','price'=>null]),$selection);
+checkOrder(!isset($quote['Razem']) && $quote['Cena bazowa']==='Wycena indywidualna','No invented total');
+checkOrder(submitOrder($belt, $summary) === 'PASK-0003', 'Number old inquiries before the first new one');
 $byId = array_column(adminOrders(), null, 'id');
 checkOrder($byId['bbbbbbbbbbbbbbbb']['number'] === 'PASK-0001', 'Number in chronological order');
 checkOrder($byId['cccccccccccccccc']['number'] === 'INNE-0001', 'Missing model fallback');
+$order=array_column($byId,null,'number')['PASK-0003'];
+checkOrder(orderConfiguration($order)===$summary,'Stored configuration snapshot');
+$noticeTarget=$error='';
+ob_start();
+require ROOT.'/resources/views/components/admin/order-card.php';
+$card=ob_get_clean();
+$message=orderEmail($order)['body'];
+foreach ($summary as $key=>$value) {
+    checkOrder(str_contains($message,$key.': '.$value) && str_contains($card,e($value)), 'Order card and message agree on '.$key);
+}
 $order = $byId['aaaaaaaaaaaaaaaa'];
 checkOrder($order['number'] === 'PASK-0002' && $order['internal_note'] === 'Private' && $order['due'] === '2027-01-01', 'Preserve linked data');
 

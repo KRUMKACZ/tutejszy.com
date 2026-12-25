@@ -54,7 +54,7 @@ if ($page==='about') $description='Poznaj Tutejszy, pracownię kaletniczą z Ił
         <script src="/assets/js/index.js?v=3" defer></script>
         <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
         <link href="/assets/css/catalog.css?v=8" rel="stylesheet" />
-        <script src="/assets/js/configurator.js?v=4" defer></script>
+        <script src="/assets/js/configurator.js?v=5" defer></script>
     <?php if (!empty($GLOBALS['maintenancePreview'])): ?><link rel="stylesheet" href="/assets/css/maintenance.css?v=3" /><?php endif; ?>
     <script src="/assets/js/gallery.js?v=2" defer></script>
     <?php if ($isProduct && !$noindex): ?>

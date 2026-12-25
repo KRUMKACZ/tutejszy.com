@@ -46,7 +46,12 @@ req('/app/bootstrap.php',404);
 req('/assets/images/gallery/1.webp',200);
 $csrf=token(req('/konfigurator/classic-001/',200));
 $values=['csrf'=>$csrf,'action'=>'preview','leather'=>'cognac','thread'=>'beige','hardware'=>'brass','size'=>'standard','personalization'=>'AB'];
-has(req('/konfigurator/classic-001/',200,$values),'Podsumowanie');
+$preview=req('/konfigurator/classic-001/',200,array_replace($values,['hardware'=>'nickel']));
+has($preview,'Podsumowanie');
+foreach (['Okucia'=>'Nikiel','Okucia modelu'=>'Mosiądz','Cena bazowa'=>'Wycena indywidualna'] as $label=>$value) {
+    has($preview,"<dt>$label</dt><dd>$value</dd>");
+    has($preview,rawurlencode($label.': '.$value));
+}
 req('/konfigurator/classic-001/',422,array_replace($values,['size'=>'invalid']));
 req('/konfigurator/classic-001/',422,array_replace($values,['csrf'=>'invalid']));
 $send=array_replace($values,['action'=>'send','name'=>'Test user','email'=>'test@example.invalid','privacy'=>'1']);
@@ -138,6 +143,14 @@ has($detail,'Czarny');
 if(str_contains($detail,'Koniakowy')) throw new RuntimeException('Unavailable leather shown on product');
 $config=req('/konfigurator/test-model/',200);
 has($config,'data-color="#702c3c"');
+has($config,'name="custom_length"');
+$custom=array_replace($values,['csrf'=>token($config),'leather'=>'black','size'=>'custom']);
+foreach (['','29','111.5','251'] as $invalid) {
+    req('/konfigurator/test-model/',422,$custom+['custom_length'=>$invalid]);
+}
+$customPreview=req('/konfigurator/test-model/',200,$custom+['custom_length'=>'117']);
+has($customPreview,'<dd>117 cm</dd>');
+has($customPreview,rawurlencode('Długość paska: 117 cm'));
 if(str_contains($config,'value="cognac"')) throw new RuntimeException('Unavailable leather offered');
 $restrictedValues=array_replace($values,['csrf'=>token($config),'size'=>'100']);
 req('/konfigurator/test-model/',422,$restrictedValues);
@@ -155,6 +168,8 @@ $catalog=req('/katalog/',200);
 if (strpos($catalog,'Test model')>strpos($catalog,'Classic 01')) throw new RuntimeException('Sort priority ignored');
 $config=req('/konfigurator/test-model/',200);
 has($config,'85 cm');
+if (str_contains($config,'name="custom_length"')) throw new RuntimeException('Unexpected custom length');
+req('/konfigurator/test-model/',422,array_replace($custom,['csrf'=>token($config),'custom_length'=>'117']));
 if (str_contains($config,'value="100"')) throw new RuntimeException('Unavailable length offered');
 $beltValues=array_replace($restrictedValues,['csrf'=>token($config),'leather'=>'black','size'=>'85']);
 has(req('/konfigurator/test-model/',200,$beltValues),'ART-42');

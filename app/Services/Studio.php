@@ -44,6 +44,7 @@ function studioOptions(array $p): array {
     if (!in_array($mode,['fixed','from','quote'],true) || ($mode!=='quote' && !isset($p['price']))) throw new InvalidArgumentException('Wybierz sposób wyceny i podaj cenę.');
     $extras=$_POST['extras']??[];
     if (!is_array($extras)) throw new InvalidArgumentException('Sprawdź dopłaty.');
+    $previousLeather=$p['extras']['leather']??[];
     $p['extras']=[];
     foreach($extras as $key=>$amount) {
         if ($amount==='') continue;
@@ -70,6 +71,18 @@ function studioOptions(array $p): array {
     if (!is_array($ids)) throw new InvalidArgumentException('Sprawdź materiały.');
     foreach($ids as $id) if (!is_string($id) || !isset($available[$id])) throw new InvalidArgumentException('Nieznany materiał.');
     $p['materials']=array_values(array_unique(array_map('intval',$ids)));
+    // Temporarily unavailable materials have no price input in the editor.
+    foreach ($p['materials'] as $id) {
+        $key='material-'.$id;
+        if (!$available[$id]['active'] && !array_key_exists('leather:'.$key,$extras) && isset($previousLeather[$key])) {
+            $p['extras']['leather'][$key]=$previousLeather[$key];
+        }
+    }
+    foreach (array_keys($p['extras']['leather']??[]) as $key) {
+        if (preg_match('/^material-(\d+)$/D',$key,$match) && !in_array((int)$match[1],$p['materials'],true)) {
+            unset($p['extras']['leather'][$key]);
+        }
+    }
     return $p;
 }
 function studioHistory(string $slug): array {
