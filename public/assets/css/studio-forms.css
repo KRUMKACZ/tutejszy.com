@@ -36,6 +36,13 @@
 #j-drafts button {cursor:pointer;color:var(--admin-green);border:1px solid #b5c3b6;padding:10px;background:white;border-radius:7px}
 #j-session {position:sticky;top:72px;z-index:1}
 .date-field {min-width:0;display:grid;gap:7px}
+@container inquiries (min-width:731px) and (max-width:870px) {
+    .inquiry-control:has(.date-field) {grid-template-columns:minmax(0,1fr)}
+}
+@container inquiries (max-width:440px) {
+    .inquiry-control:has(.date-field) {grid-template-columns:minmax(0,1fr)}
+}
+.admin-form .date-field input {max-width:100%;width:100%}
 .date-field.with-calendar {grid-template-columns:minmax(0,1fr) 44px}
 .date-field label {grid-column:1/-1}
 .date-field.with-calendar input {appearance:none;font-variant-numeric:tabular-nums;padding-inline:8px}
@@ -67,7 +74,11 @@
 .cal-time span {margin-right:auto;font-size:.86rem}
 .cal-time select {padding:6px 12px;min-width:72px}
 .studio-calendar footer {border-top:1px solid var(--admin-line);margin-top:14px;padding:12px 0 0}
-.studio-calendar footer button {padding:8px 14px}
+.studio-calendar footer button {padding:8px clamp(6px,2vw,14px)}
+.studio-calendar footer button.primary {font-variant-numeric:tabular-nums}
+#j-form .j-actions {scroll-margin-top:12px}
+#j-form .j-actions #j-message {overflow-wrap:anywhere}
+.admin-authenticated .model-form .form-actions [disabled] {background:#667168;cursor:not-allowed}
 .cal-open:hover,.studio-calendar button:hover {background:#e5eee4}
 .studio-calendar :is(button.primary,button[aria-pressed=true]) {background:var(--admin-green);color:white;font-weight:600}
 @media(max-width:640px) {

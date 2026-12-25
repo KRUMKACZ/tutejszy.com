@@ -198,6 +198,13 @@
     });
     window.addEventListener("beforeunload", (event) => {
         if (dirty.size) {
+            // If navigation is cancelled, the in-progress form must be editable again.
+            document.querySelectorAll('form[aria-busy]:not(#j-form)').forEach(form=>{
+                form.removeAttribute('aria-busy');
+                dirty.add(form);
+                const status=form.querySelector('[data-model-status]');
+                if(status)status.textContent='Niezapisane zmiany';
+            });
             event.preventDefault();
             event.returnValue = "";
         }

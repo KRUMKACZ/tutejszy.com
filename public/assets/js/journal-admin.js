@@ -19,7 +19,7 @@
     }
     function mark(){
         dirty=true;changes++;
-        if(backup())message('Niezapisane zmiany','pending');
+        if(backup())message(id?'Niezapisane zmiany':'Szkic tylko w tej karcie','pending');
         else message('Brak kopii lokalnej. Zapisz wpis przed zamknięciem.','error');
     }
     function drafts(){
@@ -167,12 +167,12 @@
             const {recovery,history}=await send('history');
             if(active!==generation)return;
             const restore=(label,json)=>button($('history'),label,()=>{
-                if(!dirty||confirm('Zastąpić bieżącą treść?')){fill(JSON.parse(json));mark();form.scrollTop=0;}
+                if(!busy && (!dirty||confirm('Zastąpić bieżącą treść?'))){fill(JSON.parse(json));mark();form.scrollTop=0;}
             });
             if(recovery){restore('Odzyskaj automatyczny zapis',recovery);if(!dirty)message('Dostępny zapis w historii');}
             for(const item of history)restore(localDate(item.stamp)+' · '+JSON.parse(item.payload).title,item.payload);
             if(!recovery&&!history.length)$('history').textContent='Brak poprzednich wersji.';
-        }catch(e){$('message').textContent=e.message;}
+        }catch(e){if(active===generation && !dirty)message(e.message,'error');}
     }
     const rows=Array.from(document.querySelectorAll('#journal .j-row'));
     const tabs=Array.from($('tabs').querySelectorAll('button'));
@@ -261,7 +261,13 @@
     try{
         const y=sessionStorage.getItem('journal-scroll');
         sessionStorage.removeItem('journal-scroll');
-        if(y!==null && location.hash==='#journal')window.addEventListener('load',()=>requestAnimationFrame(()=>window.scrollTo(0,Number(y))));
+        if(y!==null && location.hash==='#journal'){
+            const notice=el('div','Zapisano wpis · '+localDate(Date.now()/1000).slice(-5));
+            notice.className='notice notice-success';
+            notice.setAttribute('role','status');
+            $('drafts').before(notice);
+            window.addEventListener('load',()=>requestAnimationFrame(()=>window.scrollTo(0,Number(y))));
+        }
     }catch{}
     $('close').onclick=()=>{
         if(busy)return;
@@ -301,7 +307,7 @@
             const offline=e instanceof TypeError;
             if(offline){$('session').hidden=false;$('warning').textContent='Po odzyskaniu połączenia ponów zapis.';}
             message((offline?'Brak połączenia.':e.message)+(copy&&dirty?' Kopia w tej karcie.':''),'error');
-            if(offline || expires<=Date.now())pending=false;
+            pending=false;
         }finally{
             busy=false;form.removeAttribute('aria-busy');
             if(pending){pending=false;form.requestSubmit();}

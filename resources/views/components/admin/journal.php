@@ -3,6 +3,7 @@ $rubrics=jCategories();
 $journalData=['posts'=>$entries,'images'=>jImages(),'products'=>array_column($models,'name','slug'),'types'=>J_TYPES,'csrf'=>csrf(),'remaining'=>adminSecondsLeft()];
 ?>
 <script type="application/json" id="journal-data"><?= json_encode($journalData,JSON_HEX_TAG|JSON_HEX_AMP|JSON_THROW_ON_ERROR) ?></script>
+<div id="j-drafts" class="j-recovery"></div>
 <div class="filter-bar j-filters">
 <button class="admin-button primary" type="button" id="j-new">+ Nowy wpis</button>
 <label>Szukaj<input type="search" id="j-search" placeholder="Tytuł wpisu"></label>
@@ -60,7 +61,6 @@ $journalData=['posts'=>$entries,'images'=>jImages(),'products'=>array_column($mo
 </div>
 </div>
 <?php endforeach; ?>
-<div id="j-drafts" class="j-recovery"></div>
 <dialog id="j-dialog" aria-labelledby="j-heading">
 <form id="j-form" class="admin-form">
 <div class="j-actions"><strong id="j-heading">Edytor wpisu</strong><span role="status" id="j-message"></span><button class="admin-button primary" aria-keyshortcuts="Control+s Meta+s">Zapisz</button><button type="button" id="j-close" class="admin-button secondary">Zamknij</button></div>
