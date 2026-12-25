@@ -25,7 +25,7 @@
                     <h2>Tworzymy z myślą o Tobie.</h2>
                     <p>Czas wykonania zależy od modelu. Sprawdź termin przy wybranym wyrobie.</p>
                     <?php if(workshopSettings()['message']!==''): ?><p><?= e(workshopSettings()['message']) ?></p><?php endif; ?>
-                    <a class="order-link" href="/zamowienia/">Skontaktuj się z pracownią</a>
+                    <a class="order-link" href="/kontakt/">Skontaktuj się z pracownią</a>
                 </div>
             </section>
 

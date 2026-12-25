@@ -82,3 +82,6 @@ body:has(#viewer[open]) {overflow:hidden}
 :is(.archive-grid,.studio-grid,.product-card,[data-gallery]) img[src^="/assets/images/demo/"] {
     aspect-ratio:1; object-fit:contain; height:auto;
 }
+
+.page-shell h1,.page-shell h2,.page-shell > a {overflow-wrap:anywhere}
+.page-shell .contact-question {margin-top:24px}

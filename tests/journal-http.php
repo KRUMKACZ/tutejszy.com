@@ -4,6 +4,8 @@ declare(strict_types=1);
 $journalTest=static function(string $token): void {
     global $cookie;
     $authCookie=$cookie;
+    has(req('/dziennik/',200),'content="noindex, nofollow"');
+    if(str_contains(req('/sitemap.xml',200),'/dziennik/')) throw new RuntimeException('Empty journal in sitemap');
     $cookie='';
     $guestToken=token(req('/admin/',200));
     req('/admin/',403,['csrf'=>$guestToken,'action'=>'journal-save']);
@@ -29,6 +31,8 @@ $journalTest=static function(string $token): void {
     has($list,'data-state="draft">Szkic</span>');
     has($list,'data-state="published">Opublikowany</span>');
     has(req('/dziennik/',200),'Wpis testowy');
+    has(req('/sitemap.xml',200),'/dziennik/</loc>');
+    has(req('/admin/?preview=journal&id='.$id,200),'<base target="_blank">');
     has(req('/dziennik/kategoria/pielegnacja-skory/',200),'Wpis testowy');
     has(req('/',200),'Wpis testowy');
     has(req('/produkt/classic-001/',200),'Wpis testowy');
@@ -82,7 +86,8 @@ $journalTest=static function(string $token): void {
     $new=$submit($entry,0,0)['id'];
     if($new===$id) throw new RuntimeException('Reused journal ID');
     has(req('/dziennik/nowy-adres/',200),'<title>Własny tytuł</title>');
-    if(str_contains(req('/sitemap.xml',200),'/dziennik/nowy-adres/')) throw new RuntimeException('Noindex in sitemap');
+    has(req('/dziennik/kategoria/pielegnacja-skory/',200),'content="noindex, nofollow"');
+    if(str_contains(req('/sitemap.xml',200),'/dziennik/')) throw new RuntimeException('Noindex in sitemap');
     $batch('trash',[$new=>1]);
 };
 $journalTest($journalToken);

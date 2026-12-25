@@ -45,13 +45,13 @@ try {
     if ($path==='/sitemap.xml/') {
         header('Content-Type: application/xml; charset=utf-8');
         $urls=['/','/zamowienia/','/o-pracowni/','/kontakt/'];
-        $urls[]='/dziennik/';
         foreach(jPosts() as $article) {
-            if (!empty($article['noindex'])) continue;
+            if (!indexableItem($article)) continue;
+            $urls[]='/dziennik/';
             $urls[]='/dziennik/'.$article['slug'].'/';
             $urls[]='/dziennik/kategoria/'.$article['category'].'/';
         }
-        foreach(catalog() as $item) if(empty($item['demo']) && empty($item['noindex'])) {
+        foreach(catalog() as $item) if(indexableItem($item)) {
             $urls[]='/katalog/';
             $urls[]='/katalog/'.$item['category'].'/';
             $urls[]='/produkt/'.$item['slug'].'/';
@@ -66,9 +66,9 @@ try {
     elseif ($path==='/katalog/' || preg_match('~^/katalog/([a-z-]+)/$~D',$path,$match)) {
         $category=$match[1]??'';
         if ($category!=='' && !isset(categories()[$category])) render('message','Nie znaleziono strony',['message'=>'Nie znaleziono kategorii.'],404,true);
-        else { $products=array_filter(catalog(),fn($p)=>$category===''||$p['category']===$category); render('catalog','Katalog',compact('products','category'),200,$maintenancePreview || !array_filter($products,static fn($p)=>empty($p['demo']))); }
+        else { $products=array_filter(catalog(),fn($p)=>$category===''||$p['category']===$category); render('catalog','Katalog',compact('products','category'),200,$maintenancePreview || !array_filter($products,'indexableItem')); }
     } elseif (preg_match('~^/(produkt|konfigurator)/([a-z0-9-]+)/$~D',$path,$match) && ($product=product($match[2]))) {
-        if ($match[1]==='produkt') { $canEdit=adminAuthenticated(); render('product',$product['name'],compact('product','canEdit'),200,!empty($product['demo']) || $maintenancePreview); }
+        if ($match[1]==='produkt') { $canEdit=adminAuthenticated(); render('product',$product['name'],compact('product','canEdit'),200,!indexableItem($product) || $maintenancePreview); }
         elseif (!modelOrderable($product)) render('message','Model niedostępny',['message'=>'Model jest chwilowo niedostępny.'],409,true);
         else {
             session(); $error=''; $summary=null; $submitted=false;

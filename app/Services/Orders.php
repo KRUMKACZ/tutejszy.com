@@ -88,9 +88,50 @@ function prepareOrderNumbers(PDO $pdo): void {
     }
 }
 
+const ORDER_PAGE_SIZE = 25;
+
+function orderSearchText(string $text): string {
+    return function_exists('mb_strtolower') ? mb_strtolower($text,'UTF-8')
+        : strtolower(strtr($text,['Ą'=>'ą','Ć'=>'ć','Ę'=>'ę','Ł'=>'ł','Ń'=>'ń','Ó'=>'ó','Ś'=>'ś','Ź'=>'ź','Ż'=>'ż']));
+}
+
+function orderPage(string $query='',string $status='',int $page=1): array {
+    $pdo=db();
+    prepareOrderNumbers($pdo);
+    $conditions=[];
+    $params=[];
+    if ($status!=='') {
+        $conditions[]='o.status=?';
+        $params[]=$status;
+    }
+    if ($query!=='') {
+        $pdo->sqliteCreateFunction('order_fold','orderSearchText',1);
+        $search="instr(order_fold('#'||coalesce(n.number,'')||' #'||o.id||' '||o.product||' '||o.name||' '||o.email||' '||coalesce(f.phone,'')),?)>0";
+        $params[]=orderSearchText($query);
+        if (preg_match('/^[+0-9 ()-]+$/D',$query) && preg_match('/[0-9]/',$query)) {
+            $search.=" OR instr(replace(replace(replace(replace(f.phone,' ',''),'-',''),'(',''),')',''),?)>0";
+            $params[]=preg_replace('/[^0-9]/','',$query);
+        }
+        $conditions[]='('.$search.')';
+    }
+    $where=$conditions?' WHERE '.implode(' AND ',$conditions):'';
+    $count=$pdo->prepare('SELECT count(*) FROM orders o LEFT JOIN order_numbers n ON n.order_id=o.id
+        LEFT JOIN order_followup f ON f.order_id=o.id'.$where);
+    $count->execute($params);
+    $matches=(int)$count->fetchColumn();
+    $pages=max(1,(int)ceil($matches/ORDER_PAGE_SIZE));
+    $page=max(1,min($page,$pages));
+    $rows=orderRows($pdo,$where,$params,($page-1)*ORDER_PAGE_SIZE);
+    return compact('rows','matches','pages','page','query','status');
+}
+
 function adminOrders(?string $id = null): array {
     $pdo = db();
     prepareOrderNumbers($pdo);
+    return orderRows($pdo,$id===null?'':' WHERE o.id=?',$id===null?[]:[$id],0);
+}
+
+function orderRows(PDO $pdo,string $where,array $params,int $offset): array {
     $sql = "SELECT o.*, COALESCE(n.number, o.id) AS number,
             COALESCE(d.due, '') AS due, COALESCE(i.note, '') AS internal_note,
             COALESCE(f.phone, '') AS phone, COALESCE(f.adjustments, '{}') AS adjustments,
@@ -101,8 +142,8 @@ function adminOrders(?string $id = null): array {
         LEFT JOIN deadlines d ON d.order_id = o.id
         LEFT JOIN order_internal_notes i ON i.order_id = o.id
         LEFT JOIN order_followup f ON f.order_id = o.id";
-    $stmt = $pdo->prepare($sql.($id === null ? ' ORDER BY o.created_at DESC, o.rowid DESC LIMIT 200' : ' WHERE o.id = ?'));
-    $stmt->execute($id === null ? [] : [$id]);
+    $stmt=$pdo->prepare($sql.$where.' ORDER BY o.created_at DESC, o.rowid DESC LIMIT '.ORDER_PAGE_SIZE.' OFFSET '.$offset);
+    $stmt->execute($params);
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
@@ -121,7 +162,7 @@ function submitOrder(array $product, array $configuration): string {
     if (!modelOrderable($product)) throw new InvalidArgumentException('Model jest chwilowo niedostępny.');
     $phone = orderPhone();
     $name=input('name'); $email=input('email'); $notes=input('notes');
-    if ($name === '' || strlen($name)>160 || !filter_var($email,FILTER_VALIDATE_EMAIL) || strlen($email)>254 || strlen($notes)>3000 || input('privacy') !== '1') throw new InvalidArgumentException('Sprawdź dane kontaktowe, długość uwag i potwierdzenie informacji o prywatności.');
+    if ($name === '' || !textFits($name,80) || !filter_var($email,FILTER_VALIDATE_EMAIL) || strlen($email)>254 || !textFits($notes,1000) || input('privacy') !== '1') throw new InvalidArgumentException('Sprawdź dane kontaktowe, długość uwag i potwierdzenie informacji o prywatności.');
     if (input('website') !== '') throw new InvalidArgumentException('Nie udało się wysłać zapytania.');
     if (time() - (int)($_SESSION['last_request'] ?? 0)<60) throw new InvalidArgumentException('Odczekaj minutę przed wysłaniem kolejnego zapytania.');
     $now=time();
@@ -153,7 +194,7 @@ function submitOrder(array $product, array $configuration): string {
 }
 
 function saveInternalNote(string $id,string $note): void {
-    if (!preg_match('/^[a-f0-9]{16}$/D',$id) || strlen($note)>6000 || preg_match('//u',$note)!==1) throw new InvalidArgumentException('Nieprawidłowa notatka.');
+    if (!preg_match('/^[a-f0-9]{16}$/D',$id) || !textFits($note,2000)) throw new InvalidArgumentException('Nieprawidłowa notatka.');
     $stmt=db()->prepare('SELECT 1 FROM orders WHERE id=?'); $stmt->execute([$id]);
     if (!$stmt->fetchColumn()) throw new InvalidArgumentException('Nie znaleziono zapytania.');
     db()->prepare('INSERT INTO order_internal_notes (order_id,note) VALUES (?,?) ON CONFLICT(order_id) DO UPDATE SET note=excluded.note')->execute([$id,$note]);

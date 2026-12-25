@@ -277,6 +277,15 @@
         window.addEventListener("resize", syncSection);
         window.addEventListener("pageshow", syncSection);
         openTarget();
+        // A bookmark from before pagination can point to an older inquiry.
+        const oldLink = /^#order-([a-f0-9]{16})$/.exec(location.hash);
+        const searchForm = document.querySelector(".order-search");
+        if (oldLink && searchForm && !document.getElementById(location.hash.slice(1)) &&
+            !document.querySelector(".notice-error")) {
+            searchForm.elements.query.value = oldLink[1];
+            searchForm.elements.stage.value = "";
+            searchForm.requestSubmit();
+        }
     }
 
     const calc = document.querySelector("[data-calculator]");

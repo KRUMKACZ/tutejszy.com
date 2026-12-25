@@ -1,8 +1,25 @@
 <?php
 declare(strict_types=1);
+function orderListUrl(string $status,string $filter,int $page=1): string {
+    $args=array_filter(['stage'=>$status,'filter'=>$filter,'pg'=>$page>1?$page:null]);
+    return '/admin/'.($args?'?'.http_build_query($args):'');
+}
+
 function adminSaved(string $target, string $message): never {
     $_SESSION['admin_flash'] = ['target' => $target, 'message' => $message];
-    redirect('/admin/#'.$target);
+    $url=$target==='orders'||str_starts_with($target,'order-') ? orderListUrl(...orderListState()) : '/admin/';
+    redirect($url.'#'.$target);
+}
+
+function orderListState(): array {
+    $status=$_GET['stage']??'';
+    $filter=$_GET['filter']??'';
+    $page=filter_var($_GET['pg']??1,FILTER_VALIDATE_INT);
+    return [
+        is_string($status) && isset(statuses()[$status])?$status:'',
+        is_string($filter) && isset($_SESSION['order_filters'][$filter])?$filter:'',
+        max(1,(int)$page)
+    ];
 }
 
 function admin(): void {
@@ -51,12 +68,24 @@ function admin(): void {
             $attempts=(int)$pdo->query('SELECT attempts FROM login_attempts WHERE id=1')->fetchColumn();
             if ($attempts<=10 && strlen(input('password'))<=1024 && password_verify(input('password'),$hash)) {
                 logLogin('success');
-                session_regenerate_id(true); $_SESSION['admin']=true; $_SESSION['admin_time']=time(); unset($_SESSION['csrf']); $pdo->exec('DELETE FROM login_attempts'); redirect('/admin/');
+                session_regenerate_id(true); $_SESSION['admin']=true; $_SESSION['admin_time']=time(); unset($_SESSION['csrf'],$_SESSION['order_filters']); $pdo->exec('DELETE FROM login_attempts'); redirect('/admin/');
             }
             logLogin($attempts>10?'limited':'invalid');
             $error='Nieprawidłowe dane lub zbyt wiele prób. Spróbuj później.';
         } elseif ($authenticated) {
             if ($action==='logout') { logLogin('logout'); $_SESSION=[]; session_destroy(); redirect('/admin/'); }
+            if ($action==='order-search') {
+                $query=input('query');
+                $filter='';
+                if ($query!=='' && textFits($query,120)) {
+                    // Keep personal search terms out of URLs and access logs.
+                    $filter=bin2hex(random_bytes(8));
+                    $_SESSION['order_filters'][$filter]=$query;
+                    $_SESSION['order_filters']=array_slice($_SESSION['order_filters'],-12,null,true);
+                }
+                $stage=isset(statuses()[input('stage')])?input('stage'):'';
+                redirect(orderListUrl($stage,$filter).'#orders');
+            }
             $storageLock=studioLock();
             if (str_starts_with($action,'journal-')) jAdmin($action);
             if (in_array($action,['homepage','material','deadline','revision','retire'],true)) {
@@ -143,7 +172,21 @@ function admin(): void {
     $maintenance=$authenticated ? maintenanceEnabled() : false;
     $requestSettings=$authenticated ? requestSettings() : [];
     $loginHistory=$authenticated ? loginHistory() : [];
-    $orders = $authenticated ? adminOrders() : [];
+    [$stage,$filterKey,$requestedPage]=orderListState();
+    $listing=$authenticated ? orderPage($_SESSION['order_filters'][$filterKey]??'',$stage,$requestedPage) : null;
+    $orders=$listing['rows']??[];
+    $orderUrl=orderListUrl($stage,$filterKey,$listing['page']??1);
+    // Keep an edited order reachable if its status or page changed while saving.
+    $openOrder='';
+    if ($noticeTarget==='' && count($orders)===1 && ltrim($listing['query'],'#')===$orders[0]['id']) {
+        $openOrder=$orders[0]['id'];
+    }
+    $focusId=str_starts_with($noticeTarget,'order-')?substr($noticeTarget,6):'';
+    if ($error!=='' && in_array(input('action'),['delete','deadline','order-note','status','order-phone','order-review','order-notify'],true)) $focusId=input('id');
+    $focusedOrder=null;
+    if ($authenticated && $focusId!=='' && !in_array($focusId,array_column($orders,'id'),true)) {
+        $focusedOrder=adminOrders($focusId)[0]??null;
+    }
     $models = $authenticated ? catalog(true) : [];
     if ($error !== '' && $authenticated) {
         $noticeTarget = match (input('action')) {
@@ -154,7 +197,7 @@ function admin(): void {
             'save-model' => input('new_model') === '1' || !in_array(input('slug'), array_column($models, 'slug'), true)
                 ? 'new-model' : 'model-'.input('slug'),
             'batch-models','hide-model', 'restore-model', 'duplicate-model', 'revision' => 'catalog',
-            'delete', 'deadline', 'order-note', 'status', 'order-phone', 'order-review', 'order-notify' => in_array(input('id'), array_column($orders, 'id'), true)
+            'delete', 'deadline', 'order-note', 'status', 'order-phone', 'order-review', 'order-notify' => $focusedOrder || in_array(input('id'), array_column($orders, 'id'), true)
                 ? 'order-'.input('id') : 'orders',
             default => 'overview',
         };
@@ -168,5 +211,5 @@ function admin(): void {
             if (isset($counts[$row['status']])) $counts[$row['status']] = $quantity;
         }
     }
-    render('admin','Panel pracowni',compact('authenticated','orders','error','flash','noticeTarget','models','counts','total','maintenance','requestSettings','loginHistory'),200,true);
+    render('admin','Panel pracowni',compact('authenticated','orders','listing','filterKey','orderUrl','focusedOrder','openOrder','error','flash','noticeTarget','models','counts','total','maintenance','requestSettings','loginHistory'),200,true);
 }

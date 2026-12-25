@@ -12,7 +12,7 @@ $searchText = implode(' ', ['#'.$order['number'], '#'.$order['id'], $order['prod
 $internalNote = $error !== '' && $noticeTarget === $orderTarget && input('action') === 'order-note'
     ? input('internal_note') : $order['internal_note'];
 ?>
-<details id="<?= e($orderTarget) ?>" <?= $noticeTarget === $orderTarget ? 'open' : '' ?>
+<details id="<?= e($orderTarget) ?>" <?= $noticeTarget === $orderTarget || ($openOrder??'')===$order['id'] ? 'open' : '' ?>
          class="order-card inquiry" data-filter-item data-category="<?= e($order['status']) ?>" data-search-text="<?= e($searchText) ?>">
     <summary class="inquiry-summary">
         <span class="inquiry-ids">
@@ -50,7 +50,7 @@ $internalNote = $error !== '' && $noticeTarget === $orderTarget && input('action
                     <?php endif; ?>
                     <details <?= $failedAction === 'order-phone' ? 'open' : '' ?>>
                         <summary><?= $order['phone'] === '' ? 'Dodaj numer telefonu' : 'Edytuj telefon' ?></summary>
-                        <form method="post" action="/admin/#<?= e($orderTarget) ?>" class="admin-form">
+                        <form method="post" action="<?= e($orderUrl??'/admin/') ?>#<?= e($orderTarget) ?>" class="admin-form">
                             <input type="hidden" name="csrf" value="<?= e(csrf()) ?>" />
                             <input type="hidden" name="id" value="<?= e($order['id']) ?>" />
                             <label>Telefon klienta
@@ -97,7 +97,7 @@ $internalNote = $error !== '' && $noticeTarget === $orderTarget && input('action
         </div>
     </div>
     <div class="inquiry-actions">
-        <form method="post" action="/admin/#<?= e($orderTarget) ?>" class="admin-form inquiry-control" data-order-status>
+        <form method="post" action="<?= e($orderUrl??'/admin/') ?>#<?= e($orderTarget) ?>" class="admin-form inquiry-control" data-order-status>
             <input type="hidden" name="csrf" value="<?= e(csrf()) ?>" />
             <input type="hidden" name="id" value="<?= e($order['id']) ?>" />
             <input type="hidden" name="revision" value="<?= e($order['revision']) ?>" />
@@ -110,7 +110,7 @@ $internalNote = $error !== '' && $noticeTarget === $orderTarget && input('action
             </label>
             <button class="admin-button primary" name="action" value="status">Zapisz</button>
         </form>
-        <form method="post" action="/admin/#<?= e($orderTarget) ?>" class="admin-form inquiry-control">
+        <form method="post" action="<?= e($orderUrl??'/admin/') ?>#<?= e($orderTarget) ?>" class="admin-form inquiry-control">
             <input type="hidden" name="csrf" value="<?= e(csrf()) ?>" />
             <input type="hidden" name="id" value="<?= e($order['id']) ?>" />
             <div class="date-field"><label for="due-<?= e($order['id']) ?>">Termin wewnętrzny</label>
@@ -119,7 +119,7 @@ $internalNote = $error !== '' && $noticeTarget === $orderTarget && input('action
             <button class="admin-button secondary" name="action" value="deadline">Zapisz termin</button>
         </form>
         <?php require ROOT.'/resources/views/components/admin/order-followup.php'; ?>
-        <form method="post" action="/admin/#<?= e($orderTarget) ?>" class="admin-form internal-note">
+        <form method="post" action="<?= e($orderUrl??'/admin/') ?>#<?= e($orderTarget) ?>" class="admin-form internal-note">
             <input type="hidden" name="csrf" value="<?= e(csrf()) ?>" />
             <input type="hidden" name="id" value="<?= e($order['id']) ?>" />
             <label>Notatka wewnętrzna (tylko dla administratora)
@@ -130,7 +130,7 @@ $internalNote = $error !== '' && $noticeTarget === $orderTarget && input('action
         <details class="danger-details" <?= $failedAction==='delete'?'open':'' ?>>
             <summary>Usuwanie danych</summary>
             <p>Usunięcie zapytania jest nieodwracalne.</p>
-            <form method="post" action="/admin/" class="admin-form delete-inquiry">
+            <form method="post" action="<?= e($orderUrl??'/admin/') ?>" class="admin-form delete-inquiry">
                 <input type="hidden" name="csrf" value="<?= e(csrf()) ?>" />
                 <input type="hidden" name="id" value="<?= e($order['id']) ?>" />
                 <label>Wpisz numer <?= e($order['number']) ?>, aby potwierdzić usunięcie

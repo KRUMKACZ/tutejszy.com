@@ -17,6 +17,7 @@ if ($page==='about') $description='Poznaj Tutejszy, pracownię kaletniczą z Ił
 <html lang="pl">
     <head>
         <meta charset="UTF-8" />
+        <?php if (!empty($modelPreview) || !empty($preview)): ?><base target="_blank"><?php endif; ?>
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title><?= e($title) ?></title>
         <meta name="description" content="<?= e($description) ?>" />
@@ -48,14 +49,14 @@ if ($page==='about') $description='Poznaj Tutejszy, pracownię kaletniczą z Ił
         />
         <link href="/assets/css/variables.css?v=4" rel="stylesheet" />
         <link href="/assets/css/index.css?v=4" rel="stylesheet" type="text/css" />
-        <link href="/assets/css/menu.css?v=5" rel="stylesheet" type="text/css" />
+        <link href="/assets/css/menu.css?v=6" rel="stylesheet" type="text/css" />
         <link href="/assets/css/footer.css?v=4" rel="stylesheet" />
-        <link href="/assets/css/responsive.css?v=5" rel="stylesheet" />
-        <script src="/assets/js/index.js?v=3" defer></script>
+        <link href="/assets/css/responsive.css?v=6" rel="stylesheet" />
+        <script src="/assets/js/index.js?v=4" defer></script>
         <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
-        <link href="/assets/css/catalog.css?v=8" rel="stylesheet" />
+        <link href="/assets/css/catalog.css?v=9" rel="stylesheet" />
         <script src="/assets/js/configurator.js?v=5" defer></script>
-    <?php if (!empty($GLOBALS['maintenancePreview'])): ?><link rel="stylesheet" href="/assets/css/maintenance.css?v=3" /><?php endif; ?>
+    <?php if (!empty($GLOBALS['maintenancePreview'])): ?><link rel="stylesheet" href="/assets/css/maintenance.css?v=4" /><?php endif; ?>
     <script src="/assets/js/gallery.js?v=2" defer></script>
     <?php if ($isProduct && !$noindex): ?>
     <script type="application/ld+json"><?= json_encode(['@context'=>'https://schema.org','@type'=>'Product','name'=>$product['name'],'description'=>$description,'image'=>$shareImage,'url'=>SITE_URL.$path],JSON_HEX_TAG|JSON_HEX_AMP|JSON_THROW_ON_ERROR) ?></script>
@@ -71,7 +72,7 @@ if ($page==='about') $description='Poznaj Tutejszy, pracownię kaletniczą z Ił
 
 
 <body class="<?= $path === '/' ? 'home-page' : 'inner-page' ?><?= !empty($GLOBALS['maintenancePreview']) ? ' maintenance-admin-view' : '' ?>">
-<a class="skip-link" href="#main-content">Przejdź do treści</a>
+<a class="skip-link" target="_self" href="#main-content">Przejdź do treści</a>
 <?php if (!empty($GLOBALS['maintenancePreview'])): ?><aside class="maintenance-admin-bar">Tryb serwisowy · widok administratora <a href="/admin/#maintenance">Wróć do panelu</a></aside><?php endif; ?>
 <?php require ROOT . '/resources/views/components/navigation.php'; ?>
 <?php require $view; ?>
