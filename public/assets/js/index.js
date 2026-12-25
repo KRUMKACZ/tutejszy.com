@@ -26,8 +26,15 @@
     const closeMenu = () => setOpen(false);
     if (typeof media.addEventListener === "function") media.addEventListener("change", closeMenu);
     else if (typeof media.addListener === "function") media.addListener(closeMenu);
+    const closeOutside = event => {
+        if (menu.classList.contains("is-open") && !navigation.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("focusin", closeOutside);
+    document.addEventListener("pointerdown", closeOutside);
     window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("pageshow", () => { closeMenu(); sync(); });
     sync();
+    navigation.classList.add("menu-ready");
 })();
 
 (() => {

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 const ROOT = __DIR__ . '/..';
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 const SITE_URL = 'https://tutejszy.com';
 const NAV = ['/' => 'STRONA GŁÓWNA', '/katalog/' => 'KATALOG', '/zamowienia/' => 'ZAMÓWIENIA', '/o-pracowni/' => 'O PRACOWNI', '/dziennik/' => 'DZIENNIK', '/kontakt/' => 'KONTAKT'];
 require ROOT . '/app/Services/Studio.php';
@@ -36,6 +36,18 @@ function session(): void {
 }
 function csrf(): string { session(); return $_SESSION['csrf'] ??= bin2hex(random_bytes(32)); }
 function checkCsrf(): bool { session(); return isset($_SESSION['csrf']) && hash_equals($_SESSION['csrf'], input('csrf')); }
+// Match HTML maxlength, including textarea line breaks and supplementary characters.
+function textFits(string $value,int $limit): bool {
+    if (strlen($value)>4*$limit) return false;
+    $value=str_replace("\r\n","\n",$value);
+    $units=preg_match_all('/./us',$value);
+    return $units!==false && $units+preg_match_all('/[\x{10000}-\x{10ffff}]/u',$value)<=$limit;
+}
+
+function indexableItem(array $item): bool {
+    return empty($item['demo']) && empty($item['noindex']);
+}
+
 function enabled(): bool { $settings=requestSettings(); return $settings['mode'] && requestSettingsReady($settings); }
 function render(string $page, string $title, array $data = [], int $status = 200, bool $noindex = false): void {
     global $path;

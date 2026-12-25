@@ -253,7 +253,7 @@ function journalRoute(string $path): void {
     if ($path==='/dziennik/' || (preg_match('~^/dziennik/kategoria/([a-z0-9-]+)/$~D',$path,$m) && isset(jCategories()[$m[1]]))) {
         $filter=$m[1]??'';
         if ($filter) $posts=array_filter($posts,fn($p)=>$p['category']===$filter);
-        render('journal',$filter?jCategories()[$filter]:'Dziennik pracowni',compact('posts','filter'),200,!$posts || isset($_GET['ile']));
+        render('journal',$filter?jCategories()[$filter]:'Dziennik pracowni',compact('posts','filter'),200,!array_filter($posts,'indexableItem') || isset($_GET['ile']) || !empty($GLOBALS['maintenancePreview']));
         return;
     }
     if (preg_match('~^/dziennik/([a-z0-9-]+)/$~D',$path,$m)) {
@@ -262,7 +262,7 @@ function journalRoute(string $path): void {
             $entry=$posts[$id];
             if ($entry['slug']!==$m[1]) { header('Location: /dziennik/'.$entry['slug'].'/',true,301); return; }
             if ($_SERVER['REQUEST_METHOD']==='GET' && empty($GLOBALS['maintenancePreview'])) jQuery('UPDATE journal_posts SET views=views+1 WHERE id=?',[$id]);
-            render('article',$entry['title'],compact('entry'),200,!empty($GLOBALS['maintenancePreview']));
+            render('article',$entry['title'],compact('entry'),200,!indexableItem($entry) || !empty($GLOBALS['maintenancePreview']));
             return;
         }
     }

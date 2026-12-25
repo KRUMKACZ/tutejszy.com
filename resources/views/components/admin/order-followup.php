@@ -2,7 +2,7 @@
     <?php $reviewFailed = $failedAction === 'order-review' && input('revision') === (string)$order['revision']; ?>
     <details class="review-editor" <?= $reviewFailed ? 'open' : '' ?>>
         <summary>Edytuj parametry i komentarz dla klienta</summary>
-        <form method="post" action="/admin/#<?= e($orderTarget) ?>" class="admin-form form-grid" data-order-review <?= $reviewFailed ? 'data-unsaved' : '' ?>>
+        <form method="post" action="<?= e($orderUrl??'/admin/') ?>#<?= e($orderTarget) ?>" class="admin-form form-grid" data-order-review <?= $reviewFailed ? 'data-unsaved' : '' ?>>
             <input type="hidden" name="csrf" value="<?= e(csrf()) ?>" />
             <input type="hidden" name="id" value="<?= e($order['id']) ?>" />
             <input type="hidden" name="revision" value="<?= e($order['revision']) ?>" />
@@ -42,7 +42,7 @@
             <?php $preview = orderEmail($order); ?>
             <details class="notification-preview" <?= $failedAction === 'order-notify' ? 'open' : '' ?>>
                 <summary class="admin-button primary">Powiadom klienta</summary>
-                <form method="post" action="/admin/#<?= e($orderTarget) ?>" class="admin-form" data-order-notify>
+                <form method="post" action="<?= e($orderUrl??'/admin/') ?>#<?= e($orderTarget) ?>" class="admin-form" data-order-notify>
                     <input type="hidden" name="csrf" value="<?= e(csrf()) ?>" />
                     <input type="hidden" name="id" value="<?= e($order['id']) ?>" />
                     <input type="hidden" name="revision" value="<?= e($order['revision']) ?>" />

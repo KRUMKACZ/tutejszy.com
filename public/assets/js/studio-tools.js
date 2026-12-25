@@ -64,16 +64,18 @@
     const preview = byId('device-view'), frame = preview.querySelector('iframe');
     const sizes = preview.querySelectorAll('[data-size]');
     for (const btn of sizes) btn.onclick = () => {
-        frame.style.width = btn.dataset.size + 'px';
+        frame.style.width = btn.dataset.size === 'fit' ? '100%' : btn.dataset.size + 'px';
         sizes.forEach(b => b.setAttribute('aria-pressed',String(b === btn)));
     };
     for (const link of document.querySelectorAll('[data-device-preview]')) {
         link.addEventListener('click', event => {
             if (!preview.showModal || event.ctrlKey || event.metaKey || event.shiftKey) return;
             event.preventDefault();
+            preview.querySelector('[data-preview-open]').href = link.href;
             frame.src = link.href;
             preview.showModal();
-            sizes[innerWidth < 800 ? 0 : innerWidth < 1300 ? 1 : 2].click();
+            preview.querySelector('[data-size="fit"]').click();
+            frame.parentElement.scrollLeft = 0;
         });
     }
     preview.onclose = () => frame.removeAttribute('src');

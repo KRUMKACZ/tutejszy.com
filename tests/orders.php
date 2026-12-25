@@ -129,4 +129,23 @@ checkOrder(count($captured) === 2 && str_contains($captured[1][2], 'W realizacji
     && str_contains($captured[1][2], '8 dni') && !str_contains($captured[1][2], 'Zmiana terminu'), 'Use agreed configuration in later stages');
 $pdo->prepare('DELETE FROM orders WHERE id = ?')->execute([$id]);
 checkOrder(!$pdo->query("SELECT 1 FROM order_followup WHERE order_id='aaaaaaaaaaaaaaaa'")->fetchColumn(), 'Cascade follow-up data');
+// A matching order can be older than the former 200-row cutoff.
+$pdo->beginTransaction();
+$pdo->exec("DELETE FROM orders");
+for ($n=1;$n<=201;$n++) $insert->execute([sprintf('%016x',$n),'2026-01-01T00:00:00+00:00','classic-001']);
+$old=sprintf('%016x',1);
+$pdo->prepare("UPDATE orders SET status='production',name='Łucja Żółć' WHERE id=?")->execute([$old]);
+$pdo->prepare("INSERT INTO order_followup(order_id,phone) VALUES(?,?)")->execute([$old,'+48 (123) 456-789']);
+$pdo->prepare("INSERT INTO order_numbers(order_id,number) VALUES(?,?)")->execute([$old,'TORB-0920']);
+$front=orderPage();
+checkOrder($front['matches']===201 && count($front['rows'])===25 && $front['pages']===9,'Full result count');
+checkOrder(orderPage('','',999)['rows'][0]['id']===$old,'Stable last page');
+foreach (['łucja żółć','torb-0920','#TORB-0920',$old,'48123456789','123 456 789'] as $term) {
+    $result=orderPage($term);
+    checkOrder($result['matches']===1 && $result['rows'][0]['id']===$old,'Search '.$term);
+}
+checkOrder(orderPage('test@example.invalid','production')['matches']===1,'Email and status');
+checkOrder(orderPage('classic-001','new')['matches']===200,'Product and status');
+checkOrder(orderPage('%')['matches']===0,'Literal wildcard');
+$pdo->rollBack();
 echo "Order checks passed\n";

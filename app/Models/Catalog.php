@@ -137,7 +137,7 @@ function configuration(array $product, array $values): array {
         $result['Długość paska']=(int)$length.' cm';
     }
     $personal = $values['personalization'] ?? '';
-    if (!is_string($personal) || strlen($personal)>100 || preg_match('/[\x00-\x1F\x7F]/', $personal)) throw new InvalidArgumentException('Nieprawidłowa personalizacja (maks. 100 bajtów).');
+    if (!is_string($personal) || !textFits($personal,24) || preg_match('/[\x00-\x1F\x7F]/', $personal)) throw new InvalidArgumentException('Nieprawidłowa personalizacja (maks. 24 znaki).');
     $result['Personalizacja'] = trim($personal) !== '' ? trim($personal) : 'Brak';
     foreach(modelSpecifications($product) as $label=>$value) {
         if ($label==='Dostępne długości') continue;
@@ -189,7 +189,7 @@ function modelFingerprint(array $model): string {
 }
 function saveModel(): void {
     $slug=input('slug'); $name=input('model_name'); $category=input('category'); $description=input('description');
-    if (!preg_match('/^[a-z0-9][a-z0-9-]{0,59}$/D',$slug) || $name==='' || strlen($name)>160 || preg_match('//u',$name)!==1 || preg_match('//u',$description)!==1 || !isset(categories()[$category]) || $description==='' || strlen($description)>3000) throw new InvalidArgumentException('Sprawdź identyfikator, nazwę, kategorię i opis.');
+    if (!preg_match('/^[a-z0-9][a-z0-9-]{0,59}$/D',$slug) || $name==='' || !textFits($name,80) || !isset(categories()[$category]) || $description==='' || !textFits($description,1000)) throw new InvalidArgumentException('Sprawdź identyfikator, nazwę, kategorię i opis.');
     $existing=product($slug,true);
     if (!empty($existing['trashedAt'])) throw new InvalidArgumentException('Przywróć model z kosza.');
     if (isset($_POST['new_model']) && input('new_model')==='1' && $existing) throw new InvalidArgumentException('Identyfikator modelu jest już zajęty.');
@@ -208,7 +208,7 @@ function saveModel(): void {
     $payload=array_replace($payload,['leather_colors'=>$leather,'slug'=>$slug,'name'=>$name,'category'=>$category,'description'=>$description,'image'=>$image,'demo'=>$existing['demo']??true,'price'=>$price===''?null:(float)str_replace(',','.',$price),'updated_at'=>gmdate('c')]);
     if (isset($_POST['model_details'])) {
         $availability=input('availability'); $sort=input('sort_order'); $type=input('leather_type'); $article=input('leather_article');
-        if (!in_array(input('visibility'),['visible','hidden'],true) || !isset(availabilityLabels()[$availability]) || !preg_match('/^[0-9]{1,4}$/D',$sort) || strlen($type)>160 || strlen($article)>120 || preg_match('//u',$type)!==1 || preg_match('//u',$article)!==1) throw new InvalidArgumentException('Sprawdź dostępność, kolejność i dane skóry.');
+        if (!in_array(input('visibility'),['visible','hidden'],true) || !isset(availabilityLabels()[$availability]) || !preg_match('/^[0-9]{1,4}$/D',$sort) || !textFits($type,80) || !textFits($article,60)) throw new InvalidArgumentException('Sprawdź dostępność, kolejność i dane skóry.');
         $payload=array_replace($payload,['availability'=>$availability,'sort_order'=>(int)$sort,'leather_type'=>$type,'leather_article'=>$article,'new_arrival'=>input('new_arrival')==='1','demo'=>input('demo')==='1']);
         if ($category==='paski') {
             $thickness=str_replace(',','.',input('belt_thickness'));
@@ -226,7 +226,10 @@ function saveModel(): void {
     }
     if (isset($_POST['studio'])) $payload=studioOptions($payload);
     if (isset($_POST['seoTitle'])) {
-        foreach (['seoTitle'=>300,'seoDescription'=>700,'imageAlt'=>600,'seoImage'=>250] as $key=>$limit) $payload[$key]=studioText($key,$limit);
+        foreach (['seoTitle'=>90,'seoDescription'=>220,'imageAlt'=>180,'seoImage'=>250] as $key=>$limit) {
+            $payload[$key]=input($key);
+            if (!textFits($payload[$key],$limit)) throw new InvalidArgumentException('Sprawdź długość opisu zdjęcia i pól SEO.');
+        }
         if ($payload['seoImage']!=='' && !in_array($payload['seoImage'],$allowed,true)) throw new InvalidArgumentException('Sprawdź zdjęcie do udostępniania.');
         $payload['noindex']=input('noindex')==='1';
     }

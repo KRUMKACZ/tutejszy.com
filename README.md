@@ -3,7 +3,12 @@
 PHP 8.4 / Apache / SQLite. Development: develop; production: master.
 Public document root MUST be `public/` (never the repository root). Existing images and video moved without modification.
 
-[Historia zmian](CHANGELOG.md) · 1.2.0
+[Historia zmian](CHANGELOG.md) · 1.3.0
+
+## Navigation and inquiries (1.3.0)
+The workshop searches all inquiries, 25 per page. Use the inquiry number, original ID, customer, email, phone or model slug and optionally a status. Search terms are posted and retained for the last 12 filters in the admin session. URLs contain an opaque filter key. Reset with Wyczyść. Overview counters link directly to the corresponding status.
+
+Mobile navigation remains visible without JavaScript. Escape closes the enhanced menu. Model and journal previews fit the available width by default and open links separately. The sitemap omits sections with only demo or noindex items. Configurator and model text limits follow HTML maxlength, including Polish letters. No migration or Apache change is required.
 
 ## Workshop editing (1.2.0)
 Use Ctrl/Cmd + S in a model or journal editor. Model updates must include the rendered model_version token. If another tab changed a model, copy your edits to the current version. Re-select files after validation errors. Deleting an inquiry requires its number.

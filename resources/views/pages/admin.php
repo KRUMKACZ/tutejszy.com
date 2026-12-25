@@ -49,7 +49,7 @@ $sections = [
     ],
     'orders' => [
         'label' => 'Zapytania', 'group' => 'Obsługa klientów', 'count' => $counts['new'],
-        'description' => 'Najnowsze '.count($orders).' z '.$total.' zapytań (maksymalnie 200).',
+        'description' => 'Wyniki: '.$listing['matches'].' z '.$total.' · Strona '.$listing['page'].' z '.$listing['pages'],
     ],
     'catalog' => [
         'label' => 'Katalog', 'group' => 'Produkty', 'count' => $visibleCount,

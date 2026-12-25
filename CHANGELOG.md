@@ -1,5 +1,12 @@
 # Historia zmian
 
+## 1.3.0 · 2026.12.25 · Nawigacja i wyszukiwanie
+- Wyszukiwanie w całej historii zapytań, strony po 25 pozycji i przejścia z licznika do wybranego statusu.
+- Menu mobilne działa także bez skryptów. Usprawniono obsługę klawiaturą i przejścia do kontaktu.
+- Podgląd dopasowuje się do szerokości ekranu. Linki prowadzą poza ramkę.
+- Puste listy oraz listy zawierające tylko modele demonstracyjne lub materiały z noindex nie trafiają do mapy strony.
+- Ujednolicono limity tekstu w formularzach i po stronie serwera.
+
 ## 1.2.0 · 2026.12.25 · Bezpieczna edycja
 - Dziennik kolejkuje zapis ręczny, zachowuje późniejsze poprawki w karcie i ostrzega przed końcem sesji. Nowe szkice mają osobne kopie w karcie.
 - Panel wykrywa konflikt wersji modelu, przywraca pola po błędach i wymaga numeru przy usuwaniu zapytania.
